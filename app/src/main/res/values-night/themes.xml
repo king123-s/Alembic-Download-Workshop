@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.DownloadManager" parent="Theme.Material3.DayNight.NoActionBar">
+        <!-- 炼金工坊主题（深色）：深木色背景 + 羊皮纸暗色表面 + 克制金色 -->
+        <item name="colorPrimary">@color/alchemy_gold_soft</item>
+        <item name="colorOnPrimary">@color/alchemy_wood_dark</item>
+        <item name="colorSecondary">@color/alchemy_gold</item>
+        <item name="android:colorBackground">@color/alchemy_wood_dark</item>
+        <item name="colorSurface">@color/alchemy_parchment_dark</item>
+        <item name="android:statusBarColor">@color/alchemy_wood_dark</item>
+    </style>
+</resources>

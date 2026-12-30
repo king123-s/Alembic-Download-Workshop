@@ -1,0 +1,26 @@
+# Gradle / Android build outputs
+.gradle/
+.kotlin/
+build/
+app/build/
+*/build/
+captures/
+*.apk
+*.aab
+
+# Local IDE & machine-specific config
+local.properties
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+.qoder-input-files/
+.workbuddy/
+*.miora
+
+# OS / tooling junk
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

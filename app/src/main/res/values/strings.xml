@@ -1,0 +1,232 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">下载管理器</string>
+    <string name="download_title">下载管理器</string>
+
+    <!-- 底部导航 -->
+    <string name="nav_home">下载</string>
+    <string name="nav_add">添加</string>
+    <string name="nav_stats">统计</string>
+    <string name="nav_settings">设置</string>
+
+    <!-- 添加下载 -->
+    <string name="add_title">添加下载</string>
+    <string name="hint_url">下载地址（http / https）</string>
+    <string name="hint_file_name">保存文件名（留空自动从地址推断）</string>
+    <string name="save_path">保存路径</string>
+    <string name="action_probe">探测</string>
+    <string name="action_start">开始下载</string>
+    <string name="action_add">添加下载</string>
+    <string name="probe_result">大小 %1$s · %2$s</string>
+    <string name="advanced_settings">高级设置</string>
+    <string name="advanced_unavailable_note">分段下载引擎尚未启用，以下高级选项（连接数 / 分段 / 自适应调度）暂不可用。</string>
+
+    <!-- 列表 -->
+    <string name="empty_tasks">暂无下载任务</string>
+    <string name="search_empty">未找到匹配的文件</string>
+    <string name="hint_search">搜索文件名</string>
+    <string name="action_pause">暂停</string>
+    <string name="action_resume">继续</string>
+    <string name="action_pause_all">暂停全部</string>
+    <string name="action_resume_all">继续全部</string>
+    <string name="action_cancel">取消</string>
+    <string name="action_confirm">确定</string>
+    <string name="action_retry">重试</string>
+    <string name="action_delete">删除</string>
+    <string name="action_delete_task">删除任务</string>
+    <string name="action_delete_task_and_file">删除任务及本地文件</string>
+    <string name="delete_task_confirm_title">删除任务</string>
+    <string name="delete_task_confirm_message">仅删除任务记录，不会删除本地文件。</string>
+    <string name="delete_task_file_confirm_title">删除任务及本地文件</string>
+    <string name="delete_task_file_confirm_message">将删除任务记录及本地文件，此操作不可恢复。</string>
+    <string name="delete_batch_confirm_message">将删除 %1$d 个任务及本地文件，此操作不可恢复。</string>
+    <string name="action_open">打开</string>
+    <string name="action_share">分享</string>
+    <string name="action_copy_link">复制下载链接</string>
+    <string name="action_detail">查看详情</string>
+    <string name="action_sha256">SHA-256 校验</string>
+    <string name="action_copy">复制</string>
+    <string name="action_close">关闭</string>
+    <string name="action_immediate_download">立即下载</string>
+    <string name="action_sort">排序</string>
+    <string name="action_search">搜索</string>
+    <string name="action_more">更多</string>
+    <string name="action_clear_search">清空搜索</string>
+    <string name="action_select_all">全选</string>
+    <string name="action_deselect_all">取消全选</string>
+    <string name="action_exit_selection">退出多选</string>
+    <string name="label_download_link">下载链接</string>
+    <string name="label_sha256">SHA-256</string>
+    <string name="copied_toast">已复制</string>
+    <string name="file_not_found">文件不存在</string>
+    <string name="no_app_open">没有可打开此文件的应用</string>
+    <string name="sha256_failed">SHA-256 计算失败</string>
+    <string name="download_failed_generic">下载失败</string>
+    <string name="downloading_count">%1$d 个正在下载</string>
+    <string name="selected_count">已选 %1$d 项</string>
+
+    <!-- 分类 -->
+    <string name="category_all">全部</string>
+    <string name="category_active">下载中</string>
+    <string name="category_completed">已完成</string>
+    <string name="category_paused">已暂停</string>
+    <string name="category_failed">失败</string>
+    <string name="category_waiting">等待中</string>
+    <string name="category_all_count">全部 (%1$d)</string>
+    <string name="category_active_count">下载中 (%1$d)</string>
+    <string name="category_downloading_count">下载中 (%1$d)</string>
+    <string name="category_completed_count">已完成 (%1$d)</string>
+    <string name="category_paused_count">已暂停 (%1$d)</string>
+    <string name="category_failed_count">失败 (%1$d)</string>
+    <string name="category_waiting_count">等待中 (%1$d)</string>
+
+    <!-- 排序 -->
+    <string name="sort_newest">最新优先</string>
+    <string name="sort_oldest">最早优先</string>
+    <string name="sort_name_asc">名称 A→Z</string>
+    <string name="sort_name_desc">名称 Z→A</string>
+    <string name="sort_size_desc">大小从大到小</string>
+    <string name="sort_size_asc">大小从小到大</string>
+    <string name="sort_priority">优先级：高优先</string>
+    <string name="sort_progress_desc">进度降序</string>
+
+    <!-- 状态 -->
+    <string name="status_pending">等待中</string>
+    <string name="status_queued">排队中</string>
+    <string name="status_downloading">下载中</string>
+    <string name="status_paused">已暂停</string>
+    <string name="status_completed">已完成</string>
+    <string name="status_failed">下载失败</string>
+    <string name="status_cancelled">已取消</string>
+    <string name="error_prefix">错误：%1$s</string>
+
+    <!-- 优先级 -->
+    <string name="priority_label">优先级</string>
+    <string name="priority_high">高优先级</string>
+    <string name="priority_normal">普通</string>
+    <string name="priority_low">低优先级</string>
+    <string name="batch_result_summary">成功 %1$d 项，失败 %2$d 项</string>
+    <string name="priority_high_short">高</string>
+    <string name="priority_low_short">低</string>
+
+    <!-- 下载确认弹窗 -->
+    <string name="confirm_title">确认下载</string>
+    <string name="label_file_size">文件大小</string>
+    <string name="label_file_type">文件类型</string>
+    <string name="size_unknown">未知</string>
+    <string name="invalid_url">无效的下载链接</string>
+    <string name="no_download_link">没有找到可下载的链接</string>
+    <string name="multiple_links_title">添加 %1$d 个下载</string>
+    <string name="multiple_links_more">… 等共 %1$d 个链接</string>
+
+    <!-- 详情 -->
+    <string name="detail_title">下载详情</string>
+    <string name="current_speed">当前速度</string>
+    <string name="average_speed">平均速度</string>
+    <string name="peak_speed">峰值速度</string>
+    <string name="eta_unknown">剩余时间未知</string>
+    <string name="detail_url_value">下载地址：%1$s</string>
+    <string name="detail_add_time_value">添加时间：%1$s</string>
+    <string name="detail_start_time_value">开始时间：%1$s</string>
+    <string name="detail_complete_time_value">完成时间：%1$s</string>
+    <string name="detail_duration_value">实际下载耗时：%1$s</string>
+    <string name="detail_sha256_value">SHA-256：%1$s</string>
+    <string name="value_not_started">未开始</string>
+    <string name="value_not_completed">未完成</string>
+    <string name="value_unavailable">不可用</string>
+    <string name="value_not_calculated">未计算</string>
+    <string name="advanced_info">高级信息</string>
+    <string name="conn_count">当前连接数</string>
+    <string name="scheduler_strategy">调度策略</string>
+    <string name="conn_speed">连接速度</string>
+    <string name="segment_progress">区间进度</string>
+    <string name="scheduler_state">调度器状态</string>
+    <string name="speed_curve">网络速度曲线</string>
+    <string name="conn_count_single">1（单连接）</string>
+    <string name="strategy_single">单连接流式下载</string>
+    <string name="segment_single">整体 %1$d%%（无分区）</string>
+    <string name="conn_count_value">%1$d / %2$d 连接</string>
+    <string name="engine_mode_multi">多连接分段下载</string>
+    <string name="scheduler_mode_hybrid">Hybrid / Speed 优先</string>
+    <string name="scheduler_mode_in_order">顺序优先</string>
+    <string name="segment_count_value">%1$d 段</string>
+    <string name="segment_row_title">Segment %1$02d</string>
+
+    <!-- 统计 -->
+    <string name="stats_title">统计</string>
+    <string name="stats_today">今日下载</string>
+    <string name="stats_total">累计下载</string>
+    <string name="stats_average">平均速度</string>
+    <string name="stats_peak">峰值速度</string>
+    <string name="stats_daily">每日下载量</string>
+    <string name="stats_tasks">任务统计</string>
+    <string name="stats_total_tasks">总任务</string>
+    <string name="stats_completed_tasks">成功</string>
+    <string name="stats_failed_tasks">失败</string>
+    <string name="stats_success_rate">成功率</string>
+    <string name="stats_range_7">近 7 天</string>
+    <string name="stats_range_30">近 30 天</string>
+    <string name="stats_type_breakdown">文件类型容量占比</string>
+
+    <!-- 设置 -->
+    <string name="settings_title">设置</string>
+    <string name="section_download">下载与网络</string>
+    <string name="section_storage">存储</string>
+    <string name="action_choose_dir">选择下载目录</string>
+    <string name="action_reset_dir">恢复默认目录</string>
+    <string name="saf_dir_selected">已选择下载目录</string>
+    <string name="saf_dir_reset">已恢复默认下载目录</string>
+    <string name="saf_dir_error">选择下载目录失败</string>
+    <string name="section_options">下载选项</string>
+    <string name="section_appearance">外观</string>
+    <string name="setting_max_concurrent_tasks">最大同时下载任务数</string>
+    <string name="setting_max_connections">最大连接数</string>
+    <string name="setting_min_split_size">最小分段大小</string>
+    <string name="setting_adaptive">自适应调度</string>
+    <string name="setting_strategy">下载策略</string>
+    <string name="strategy_mode_auto">自动</string>
+    <string name="strategy_mode_single">单连接</string>
+    <string name="setting_speed_limit">下载限速</string>
+    <string name="speed_unlimited">不限速</string>
+    <string name="setting_wifi_only">仅 Wi-Fi 下载</string>
+    <string name="setting_notify">下载完成通知</string>
+    <string name="setting_notify_failure">下载失败通知</string>
+    <string name="setting_auto_classify">完成后自动分类</string>
+    <string name="setting_unavailable_note">连接数 / 分段 / 自适应设置仅对支持 Range 的下载生效；不支持多连接的下载会自动降级为单连接。</string>
+    <string name="theme_system">跟随系统</string>
+    <string name="theme_light">浅色</string>
+    <string name="theme_dark">深色</string>
+
+    <!-- 文件管理 -->
+    <string name="file_manager_title">文件管理</string>
+    <string name="file_action_refresh">刷新</string>
+    <string name="file_manager_entry">文件管理</string>
+    <string name="file_empty">暂无文件</string>
+    <string name="file_category_all">全部</string>
+    <string name="file_category_image">图片</string>
+    <string name="file_category_video">视频</string>
+    <string name="file_category_audio">音频</string>
+    <string name="file_category_document">文档</string>
+    <string name="file_category_archive">压缩包</string>
+    <string name="file_category_other">其他</string>
+    <string name="file_action_open">打开</string>
+    <string name="file_action_share">分享</string>
+    <string name="file_action_rename">重命名</string>
+    <string name="file_action_delete">删除</string>
+    <string name="file_action_properties">属性</string>
+    <string name="file_action_copy_path">复制路径 / Uri</string>
+    <string name="file_rename_title">重命名</string>
+    <string name="file_delete_confirm_title">删除文件</string>
+    <string name="file_delete_confirm_message">将删除文件「%1$s」，此操作不可恢复。</string>
+    <string name="file_properties_title">文件属性</string>
+    <string name="file_prop_name">名称：%1$s</string>
+    <string name="file_prop_size">大小：%1$s</string>
+    <string name="file_prop_time">修改时间：%1$s</string>
+    <string name="file_prop_type">MIME：%1$s</string>
+    <string name="file_prop_path">位置：%1$s</string>
+
+    <!-- 快捷入口 -->
+    <string name="tile_add_download">添加下载</string>
+    <string name="shortcut_add_download">添加下载</string>
+    <string name="shortcut_open_downloads">下载列表</string>
+</resources>

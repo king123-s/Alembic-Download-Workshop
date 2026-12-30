@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="status_pending">#757575</color>
+    <color name="status_queued">#6D4C41</color>
+    <color name="status_downloading">#1565C0</color>
+    <color name="status_paused">#E65100</color>
+    <color name="status_completed">#2E7D32</color>
+    <color name="status_failed">#C62828</color>
+    <color name="status_cancelled">#757575</color>
+
+    <!-- 文件类型图标配色 -->
+    <color name="file_type_video">#7B1FA2</color>
+    <color name="file_type_audio">#00695C</color>
+    <color name="file_type_image">#2E7D32</color>
+    <color name="file_type_archive">#E65100</color>
+    <color name="file_type_document">#1565C0</color>
+    <color name="file_type_generic">#757575</color>
+
+    <!-- 炼金工坊主题色板（羊皮纸卷轴 + 药水瓶 + 火漆印章 + 克制金色） -->
+    <color name="alchemy_wood">#3E2C1E</color>
+    <color name="alchemy_wood_dark">#2A1D13</color>
+    <color name="alchemy_parchment">#F5EBD9</color>
+    <color name="alchemy_parchment_dark">#2E251B</color>
+    <color name="alchemy_gold">#B8860B</color>
+    <color name="alchemy_gold_soft">#C9A227</color>
+    <color name="alchemy_potion">#2E7D32</color>
+    <color name="alchemy_seal">#8C2F2F</color>
+</resources>

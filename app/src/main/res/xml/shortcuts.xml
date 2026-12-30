@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="add_download"
+        android:enabled="true"
+        android:icon="@drawable/ic_add"
+        android:shortcutShortLabel="@string/shortcut_add_download"
+        android:shortcutLongLabel="@string/shortcut_add_download">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.example.downloadmanager"
+            android:targetClass="com.example.downloadmanager.ui.download.DownloadActivity">
+            <extra android:name="extra_open_add" android:value="true" />
+        </intent>
+    </shortcut>
+
+    <shortcut
+        android:shortcutId="open_downloads"
+        android:enabled="true"
+        android:icon="@drawable/ic_download"
+        android:shortcutShortLabel="@string/shortcut_open_downloads"
+        android:shortcutLongLabel="@string/shortcut_open_downloads">
+        <intent
+            android:action="android.intent.action.MAIN"
+            android:targetPackage="com.example.downloadmanager"
+            android:targetClass="com.example.downloadmanager.ui.download.DownloadActivity" />
+    </shortcut>
+</shortcuts>

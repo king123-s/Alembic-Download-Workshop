@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- 外部 App 专属目录：Android/data/<pkg>/files/Download/DownloadManager（旧任务/临时文件回退） -->
+    <external-files-path name="downloads_external" path="Download/DownloadManager/" />
+    <!-- 内部回退目录：files/downloads/DownloadManager -->
+    <files-path name="downloads_internal" path="downloads/DownloadManager/" />
+    <!-- 公共下载目录：/storage/emulated/0/Download/MyDownloader（含自动分类子目录，递归覆盖） -->
+    <external-path name="downloads_public" path="Download/MyDownloader/" />
+</paths>
