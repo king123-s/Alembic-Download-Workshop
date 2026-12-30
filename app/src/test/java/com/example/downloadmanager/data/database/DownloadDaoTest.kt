@@ -20,6 +20,7 @@ import org.robolectric.annotation.Config
  * 下载任务 DAO 测试：验证 v5 新增存储字段（finalUri/storageType/mimeType）的持久化与读取一致性。
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class DownloadDaoTest {
 
     private lateinit var db: DownloadDatabase
@@ -103,4 +104,6 @@ class DownloadDaoTest {
         assertNotNull(task)
         assertEquals(StorageType.PUBLIC, task!!.storageType)
         assertNull(task.finalUri)
- 
+        assertNull(task.mimeType)
+    }
+}

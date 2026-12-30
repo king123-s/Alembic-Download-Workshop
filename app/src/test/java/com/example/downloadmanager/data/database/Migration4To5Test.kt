@@ -14,6 +14,7 @@ import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 
 /**
  * Room v4 → v5 迁移测试。
@@ -25,6 +26,7 @@ import org.robolectric.RobolectricTestRunner
  * - 旧任务（状态、URL、文件名、已下载字节、优先级）与分段/Chunk 数据是否完整保留。
  */
 @RunWith(RobolectricTestRunner::class)
+@Config(sdk = [34])
 class Migration4To5Test {
 
     private lateinit var db: SupportSQLiteDatabase
