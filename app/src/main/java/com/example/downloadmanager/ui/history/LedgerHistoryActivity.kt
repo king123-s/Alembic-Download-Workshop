@@ -1,14 +1,12 @@
 package com.example.downloadmanager.ui.history
 
 import android.content.Context
-import android.content.res.ColorStateList
 import android.content.Intent
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
 import android.view.Gravity
-import android.view.inputmethod.InputMethodManager
 import android.view.View
 import android.widget.ImageView
 import android.widget.LinearLayout
@@ -48,7 +46,6 @@ class LedgerHistoryActivity : AppCompatActivity() {
     @Inject lateinit var speedHistory: SpeedTestHistoryStore
 
     private lateinit var binding: ActivityLedgerHistoryBinding
-    private var mode = MODE_DOWNLOADS
     private var allTab = TAB_DOWNLOADS
     private var rangeDays: Int? = null
     private var statusFilter = STATUS_ALL
@@ -69,18 +66,20 @@ class LedgerHistoryActivity : AppCompatActivity() {
             root.setPadding(0, bars.top, 0, bars.bottom)
             insets
         }
-        mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_DOWNLOADS
-        allTab = savedInstanceState?.getString(STATE_TAB) ?: if (mode == MODE_SPEED) TAB_SPEED else TAB_DOWNLOADS
+        // 统一双 Tab 历史页：入口仅决定初始选中的 Tab（下载任务 / 测速记录）
+        allTab = savedInstanceState?.getString(STATE_TAB)
+            ?: when (intent.getStringExtra(EXTRA_MODE)) {
+                MODE_SPEED, TAB_SPEED -> TAB_SPEED
+                else -> TAB_DOWNLOADS
+            }
         rangeDays = if (savedInstanceState?.containsKey(STATE_RANGE) == true) {
             savedInstanceState.getInt(STATE_RANGE).takeIf { it > 0 }
-        } else if (mode == MODE_ALL) 90 else null
+        } else 90
         statusFilter = savedInstanceState?.getString(STATE_STATUS) ?: STATUS_ALL
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
-        searchExpanded = savedInstanceState?.getBoolean(STATE_SEARCH_EXPANDED) ?: query.isNotBlank()
         binding.historySearch.setText(query)
         binding.historyBack.setOnClickListener { finish() }
         binding.historyAction.setOnClickListener { onHeaderAction() }
-        binding.historyAllFilter.setOnClickListener { chooseRange() }
         binding.historyTrendDetail.setOnClickListener { chooseRange() }
         binding.historySearch.doAfterTextChanged { editable: Editable? ->
             query = editable?.toString()?.trim().orEmpty()
@@ -107,30 +106,26 @@ class LedgerHistoryActivity : AppCompatActivity() {
         outState.putInt(STATE_RANGE, rangeDays ?: -1)
         outState.putString(STATE_STATUS, statusFilter)
         outState.putString(STATE_QUERY, query)
-        outState.putBoolean(STATE_SEARCH_EXPANDED, searchExpanded)
         super.onSaveInstanceState(outState)
     }
 
     private fun renderShell() {
-        binding.historyTitle.text = when (mode) {
-            MODE_SPEED -> "测速历史"
-            MODE_ALL -> "全部历史"
-            else -> "下载历史"
-        }
+        binding.historyTitle.text = "历史档案"
         val speedScreen = isSpeedScreen()
-        binding.historyAction.setImageResource(if (mode == MODE_SPEED) R.drawable.ic_delete else R.drawable.ic_search)
-        binding.historyAction.contentDescription = if (mode == MODE_SPEED) "清空测速历史" else "搜索历史"
-        binding.historyTabs.isVisible = mode == MODE_ALL
+        // 右上角按钮：测速 Tab 提供清空入口，下载 Tab 隐藏
+        binding.historyAction.isVisible = speedScreen
+        binding.historyAction.setImageResource(R.drawable.ic_delete)
+        binding.historyAction.contentDescription = "清空测速历史"
+        // 双 Tab 常驻；搜索框常驻；日期范围常驻
+        binding.historyTabs.isVisible = true
+        binding.historySearch.isVisible = true
+        binding.historySearch.hint = if (allTab == TAB_SPEED) "搜索测速记录…" else "搜索文件名…"
+        binding.historySummary.isVisible = true
         binding.historyLatestSpeedCard.isVisible = speedScreen
         binding.historyTrendCard.isVisible = speedScreen
-        binding.historyStatusChips.isVisible = mode == MODE_DOWNLOADS || (mode == MODE_ALL && allTab == TAB_DOWNLOADS)
-        binding.historyFilterRow.isVisible = mode == MODE_ALL
-        binding.historySearch.isVisible = mode == MODE_ALL || (mode == MODE_DOWNLOADS && searchExpanded)
-        binding.historySearch.hint = if (allTab == TAB_SPEED && mode == MODE_ALL) "搜索测速记录" else "搜索文件名…"
-        binding.historySummary.isVisible = mode != MODE_SPEED
-        binding.historyAllFilter.isVisible = mode == MODE_SPEED
-        binding.historyAllFilter.text = "${rangeLabel()}  ▾"
-        binding.historySectionTitle.isVisible = mode == MODE_ALL || mode == MODE_SPEED
+        binding.historyStatusChips.isVisible = !speedScreen
+        binding.historyFilterRow.isVisible = true
+        binding.historySectionTitle.isVisible = true
         renderTabs()
         renderRangeButton()
         renderStatusChips()
@@ -157,18 +152,15 @@ class LedgerHistoryActivity : AppCompatActivity() {
                 val average = trend.map { it.downloadMbps }.average()
                 "最近 ${trend.size} 次平均 ${String.format(Locale.getDefault(), "%.1f Mb/s", average)}"
             }
-            if (mode == MODE_ALL) {
-                renderSummary(
-                    listOf(
-                        "${filtered.size}" to "测速次数",
-                        speedAverage(filtered).let { if (it > 0f) String.format(Locale.getDefault(), "%.1f Mb/s", it) else "—" } to "平均下载",
-                        speedPeak(filtered).let { if (it > 0f) String.format(Locale.getDefault(), "%.1f Mb/s", it) else "—" } to "最高下载"
-                    )
+            renderSummary(
+                listOf(
+                    "${filtered.size}" to "测速次数",
+                    speedAverage(filtered).let { if (it > 0f) String.format(Locale.getDefault(), "%.1f Mb/s", it) else "—" } to "平均下载",
+                    speedPeak(filtered).let { if (it > 0f) String.format(Locale.getDefault(), "%.1f Mb/s", it) else "—" } to "最高下载"
                 )
-            }
+            )
             renderSpeedRows(filtered)
             binding.historySectionLabel.text = "历史记录"
-            binding.historySectionTitle.isVisible = true
             moveSpeedTrendToBottom()
             return
         }
@@ -182,24 +174,19 @@ class LedgerHistoryActivity : AppCompatActivity() {
         val completedBytes = scoped.filter { it.status == DownloadStatus.COMPLETED }.sumOf { it.downloadedBytes.coerceAtLeast(0L) }
         val completedCount = scoped.count { it.status == DownloadStatus.COMPLETED }
         val failedCount = scoped.count { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED }
-        val metrics = if (mode == MODE_DOWNLOADS) {
-            listOf(FileNameUtils.formatBytes(completedBytes) to "全部下载量", completedCount.toString() to "完成任务")
-        } else {
+        renderSummary(
             listOf(
                 FileNameUtils.formatBytes(completedBytes) to "下载总量",
                 completedCount.toString() to "完成任务",
                 failedCount.toString() to "失败任务"
             )
-        }
-        renderSummary(metrics)
+        )
         renderDownloadRows(filtered)
-        binding.historySectionLabel.text = if (mode == MODE_ALL) "下载任务 · ${filtered.size}" else ""
-        binding.historySectionTitle.isVisible = mode == MODE_ALL
+        binding.historySectionLabel.text = "下载任务 · ${filtered.size}"
     }
 
     private fun renderTabs() {
         binding.historyTabs.removeAllViews()
-        if (mode != MODE_ALL) return
         listOf(TAB_DOWNLOADS to "下载任务", TAB_SPEED to "测速记录").forEach { (tab, title) ->
             val selected = tab == allTab
             val view = TextView(this).apply {
@@ -235,21 +222,11 @@ class LedgerHistoryActivity : AppCompatActivity() {
             setOnClickListener { chooseRange() }
         }
         binding.historyFilterRow.addView(button)
-        if (mode == MODE_ALL) {
-            val scope = TextView(this).apply {
-                text = if (allTab == TAB_SPEED) "测速记录" else "下载记录"
-                textSize = 10f
-                gravity = Gravity.CENTER_VERTICAL or Gravity.END
-                setTextColor(color(R.color.alchemy_text_muted))
-                layoutParams = LinearLayout.LayoutParams(0, dp(36), 1f)
-            }
-            binding.historyFilterRow.addView(scope)
-        }
     }
 
     private fun renderStatusChips() {
         binding.historyStatusChips.removeAllViews()
-        if (mode == MODE_SPEED || (mode == MODE_ALL && allTab == TAB_SPEED)) return
+        if (isSpeedScreen()) return
         listOf(
             STATUS_ALL to "全部", STATUS_COMPLETED to "成功", STATUS_FAILED to "失败", STATUS_ACTIVE to "进行中"
         ).forEachIndexed { index, (key, label) ->
@@ -268,10 +245,9 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
     private fun renderSummary(metrics: List<Pair<String, String>>) {
         binding.historySummary.removeAllViews()
-        val downloadLandingCards = mode == MODE_DOWNLOADS
-        binding.historySummary.background = if (downloadLandingCards) null else ContextCompat.getDrawable(this, R.drawable.bg_panel_forged)
+        binding.historySummary.background = ContextCompat.getDrawable(this, R.drawable.bg_panel_forged)
         metrics.forEachIndexed { index, (value, caption) ->
-            if (index > 0 && !downloadLandingCards) {
+            if (index > 0) {
                 binding.historySummary.addView(View(this).apply {
                     setBackgroundColor(0x557A593A)
                     layoutParams = LinearLayout.LayoutParams(dp(1), dp(34))
@@ -280,13 +256,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
             val column = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(0, dp(66), 1f).apply {
-                    if (downloadLandingCards && index > 0) marginStart = dp(8)
-                }
-                if (downloadLandingCards) {
-                    background = ContextCompat.getDrawable(context, R.drawable.bg_metric_well)
-                    setPadding(dp(6), dp(8), dp(6), dp(8))
-                }
+                layoutParams = LinearLayout.LayoutParams(0, dp(66), 1f)
             }
             val valueText = TextView(this).apply {
                 text = value
@@ -296,25 +266,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
                 typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
                 maxLines = 1
             }
-            if (downloadLandingCards) {
-                val iconAndValue = LinearLayout(this).apply {
-                    gravity = Gravity.CENTER
-                    orientation = LinearLayout.HORIZONTAL
-                }
-                iconAndValue.addView(ImageView(this).apply {
-                    setImageResource(if (caption == "全部下载量") R.drawable.ic_download else R.drawable.ic_checklist)
-                    imageTintList = ColorStateList.valueOf(0xFF62C7EF.toInt())
-                    layoutParams = LinearLayout.LayoutParams(dp(18), dp(18))
-                    contentDescription = null
-                })
-                valueText.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
-                    marginStart = dp(6)
-                }
-                iconAndValue.addView(valueText)
-                column.addView(iconAndValue)
-            } else {
-                column.addView(valueText)
-            }
+            column.addView(valueText)
             column.addView(TextView(this).apply {
                 text = caption
                 gravity = Gravity.CENTER
@@ -526,7 +478,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
         else -> true
     }
 
-    private fun isSpeedScreen(): Boolean = mode == MODE_SPEED || (mode == MODE_ALL && allTab == TAB_SPEED)
+    private fun isSpeedScreen(): Boolean = allTab == TAB_SPEED
 
     private fun speedSearchText(record: SpeedTestRecord): String =
         "${formatDateTime(record.timestamp)} ${record.downloadMbps} ${record.latencyMs}"
@@ -566,34 +518,14 @@ class LedgerHistoryActivity : AppCompatActivity() {
     }
 
     private fun onHeaderAction() {
-        when (mode) {
-            MODE_SPEED -> MaterialAlertDialogBuilder(this)
+        // 右上角按钮仅在测速 Tab 显示：清空测速历史
+        if (isSpeedScreen()) {
+            MaterialAlertDialogBuilder(this)
                 .setTitle("清空测速历史")
                 .setMessage("清空后将移除本机保存的测速记录。")
                 .setNegativeButton("取消", null)
                 .setPositiveButton("清空") { _, _ -> speedHistory.clear() }
                 .show()
-            MODE_DOWNLOADS -> {
-                searchExpanded = !searchExpanded
-                if (searchExpanded) {
-                    binding.historySearch.isVisible = true
-                    binding.historySearch.requestFocus()
-                    (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-                        ?.showSoftInput(binding.historySearch, InputMethodManager.SHOW_IMPLICIT)
-                } else {
-                    binding.historySearch.text?.clear()
-                    binding.historySearch.clearFocus()
-                    (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-                        ?.hideSoftInputFromWindow(binding.historySearch.windowToken, 0)
-                }
-                renderResults()
-            }
-            else -> {
-                binding.historySearch.isVisible = true
-                binding.historySearch.requestFocus()
-                (getSystemService(INPUT_METHOD_SERVICE) as? InputMethodManager)
-                    ?.showSoftInput(binding.historySearch, InputMethodManager.SHOW_IMPLICIT)
-            }
         }
     }
 
@@ -611,6 +543,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
+        // 入口模式：仅决定统一历史页的初始 Tab（下载任务 / 测速记录）
         const val MODE_DOWNLOADS = "downloads"
         const val MODE_SPEED = "speed"
         const val MODE_ALL = "all"
@@ -619,9 +552,8 @@ class LedgerHistoryActivity : AppCompatActivity() {
         private const val STATE_RANGE = "ledger_range"
         private const val STATE_STATUS = "ledger_status"
         private const val STATE_QUERY = "ledger_query"
-        private const val STATE_SEARCH_EXPANDED = "ledger_search_expanded"
-        private const val TAB_DOWNLOADS = "downloads"
-        private const val TAB_SPEED = "speed"
+        const val TAB_DOWNLOADS = "downloads"
+        const val TAB_SPEED = "speed"
         private const val STATUS_ALL = "all"
         private const val STATUS_COMPLETED = "completed"
         private const val STATUS_FAILED = "failed"

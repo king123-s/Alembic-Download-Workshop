@@ -66,13 +66,6 @@
                 android:orientation="horizontal"
                 android:padding="3dp" />
 
-            <LinearLayout
-                android:id="@+id/historyFilterRow"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center_vertical"
-                android:orientation="horizontal" />
-
             <EditText
                 android:id="@+id/historySearch"
                 android:layout_width="match_parent"
@@ -88,6 +81,14 @@
                 android:textColor="@color/alchemy_text_title"
                 android:textColorHint="@color/alchemy_text_muted"
                 android:textSize="13sp" />
+
+            <LinearLayout
+                android:id="@+id/historyFilterRow"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal" />
 
             <LinearLayout
                 android:id="@+id/historySummary"
@@ -162,19 +163,6 @@
                     android:textColor="@color/alchemy_brass_pale"
                     android:textSize="13sp"
                     android:textStyle="bold" />
-                <TextView
-                    android:id="@+id/historyAllFilter"
-                    android:layout_width="wrap_content"
-                    android:layout_height="36dp"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:gravity="center_vertical"
-                    android:paddingStart="10dp"
-                    android:paddingEnd="3dp"
-                    android:text="全部  ▾"
-                    android:textColor="@color/alchemy_text_title"
-                    android:textSize="12sp"
-                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
