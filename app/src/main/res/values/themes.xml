@@ -41,6 +41,7 @@
         <item name="albIconTint">@color/alchemy_brass_dark</item>
         <item name="albPageTitle">@color/alchemy_ink</item>
         <item name="albPageSubtitle">@color/alchemy_ink_soft</item>
+        <item name="albSectionHeaderColor">@color/alchemy_brass_dark</item>
         <item name="albDivider">@color/alchemy_brass</item>
         <item name="albValueOnDark">@color/alchemy_ink</item>
 

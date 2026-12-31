@@ -40,6 +40,7 @@
         <item name="albIconTint">@color/alchemy_brass_pale</item>
         <item name="albPageTitle">@color/alchemy_text_title</item>
         <item name="albPageSubtitle">@color/alchemy_text_muted</item>
+        <item name="albSectionHeaderColor">@color/alchemy_brass_pale</item>
         <item name="albDivider">#4DB68B4C</item>
         <item name="albValueOnDark">@color/alchemy_parchment</item>
 

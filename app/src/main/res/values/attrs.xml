@@ -12,6 +12,7 @@
     <!-- 页面标题 / 副标题 -->
     <attr name="albPageTitle" format="color" />
     <attr name="albPageSubtitle" format="color" />
+    <attr name="albSectionHeaderColor" format="color" />
     <!-- 分隔线 -->
     <attr name="albDivider" format="color" />
     <!-- 深色面板上的数值文字 -->

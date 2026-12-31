@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <item name="bg_settings_page" type="drawable">@drawable/bg_settings_page_dark</item>
+    <item name="bg_settings_panel" type="drawable">@drawable/bg_settings_panel_dark</item>
+</resources>
