@@ -350,4 +350,18 @@
     <style name="Widget.Alembic.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
         <item name="backgroundTint">@android:color/transparent</item>
     </style>
+
+    <!-- 弹窗表单输入（浅色·日光）：羊皮纸凹槽 + 深黄铜描边 -->
+    <style name="Widget.Alembic.DialogInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/alchemy_parchment_cream</item>
+        <item name="boxStrokeColor">@color/alchemy_brass</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">10dp</item>
+        <item name="boxCornerRadiusTopEnd">10dp</item>
+        <item name="boxCornerRadiusBottomStart">10dp</item>
+        <item name="boxCornerRadiusBottomEnd">10dp</item>
+        <item name="hintEnabled">false</item>
+    </style>
 </resources>

@@ -1,72 +1,60 @@
 # UI Audit
 
-## Scope
+## Scope and authority
 
-This audit compares current page resources with the requested two-mode contract:
+The approved File Management screenshots are the global light/dark visual reference. They show one page in multi-selection mode, so their visual language applies across the app while their page structure remains File Management-specific.
 
-1. **Dark mode:** preserve the approved Settings page's dark oak and brass treatment.
-2. **Light mode:** use the Download page's parchment palette and card treatment.
+- **Light:** aged parchment surfaces, dark umber text and antique brass frames.
+- **Dark:** deep oak surfaces, parchment-colored text, bright brass edges and restrained teal accents.
 
-Each page keeps its own information layout. The audit concerns visual language, mode mapping and reusable component treatment only. It does not authorize or describe source edits.
+This audit compares source resources with that contract. Screenshot pixel sizes are not treated as dp, and screenshot-only color/effect values remain **Confirm**.
 
 ## Page findings
 
-| Priority | Page / surface | Current implementation evidence | Difference from the mode contract | Review target |
+| Priority | Page / surface | Current source evidence | Difference from the approved reference | Review target |
 | --- | --- | --- | --- | --- |
-| P0 | Settings | `fragment_settings.xml` uses `bg_settings_page` and `bg_settings_panel`; row and section text uses fixed `alchemy_text_*`/`alchemy_brass_pale`. Those drawables have no light variants. | It matches the dark benchmark, but remains dark when LIGHT is selected. | Preserve the current dark appearance exactly. For LIGHT, map the existing content to the Download page's `bg_page`, parchment panel/card, ink text and light status colors. Keep the Settings control layout. |
-| P1 | Download home — light | `fragment_download_home.xml` uses theme-resolved `bg_page`, theme-backed search/status colors, and the download task row structure in `item_download.xml`. This is the requested light-mode palette/layout reference. | The page itself is a strong light reference. Several task assets are fixed parchment, so the dark version remains light-card based. | Keep this light appearance as the source for other light pages. Build a dark surface mapping for the task card if dark mode must match Settings; keep the file/potion/progress/action arrangement unchanged. |
-| P1 | Stats / ledger home | Root uses `bg_page`, but metric panels use fixed-dark `bg_panel_forged`; titles/values use fixed pale `alchemy_text_title`, `alchemy_text_muted`, and `alchemy_brass_pale`. The custom gauges/charts draw fixed colors in `AlchemyGaugeView`, `RingFlowGaugeView`, and `DownloadBarChartView`. | LIGHT gets a parchment page behind dark panels and pale-on-dark text. This is a mixed mode treatment. Dark panels also use `12dp` corners and round rivets, unlike the Settings panel's `4dp` corners and armored corners. | DARK may retain dark instrument panels but should reuse the Settings palette and metal edge vocabulary. LIGHT needs parchment cards, ink typography, and chart/gauge colors chosen for light contrast. Keep the compact metric and trend layout. |
-| P1 | Download history / speed history | `activity_ledger_history.xml` uses theme-selected `bg_history_frame` surfaces (`bg_panel` in LIGHT, `bg_settings_panel` in DARK), theme-backed type colors, a 40dp brass file well, outlined status pills and mode-aware controls. `SpeedChartView` draws the history grid and sample points when used here. | The current resource mapping follows the two-mode contract. Screenshot fidelity still needs a device capture because an Android build could not be run in the available environment. | Compare the rendered 360–400dp device view with both prototypes. Keep the downloads search/date row horizontal, speed search/date controls stacked, and retain the page-specific summary/latest/list/trend order. |
-| P1 | Download detail | Root uses `bg_page`; detail content uses `Widget.Alembic.DarkCard`, `bg_arcane_chamber`, and `bg_mono_box`, with fixed light text. | The center readout and information cards remain dark when the root becomes parchment. This is a clear mixed-mode surface. Dark-mode dark cards are close in color but use a `16dp` card radius and arcane glows that are not in the Settings benchmark. | Preserve the detail page's data hierarchy. Use the dark material treatment in DARK; LIGHT needs parchment/ink surfaces or a source-backed light detail-card treatment. The exact light hero treatment is **Confirm**. |
-| P2 | File management | Root is `bg_page`; search field and icon tint use theme attributes; category chips use `bookmark_*` selectors with `color-night` variants. File rows use `Widget.Alembic.ParchmentCard` and `bg_parchment_surface`. | The LIGHT implementation is largely consistent with Download. In DARK, file rows stay parchment while the reference Settings surface is dark oak. Some controls therefore switch mode while cards do not. | Keep search, selection and category behavior/layout. Check that dark file rows adopt the approved Settings dark palette; retain the parchment file row as the light variant. Review selection bar contrast against both page surfaces. |
-| P2 | File detail | Root is `bg_page`; property cards use `Widget.Alembic.ParchmentCard`, `bg_parchment_surface`, and ink-oriented `CardTitle`/`CardBody` styles. | The light version aligns with Download. The card and text remain parchment/ink in DARK. | Keep its file-property layout. Use a Settings-palette dark counterpart and retain the current parchment surface for LIGHT. |
-| P2 | Add-download and confirm sheets | `sheet_add_download.xml` and `dialog_download_confirm.xml` have form spacing and Material inputs but no root background drawable or explicit type colors. A transparent `ThemeOverlay.Alembic.BottomSheet` is defined in `styles.xml`, but repository search found no reference to it in the app theme or the two dialog classes. | Final sheet background and inherited input/button colors are not established by the inspected layout; there is no verifiable single dark/light sheet standard. | Confirm the intended sheet backdrop against a screenshot before setting a norm. The existing `ThemeOverlay.Alembic.Dialog` is wired for Material alert dialogs and pins the dialog surface to parchment in both modes; confirm that this is wanted for DARK. |
-| P3 | Shared bottom navigation | `activity_download.xml` and `bg_nav.xml` provide fixed dark oak, a `1dp` brass top line, three tabs, and a translucent selected brass pill. `DownloadActivity` updates active/inactive tint. | No mismatch with the supplied Download screenshot's dark lower rail. It intentionally stays dark over a light page. | Treat it as a shared, fixed dark shell component in both modes. Keep its proportions and active-state contrast. |
-| P3 | System bars | `enableWorkshopEdgeToEdge()` uses transparent bars and chooses light/dark system icon treatment from the app theme. | The bar surface is the page behind it, not an independent Settings-panel surface. Screenshot-dependent exact status bar background is not defined by app XML alone. | Keep icon contrast mode-aware. Do not infer a new bar color from the screenshot's OS status area. |
+| P0 | File Management | activity_file_management.xml uses mode-aware page/search/chip colors. item_file.xml always uses Widget.Alembic.ParchmentCard and a 42dp rounded-square type badge. FileAdapter.kt uses a checkbox and a 2.5dp teal selected stroke. The selection dock uses bg_nav_pill_active and fixed ink labels/icons. | DARK keeps parchment file cards; both themes lack the screenshot's compass medallion. Selection state lacks the wax-seal check and stronger engraved frame. The bottom dock's fixed tile/text colors do not match the two screenshot variants. The stats strip has no mode-specific frame. | Treat the screenshots as the benchmark. Add light/dark variants for file cards, medallions, selected state, count strip and selection action tiles while preserving browsing/selection behavior and the existing list/action composition. Confirm exact glow and corner detail from implementation captures. |
+| P1 | Settings | fragment_settings.xml uses bg_settings_page and bg_settings_panel; row labels use fixed pale colors. These resources are dark-only. | DARK is consistent with the oak/brass identity. LIGHT remains a dark Settings screen and does not follow the approved parchment reference. | Keep Settings' control layout. Map its background, panels, text, selectors and controls to parchment/brown ink in LIGHT; preserve the existing dark appearance. |
+| P1 | Download home | fragment_download_home.xml uses mode-aware bg_page; item_download.xml and its ParchmentCard surface stay parchment in both themes. | LIGHT provides the right parchment language. DARK would retain bright paper task cards against the oak page. | Preserve the download progress/list layout and use an oak/brass task-card counterpart in DARK. Keep the current light parchment card in LIGHT. |
+| P1 | Stats / ledger home | Stats uses bg_page, but several panels and Canvas colors are fixed dark/pale. AlchemyGaugeView, RingFlowGaugeView and DownloadBarChartView paint their own colors. | LIGHT can mix parchment page with dark panels and pale labels. Some dark panels use rounded corners/rivets instead of the screenshot's beveled archive-frame language. | Use parchment and ink across LIGHT; use oak, brass and parchment text in DARK. Update custom chart/gauge colors per mode without changing the statistics layout. |
+| P1 | Download history / speed history | activity_ledger_history.xml uses bg_history_frame aliases: light maps to bg_panel, dark to bg_settings_panel. Text uses theme attributes. The page has search/date controls, summary, grouped downloads, recent speed, speed rows and a chart. | The mode surface mapping is in place. Exact match to the supplied screenshots has not been confirmed with a rendered build. | Review on a device against the reference: framed surfaces, selected tabs, file medallions, status capsules, row spacing and speed chart. Keep the page-specific order and controls. |
+| P2 | Download detail | activity_download_detail.xml uses dark arcane/telemetry surfaces and fixed light text over the mode-aware page. | The detail hierarchy is distinct, but LIGHT can retain dark panels while DARK has stronger glow/radius than the file-management reference. | Keep the telemetry layout. Use parchment/ink surfaces in LIGHT and restrained oak/brass depth in DARK. Confirm the hero surface from a page screenshot. |
+| P2 | File detail | activity_file_detail.xml uses parchment-oriented property cards and ink styles. | LIGHT aligns with the approved palette. DARK can retain paper cards on oak. | Keep the property-sheet layout and provide a dark counterpart for its cards and text. |
+| P2 | Add-download and confirm sheets | sheet_add_download.xml and dialog_download_confirm.xml do not define a complete mode-specific root surface. ThemeOverlay.Alembic.BottomSheet is not wired to the sheet classes. The alert dialog theme uses parchment in both modes. | Final modal surface and dark-mode text treatment are not established by these layouts. | Apply the same parchment/oak split after checking the actual modal implementation in both themes. |
+| P3 | Shared bottom navigation | activity_download.xml and bg_nav.xml provide a fixed dark oak rail with a brass top seam and active pill. | The new File Management screenshots do not show this rail, so they do not confirm its light-mode treatment. | Keep its current source-backed style until a screenshot establishes the rail in both modes. |
+| P3 | System bars | enableWorkshopEdgeToEdge() chooses system icon contrast from app mode and leaves bars transparent over app content. | The screenshots show status-bar appearances, but do not establish a separate app-controlled bar surface or dp values. | Keep system icons legible over each page background; do not extract a new bar token from screenshot pixels. |
 
-## Cross-page patterns to resolve during implementation
+## Cross-page consistency checks
 
-### Fixed colors inside otherwise theme-aware screens
+### Surface pairing
 
-`bg_page` has default parchment and `drawable-night/bg_page` has oak, but fixed drawables and fixed color references do not switch with that root. Audit these references before claiming a page supports both modes:
+- Light pages use parchment backgrounds/cards with brown ink.
+- Dark pages use oak backgrounds/cards with parchment text.
+- Keep card contrast and border vocabulary consistent within a mode. Avoid mixing dark-only panels into light screens or leaving parchment task cards as the primary dark surface.
+- Page composition stays specific to the page. Use the File Management screenshots as material and state references, not a layout template.
 
-- `bg_settings_page` / `bg_settings_panel`: intentionally fixed dark Settings benchmark assets, no light counterpart.
-- `bg_panel_forged`: fixed dark oak with 12dp radius and round rivets.
-- `bg_settings_panel`: fixed dark oak with 4dp radius and clipped corner armor.
-- `bg_history_frame`: maps to the parchment `bg_panel` in LIGHT and armored `bg_settings_panel` in DARK.
-- `bg_arcane_chamber`, `bg_mono_box`, `bg_metric_well`: dark detail surfaces.
-- Fixed `alchemy_text_title`, `alchemy_text_muted`, and `alchemy_brass_pale` labels on light backgrounds.
-- Canvas colors in `AlchemyGaugeView`, `RingFlowGaugeView`, and `DownloadBarChartView`; layout/theme changes do not recolor their internal paints.
+### State and interaction
 
-Prefer theme-backed attributes where an existing component already provides them (`albPageTitle`, `albPageSubtitle`, `albDivider`, `albChipBg`, `albChipStroke`, `albIconTint`). Where the shape itself changes by mode, select the mode-specific drawable instead of changing only text tint.
+- Use mode-paired status tokens: status_* on parchment and status_*_bright on oak.
+- The selected state must have both a clear selection indicator and a stronger card edge/surface.
+- Reserve red for delete/failure and use teal for active/flow accents.
+- Keep disabled operations visibly disabled while maintaining legibility.
 
-### Parchment and dark cards
+### Source references
 
-Parchment is a deliberate content surface in the Download page (`Widget.Alembic.ParchmentCard` and `bg_parchment_surface`). It is not automatically the correct card in DARK under the new user requirement. Conversely, the Settings panel is not the correct default for every LIGHT page. Maintain separate dark/light component variants while leaving each page's layout and information hierarchy intact.
-
-### Geometry and screenshots
-
-The Settings screenshot establishes the visual relationship of oak, metal outlines, inset lines, hardware and type. XML gives exact dp for the Settings layout and custom controls. Do not measure screenshot pixels and convert them to dp without device density metadata. Do not add card elevation to `bg_settings_panel`; its source uses drawable layers and declares no elevation.
+- app/src/main/res/layout/activity_file_management.xml and item_file.xml
+- app/src/main/java/com/example/downloadmanager/ui/files/FileAdapter.kt and FileManagementActivity.kt
+- app/src/main/res/drawable/bg_page.xml, drawable-night/bg_page.xml, bg_parchment_surface.xml, fg_card_inset.xml, bg_settings_panel.xml, bg_panel_forged.xml, bg_selection_bar.xml and bg_tag_flavor.xml
+- app/src/main/res/values/colors.xml, values/themes.xml, values-night/themes.xml, values/styles.xml, color/bookmark_*.xml and color-night/bookmark_*.xml
+- app/src/main/res/layout/fragment_settings.xml, fragment_download_home.xml, item_download.xml, fragment_stats.xml, activity_ledger_history.xml and activity_download_detail.xml
+- app/src/main/java/com/example/downloadmanager/ui/history/LedgerHistoryActivity.kt, ui/detail/SpeedChartView.kt, ui/common/AlchemyGaugeView.kt, RingFlowGaugeView.kt and DownloadBarChartView.kt
+- User-provided File Management light and dark screenshots, plus earlier Settings and history references in this conversation.
 
 ## Review order
 
-1. Verify Settings LIGHT mapping because the user explicitly calls for two distinct mode looks.
-2. Resolve remaining stats mixed surfaces and fixed Canvas colors; review history screenshots against the prototypes.
-3. Resolve dark variants for parchment file/task cards while protecting the Download light reference.
-4. Resolve detail telemetry panels and modal backdrop with a screenshot or a new approved reference.
-5. Keep file-management controls and the shared bottom bar aligned after the mode-specific surfaces are assigned.
-
-## Source references reviewed
-
-- `app/src/main/res/layout/fragment_settings.xml`
-- `app/src/main/res/layout/fragment_download_home.xml`, `item_download.xml`, `item_file.xml`
-- `app/src/main/res/layout/fragment_stats.xml`, `activity_ledger_history.xml`
-- `app/src/main/res/layout/activity_download_detail.xml`, `activity_file_management.xml`, `activity_file_detail.xml`
-- `app/src/main/res/layout/sheet_add_download.xml`, `dialog_download_confirm.xml`, `activity_download.xml`
-- `app/src/main/res/values/colors.xml`, `values/themes.xml`, `values-night/themes.xml`, `values/styles.xml`, `values/attrs.xml`
-- `app/src/main/res/drawable/bg_settings_page.xml`, `bg_settings_panel.xml`, `bg_panel_forged.xml`, `bg_page.xml`, `drawable-night/bg_page.xml`, `bg_panel.xml`, `drawable-night/bg_panel.xml`
-- `app/src/main/res/values/history_drawables.xml`, `values-night/history_drawables.xml`, `bg_history_file_well.xml`, `ic_speed_gauge.xml`
-- `app/src/main/java/com/example/downloadmanager/ui/settings/BrassSliderView.kt`, `BrassStepperView.kt`, `BrassSwitchView.kt`, `ui/common/AlchemyGaugeView.kt`, `RingFlowGaugeView.kt`, `DownloadBarChartView.kt`
-- `app/src/main/java/com/example/downloadmanager/ui/history/LedgerHistoryActivity.kt`, `ui/detail/SpeedChartView.kt`
-- User-provided Settings benchmark screenshot and Download-page light reference screenshot in this conversation.
-
+1. Bring File Management's dark cards, medallions, selection marker and action dock in line with the two approved screenshots.
+2. Give Settings a parchment/ink LIGHT presentation while retaining its approved dark controls.
+3. Add dark oak counterparts for Download task cards and file-detail property cards.
+4. Resolve stats/ledger fixed colors and Canvas paint differences by mode.
+5. Review detail and modal surfaces without changing their business layouts.
+6. Capture screenshots in both modes before assigning exact values to screenshot-only glows, ornament sizes or shadows.

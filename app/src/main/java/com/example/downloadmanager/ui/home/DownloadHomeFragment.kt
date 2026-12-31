@@ -30,7 +30,7 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.downloadmanager.R
 import com.example.downloadmanager.data.engine.Sha256
 import com.example.downloadmanager.databinding.FragmentDownloadHomeBinding
-import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
+import com.example.downloadmanager.ui.add.AddDownloadDialog
 import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
 import com.example.downloadmanager.ui.common.DownloadAction
 import com.example.downloadmanager.ui.common.DownloadCategory
@@ -277,9 +277,9 @@ class DownloadHomeFragment : Fragment() {
 
     private fun openAddSheet() {
         val fm = requireActivity().supportFragmentManager
-        val tag = AddDownloadBottomSheet::class.java.simpleName
+        val tag = AddDownloadDialog.TAG
         if (fm.findFragmentByTag(tag) != null) return
-        AddDownloadBottomSheet().show(fm, tag)
+        AddDownloadDialog.newInstance(null).show(fm, tag)
     }
 
     // ---------------------------------------------------------------------------------------------

@@ -23,7 +23,7 @@ import com.example.downloadmanager.R
 import com.example.downloadmanager.databinding.ActivityDownloadBinding
 import com.example.downloadmanager.domain.repository.CreateTaskResult
 import com.example.downloadmanager.domain.repository.DownloadRepository
-import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
+import com.example.downloadmanager.ui.add.AddDownloadDialog
 import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
 import com.example.downloadmanager.ui.home.DownloadHomeFragment
 import com.example.downloadmanager.ui.settings.SettingsFragment
@@ -44,7 +44,7 @@ import javax.inject.Inject
  * - ACTION_VIEW（http/https）→ 校验后进入下载确认弹窗；
  * - ACTION_SEND（text/plain）→ 提取单个 URL → 下载确认弹窗；
  * - ACTION_SEND_MULTIPLE（text/plain）→ 提取多个 URL → 多链接确认，逐个创建任务。
- * 手动添加由 AddDownloadBottomSheet 负责；外部单链接由 DownloadConfirmDialog 确认。
+ * 手动添加由 AddDownloadDialog 负责；外部单链接由 DownloadConfirmDialog 确认。
  */
 @AndroidEntryPoint
 class DownloadActivity : AppCompatActivity() {
@@ -303,9 +303,9 @@ class DownloadActivity : AppCompatActivity() {
 
     /** 磁贴 / 快捷方式入口：打开手动添加底部弹层（不读取剪贴板） */
     private fun showAddSheet() {
-        val tag = AddDownloadBottomSheet::class.java.simpleName
+        val tag = AddDownloadDialog.TAG
         supportFragmentManager.findFragmentByTag(tag)?.let { return }
-        AddDownloadBottomSheet().show(supportFragmentManager, tag)
+        AddDownloadDialog.newInstance(null).show(supportFragmentManager, tag)
     }
 
     companion object {

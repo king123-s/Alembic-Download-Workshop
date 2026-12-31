@@ -1,33 +1,39 @@
 package com.example.downloadmanager.ui.add
 
+import android.graphics.Color
+import android.graphics.drawable.ColorDrawable
 import android.os.Bundle
+import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.view.WindowManager
 import android.widget.Toast
 import androidx.core.view.isVisible
+import androidx.core.view.WindowCompat
 import androidx.core.widget.doAfterTextChanged
+import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
 import com.example.downloadmanager.R
 import com.example.downloadmanager.data.storage.DownloadStorageManager
-import com.example.downloadmanager.databinding.SheetAddDownloadBinding
+import com.example.downloadmanager.databinding.DialogAddDownloadBinding
 import com.example.downloadmanager.util.FileNameUtils
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 /**
- * 添加下载：BottomSheetDialogFragment。
- * 只负责表单输入与展示真实的探测结果，创建动作交给 AddDownloadViewModel。
+ * 添加下载弹窗（居中卷轴，浅色日光 / 深色橡木两态）。
+ * 结构：居中标题 + 关闭钮 + 花饰线 + 下载地址 / 文件名 / 保存路径 + 探测 / 高级设置折叠 / 取消 + 开始下载。
+ * 只负责表单输入与真实探测结果展示，创建动作交给 [AddDownloadViewModel]。
  */
 @AndroidEntryPoint
-class AddDownloadBottomSheet : BottomSheetDialogFragment() {
+class AddDownloadDialog : DialogFragment() {
 
-    private var _binding: SheetAddDownloadBinding? = null
+    private var _binding: DialogAddDownloadBinding? = null
     private val binding get() = _binding!!
     private val viewModel: AddDownloadViewModel by viewModels()
 
@@ -36,25 +42,65 @@ class AddDownloadBottomSheet : BottomSheetDialogFragment() {
 
     private var autoFilledName: String = ""
 
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setStyle(STYLE_NORMAL, R.style.Theme_Alembic_Dialog)
+    }
+
     override fun onCreateView(
         inflater: LayoutInflater,
         container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View {
-        _binding = SheetAddDownloadBinding.inflate(inflater, container, false)
+        _binding = DialogAddDownloadBinding.inflate(inflater, container, false)
         return binding.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         binding.dirText.text = currentDownloadDir()
-        savedInstanceState?.let {
-            binding.urlInput.setText(it.getString(KEY_URL))
-            binding.fileNameInput.setText(it.getString(KEY_NAME))
-            autoFilledName = it.getString(KEY_AUTO_NAME).orEmpty()
+        val savedUrl = savedInstanceState?.getString(KEY_URL)
+        val savedName = savedInstanceState?.getString(KEY_NAME)
+        val savedAuto = savedInstanceState?.getString(KEY_AUTO_NAME)
+        if (savedAuto != null) autoFilledName = savedAuto
+        if (savedName != null) binding.fileNameInput.setText(savedName)
+
+        val initialUrl = savedUrl ?: arguments?.getString(ARG_URL).orEmpty()
+        if (savedUrl == null && initialUrl.isNotEmpty()) {
+            binding.urlInput.setText(initialUrl)
+            binding.urlInput.setSelection(initialUrl.length)
+            if (binding.fileNameInput.text.isNullOrBlank()) {
+                val inferred = FileNameUtils.inferFromUrl(initialUrl)
+                autoFilledName = inferred
+                binding.fileNameInput.setText(inferred)
+                binding.fileNameInput.setSelection(inferred.length)
+            }
+            viewModel.probe(initialUrl)
         }
         setupInputs()
         observe()
+    }
+
+    override fun onStart() {
+        super.onStart()
+        dialog?.window?.let { window ->
+            window.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
+            // edge-to-edge 下关闭窗口级 fitInsets，避免 decor 被 IME/系统栏撑满
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.R) {
+                val lp = window.attributes
+                lp.fitInsetsTypes = 0
+                lp.fitInsetsSides = 0
+                window.attributes = lp
+            }
+            window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_PAN)
+            val dm = resources.displayMetrics
+            window.setGravity(Gravity.CENTER)
+            window.setLayout((dm.widthPixels * 0.92f).toInt(), ViewGroup.LayoutParams.WRAP_CONTENT)
+            window.decorView.setPadding(0, 0, 0, 0)
+            (window.findViewById<View>(android.R.id.content) as? ViewGroup)?.setPadding(0, 0, 0, 0)
+            _binding?.root?.minimumHeight = 0
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -65,6 +111,10 @@ class AddDownloadBottomSheet : BottomSheetDialogFragment() {
     }
 
     private fun setupInputs() {
+        binding.closeButton.setOnClickListener { dismiss() }
+        binding.cancelButton.setOnClickListener { dismiss() }
+
+        // 输入自动推断文件名 + 防抖探测
         binding.urlInput.doAfterTextChanged { text ->
             val url = text?.toString()?.trim().orEmpty()
             val current = binding.fileNameInput.text?.toString().orEmpty()
@@ -87,7 +137,10 @@ class AddDownloadBottomSheet : BottomSheetDialogFragment() {
             }
         }
 
-        binding.probeButton.setOnClickListener { viewModel.probe(binding.urlInput.text?.toString().orEmpty()) }
+        // 手动探测：立即执行
+        binding.probeButton.setOnClickListener {
+            viewModel.probe(binding.urlInput.text?.toString().orEmpty())
+        }
 
         binding.advancedToggle.setOnClickListener {
             val show = !binding.advancedContainer.isVisible
@@ -123,9 +176,14 @@ class AddDownloadBottomSheet : BottomSheetDialogFragment() {
 
     private fun renderProbe(state: AddUiState) {
         binding.probeButton.isEnabled = !state.probing
+        binding.probeButton.alpha = if (state.probing) 0.5f else 1f
         val result = state.probeResult
         if (result == null) {
-            binding.sizeResultText.text = ""
+            binding.sizeResultText.text = when {
+                state.probing -> getString(R.string.probe_running)
+                binding.urlInput.text.isNullOrBlank() -> ""
+                else -> ""
+            }
             return
         }
         val size = FileNameUtils.formatBytes(result.fileSize)
@@ -155,5 +213,14 @@ class AddDownloadBottomSheet : BottomSheetDialogFragment() {
         private const val KEY_URL = "key_url"
         private const val KEY_NAME = "key_name"
         private const val KEY_AUTO_NAME = "key_auto_name"
+        const val TAG = "AddDownloadDialog"
+
+        fun newInstance(url: String?): AddDownloadDialog = AddDownloadDialog().apply {
+            if (!url.isNullOrBlank()) {
+                arguments = Bundle().apply { putString(ARG_URL, url) }
+            }
+        }
+
+        private const val ARG_URL = "arg_url"
     }
 }

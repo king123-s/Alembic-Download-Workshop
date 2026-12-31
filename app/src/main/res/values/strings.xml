@@ -24,6 +24,11 @@
     <string name="clipboard_no_link">剪贴板中没有有效的下载链接</string>
     <string name="label_storage_short">存储</string>
     <string name="action_exit_search">退出搜索</string>
+    <string name="label_url_field">下载地址（http / https）</string>
+    <string name="label_file_name_field">保存文件名（留空自动从地址推断）</string>
+    <string name="hint_url_paste">请输入或粘贴下载地址（http / https）…</string>
+    <string name="hint_file_name_infer">留空自动从地址推断文件名…</string>
+    <string name="advanced_settings_toggle">高级设置  ▾</string>
     <string name="add_title">添加下载</string>
     <string name="hint_url">下载地址（http / https）</string>
     <string name="hint_file_name">保存文件名（留空自动从地址推断）</string>

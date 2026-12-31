@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 添加下载弹窗（深色·橡木工坊）：深橡木渐变 + 金描边 + 顶部高光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="315"
+                android:endColor="#17110C"
+                android:startColor="#332619"
+                android:type="linear" />
+            <stroke
+                android:width="1.5dp"
+                android:color="#9A7545" />
+            <corners android:radius="16dp" />
+        </shape>
+    </item>
+    <item android:top="2dp" android:bottom="2dp" android:left="4dp" android:right="4dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke
+                android:width="0.7dp"
+                android:color="#5AE2BD75" />
+            <corners android:radius="13dp" />
+        </shape>
+    </item>
+    <item
+        android:gravity="top"
+        android:height="1.5dp"
+        android:left="4dp"
+        android:right="4dp"
+        android:top="2dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#4DE4C27D" />
+            <corners android:radius="14dp" />
+        </shape>
+    </item>
+</layer-list>
