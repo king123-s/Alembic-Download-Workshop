@@ -45,6 +45,7 @@ import kotlinx.coroutines.launch
 class FileManagementActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityFileManagementBinding
+    private var currentGrid: Boolean = false
     private val viewModel: FileManagementViewModel by viewModels()
 
     private val adapter = FileAdapter(
@@ -67,6 +68,11 @@ class FileManagementActivity : AppCompatActivity() {
         applyInsets()
 
         binding.fileList.adapter = adapter
+        binding.fileList.layoutManager = LinearLayoutManager(this)
+        // 关闭变更动画：多选勾选时避免整卡交叉淡入淡出闪烁
+        (binding.fileList.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)
+            ?.supportsChangeAnimations = false
+        currentGrid = false
 
         setupButtons()
         setupChips()
@@ -173,11 +179,10 @@ class FileManagementActivity : AppCompatActivity() {
         binding.emptyView.isVisible = empty
         binding.fileList.isVisible = !empty
 
-        // 视图切换：列表 / 网格（两列）；顶栏按钮图标跟随
-        binding.fileList.layoutManager = if (state.viewGrid) {
-            GridLayoutManager(this, 2)
-        } else {
-            LinearLayoutManager(this)
+        // 视图切换：列表 / 网格（两列）；仅在模式变化时重建 LayoutManager，否则整列表会重排闪烁
+        if (state.viewGrid != currentGrid) {
+            currentGrid = state.viewGrid
+            binding.fileList.layoutManager = if (state.viewGrid) GridLayoutManager(this, 2) else LinearLayoutManager(this)
         }
         binding.viewToggleButton.setImageResource(
             if (state.viewGrid) R.drawable.ic_view_list else R.drawable.ic_view_grid

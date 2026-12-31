@@ -1,152 +1,119 @@
-# Workshop UI Design System
+# App UI Design System
 
-## Purpose and authority
+## Visual authority
 
-This document records the confirmed visual language for the Android app. The user-provided **Workshop Settings** screenshot is the dark-mode visual benchmark. Its implementation is documented in `app/src/main/res/layout/fragment_settings.xml`, `app/src/main/res/drawable/bg_settings_page.xml`, `app/src/main/res/drawable/bg_settings_panel.xml`, the brass control views under `ui/settings`, and `values[-night]/themes.xml`.
+The paired **File Management** screenshots supplied by the user are the app-wide visual reference:
 
-The product mode requirement is explicit:
+- **Light mode:** warm parchment, brown ink and restrained brass ornament.
+- **Dark mode:** deep oak, warm brass hardware and parchment-colored text.
 
-| App mode | Visual source of truth | Surface treatment |
-| --- | --- | --- |
-| Dark | Confirmed Settings screenshot and its current implementation | Dark oak page, forged dark panels, brass controls and parchment text |
-| Light | Existing Download page light palette and layout assets | Warm parchment page and parchment file cards, brass trim, dark ink text |
+The screenshots show File Management in multi-selection mode. Their colors, materials, borders, icon treatment and selection contrast are global references; their file list and bottom action layout are specific to File Management. Other pages keep their own business layout and adopt the matching mode's visual language.
 
-These are two presentations of the same workshop identity. Do not combine the dark Settings palette with the light Download palette inside one screen. The fixed dark bottom navigation is a shared shell element and remains dark in both modes, as shown in the Download host layout.
+Use the screenshots for visual relationships and the Android resources for implementation values. Image dimensions are not dp measurements because device density and scaling are unknown. Where a screenshot detail has no source equivalent, describe its appearance and mark its exact color, size or effect **Confirm**. Do not turn a visual estimate into a token.
 
-**Current implementation note:** `fragment_settings.xml` uses `bg_settings_page` and `bg_settings_panel`, neither of which has a `drawable-night`/light counterpart. Most Settings labels also use fixed pale text colors. Therefore the Settings page currently keeps its dark appearance when the light theme is selected. This document records the requested light-mode target; it does not imply that the source already implements it.
+The earlier Settings screenshot remains evidence for the dark Settings controls. It does not override the paired File Management references for the app-wide light/dark contract.
 
-## Evidence rules
+## App-wide visual language
 
-- Use screenshots to establish visual relationships: oak texture, brass hardware, grouping, and emphasis.
-- Use XML, drawable layers, styles, and Canvas code for exact values.
-- Screenshot pixel measurements are not treated as dp. Device density and image scaling are unknown.
-- A visible shadow in a screenshot is not assigned an elevation unless a style or view property supplies one.
-- Values marked **Confirm** are intentionally unresolved; do not fill them with guessed tokens.
+The app looks like an old workshop archive built from two materials: parchment in light mode and oak in dark mode. Brass acts as the shared frame and hardware. Serif headings and compact metadata give the interface an archival character. Corner engraving, bevels, inset lines, medallions and rivets provide depth.
 
-## Visual character
+Use those materials consistently across the whole screen. A light screen should not keep large dark-only panels with pale text; a dark screen should not leave primary cards as bright parchment unless a specific reference approves that contrast.
 
-The app reads as a medieval alchemy workshop through material layering rather than decorative illustration alone: dark oak or warm parchment, forged brass edges, engraved details, rivets, and restrained liquid-color accents. The Settings screenshot shows the strongest mechanical treatment: framed wood panels, clipped corner armor, round fasteners, rail-like sliders, gem-like switch knobs, and a fine ornament before each section rule.
+## Mode standards
 
-The Download page uses the same brass, parchment, and oak vocabulary with a more document-like layout. Its task cards are parchment records with a double brass inset and file-type color accents. Keep that content structure where useful; the Settings page's card arrangement is not a required layout template.
-
-## Color tokens
-
-### Shared material tokens
-
-Values below come from `app/src/main/res/values/colors.xml` unless the source file is named in the note.
-
-| Role | Token | Value | Use |
+| Element | Light mode reference | Dark mode reference | Shared rule |
 | --- | --- | --- | --- |
-| Brass | `alchemy_brass` | `#B68B4C` | Base metal, icon rims, outlines |
-| Brass highlight | `alchemy_brass_light` | `#E4C27D` | Lit metal, filled brass controls |
-| Brass text | `alchemy_brass_pale` | `#E2BE79` | Section labels and highlighted values on dark surfaces |
-| Deep brass | `alchemy_brass_dark` | `#694B20` | Ink-like brass on parchment |
-| Brass rim | `alchemy_rim` | `#96703A` | Secondary hardware |
-| Parchment | `alchemy_parchment` | `#F1E4CA` | Light card base |
-| Parchment light | `alchemy_parchment_light` | `#F5E9D0` | Raised light surfaces |
-| Parchment dark | `alchemy_parchment_dark` | `#DFCAA2` | Light page base token |
-| Parchment cream | `alchemy_parchment_cream` | `#FFF8EA` | Bright paper and dialog surface |
-| Ink | `alchemy_ink` | `#2B1E16` | Primary text on parchment |
-| Muted ink | `alchemy_ink_muted` | `#6E5A49` | Secondary text on parchment |
-| Page text | `alchemy_text` | `#F5E9D3` | Main text on dark surfaces |
-| Title text | `alchemy_text_title` | `#F3E1BD` | Headings and high-priority values on dark surfaces |
-| Muted page text | `alchemy_text_muted` | `#B99E7C` | Supporting text on dark surfaces |
-| Potion teal | `alchemy_potion` | `#2EC4B6` | Active download and positive flow accent |
-| Error seal | `alchemy_seal` | `#B23A32` | Error accent on parchment |
-| Bright error | `alchemy_seal_bright` | `#E06C62` | Error accent on dark surfaces |
+| Page field | Cream parchment with faint paper fibers, irregular aged edges and warm variation | Deep brown oak with visible horizontal grain and soft warm light | Texture stays low contrast behind content |
+| Main card | Pale parchment face, antique brass frame, inner hairline and delicate engraved corners | Dark oak face, layered brass rim, carved corners and restrained edge light | Preserve a clear face, frame and inset relationship |
+| Primary text | Dark umber/ink | Parchment cream | Strong contrast against the active surface |
+| Supporting text | Muted warm brown | Muted tan/parchment | Smaller and quieter than the primary line |
+| Brass | Darker brass for readable text; pale gold for highlights and selected controls | Pale gold/brass for outlines, icons and emphasis | Use brass for structure and emphasis, not every line of text |
+| Selection | Brightened parchment card, warm brass edge and a distinct wax-seal check | Oak card with a luminous brass edge, small teal corner glints and a wax-seal check | Selected state must read from both the frame and selection mark |
+| File identity | Compass-like brass medallion with a document, film or vial symbol | Same medallion silhouette over dark oak, with brighter metal and restrained liquid-color accents | Keep the file-type symbol legible and recognizable |
+| Destructive action | Red ink/seal accent on parchment | Deep red surface or seal accent against oak | Reserve red for destructive or failure states |
 
-Status colors have paired variants in `colors.xml`: `status_*` is the dark-ink set for parchment surfaces; `status_*_bright` is the brighter set for dark surfaces. Preserve the pairing instead of applying one status color to both modes. File-type accents are `file_type_video #2E6E9E`, `file_type_audio #7B5EA7`, `file_type_image #C9A227`, `file_type_archive #C98A3B`, `file_type_document #4E9A80`, and `file_type_generic #2EC4B6`.
+The screenshots establish these appearances, not exact hex values. In particular, do not sample screenshot pixels and call them app tokens without a source value and known image scaling.
 
-### Dark mode: Settings benchmark
+## Existing source tokens
 
-The Settings background is a layered drawable, not one flat token (`bg_settings_page.xml`):
+These values are source-backed in app/src/main/res/values/colors.xml and the theme files. They provide the current implementation palette; they are not claims that every screenshot pixel equals the token.
 
-- Vertical base gradient: `#2A2119` → `#1D1510` → `#110C09`.
-- Repeating oak bitmap at alpha `0.38`.
-- Warm radial light from `#32D7A65B` fading to transparent, radius `460dp`.
-- Bottom vignette fades into `#77110C09` over `180dp`.
+| Role | Existing token | Value | Mode use |
+| --- | --- | --- | --- |
+| Parchment | alchemy_parchment | #F1E4CA | Light card face |
+| Raised parchment | alchemy_parchment_light | #F5E9D0 | Light raised surface and controls |
+| Parchment page base | alchemy_parchment_dark | #DFCAA2 | Light theme background token |
+| Cream | alchemy_parchment_cream | #FFF8EA | Light highlight and pale icon/text |
+| Ink | alchemy_ink | #2B1E16 | Primary text on parchment |
+| Muted ink | alchemy_ink_muted | #6E5A49 | Supporting text on parchment |
+| Brass | alchemy_brass | #B68B4C | General metal outline |
+| Brass highlight | alchemy_brass_light | #E4C27D | Highlighted metal and filled controls |
+| Dark-surface brass text | alchemy_brass_pale | #E2BE79 | Emphasis on oak surfaces |
+| Deep brass | alchemy_brass_dark | #694B20 | Ink-like metal on parchment |
+| Dark page text | alchemy_text | #F5E9D3 | Primary text on oak |
+| Dark title text | alchemy_text_title | #F3E1BD | Headings and prominent values on oak |
+| Dark secondary text | alchemy_text_muted | #B99E7C | Metadata on oak |
+| Potion teal | alchemy_potion | #2EC4B6 | Restrained active/flow accent |
+| Light error | alchemy_seal | #B23A32 | Destructive/error emphasis on parchment |
+| Dark error | alchemy_seal_bright | #E06C62 | Destructive/error emphasis on oak |
 
-The Settings panel is a separate fixed dark component (`bg_settings_panel.xml`):
+Status colors are paired: status_* is intended for parchment, while status_*_bright is intended for dark surfaces. File-type color tokens exist in colors.xml, but the screenshot's exact medallion tint and selected glow are **Confirm**.
 
-- Gradient: `#34271B` → `#281D15` → `#1B130F`.
-- Outer brass stroke `#9A7545`, `1.5dp`, `4dp` corners.
-- Oak texture alpha `0.16`.
-- Inset clear stroke `#5AE2BD75`, `0.7dp`, `2dp` corners.
-- Four `28dp` corner ornaments and four `8dp` rivets.
+## Background and surface evidence
 
-`bg_settings_panel` defines no Android elevation. Its apparent depth is produced by the layered gradients, grain, inset stroke, armor and rivets. The screenshot's exact drop-shadow strength is **Confirm**.
+### Light
 
-Theme-level dark values include `alchemy_bg #1E1815`, `alchemy_bg_deep #130E0C`, `alchemy_surface #2A201A`, and `alchemy_surface_alt #352922` (`values-night/themes.xml`). Use these for theme-aware Material surfaces. Use the Settings panel asset when reproducing the benchmark panel.
+- drawable/bg_page.xml uses a vertical gradient from #EFE2C6 through #E6D3AE to #DBC295, parchment texture at alpha 0.30, and a warm radial highlight.
+- bg_parchment_surface.xml is a stretchable parchment panel image.
+- Widget.Alembic.ParchmentCard currently supplies a 6dp radius, 1.5dp brass stroke, 6dp elevation and 8dp maximum elevation.
+- The File Management screenshot adds decorative corners and a visibly aged paper face. Exact image-to-layout scaling and screenshot shadow strength are **Confirm**.
 
-### Light mode: Download page reference
+### Dark
 
-The light page uses `drawable/bg_page.xml` and theme values in `values/themes.xml`:
-
-- Page gradient: `#EFE2C6` → `#E6D3AE` → `#DBC295`.
-- Parchment tile alpha `0.30` and a warm radial highlight beginning at `#28FFF4D8`.
-- Theme background token `alchemy_parchment_dark #DFCAA2`; theme surface `alchemy_parchment #F1E4CA`; lighter surface `alchemy_parchment_light #F5E9D0`.
-- Download task cards use `Widget.Alembic.ParchmentCard`: parchment fill, `6dp` corner radius, `1.5dp` brass stroke, `6dp` elevation and `8dp` max elevation. `item_download.xml` adds a `4dp` inset brass line over the parchment surface.
-- Primary text is ink (`alchemy_ink #2B1E16`); secondary text uses `alchemy_ink_soft #4E3A2A` or `alchemy_ink_muted #6E5A49`.
-
-This palette is the requested light-mode reference for other pages. It is not a request to place every page inside a download task card.
+- drawable-night/bg_page.xml uses theme surface/background values, oak texture at alpha 0.38, warm radial light and a bottom vignette.
+- Night theme source values include alchemy_bg #1E1815, alchemy_bg_deep #130E0C, and #2A211C for colorSurfaceContainerHigh.
+- bg_settings_panel.xml is a source-backed dark forged surface: #34271B → #281D15 → #1B130F, 1.5dp brass stroke, 4dp corners, oak texture at alpha 0.16, 0.7dp inset line, 28dp corner armor and 8dp rivets.
+- Those Settings panel dimensions describe that drawable only. The dark File Management screenshot shows matching oak/brass language, but the exact matching card drawable and glow strength are **Confirm**.
 
 ## Typography
 
-Typography is a hierarchy, not a single font or size:
+| Role | Source evidence | Standard |
+| --- | --- | --- |
+| Page/selection title | TextAppearance.Alembic.PageTitle; File Management overrides it to 17sp | Bold serif, mode-aware title color |
+| Card/file name | TextAppearance.Alembic.CardTitle | Bold serif, 15sp, ink on parchment |
+| Card metadata | TextAppearance.Alembic.CardMeta | 11sp, muted ink |
+| Filter labels | Widget.Alembic.BookmarkTab | 12sp bold; compact and centered |
+| Bottom action labels | File Management layout | 10.5sp bold under an 18dp icon |
 
-| Role | Source-backed treatment |
-| --- | --- |
-| Page title | `TextAppearance.Alembic.PageTitle`: generic Android `serif`, bold, `22sp` default. Settings overrides to `20sp`; Download and file-management headers commonly override to `17sp`. |
-| Page subtitle | `TextAppearance.Alembic.PageSubtitle`: `10sp`, letter spacing `0.08`, theme subtitle color. Individual headers override letter spacing/size. |
-| Section title | `TextAppearance.Alembic.SectionHeader`: serif bold, `14sp`, primary color. |
-| Parchment card title | Serif bold, `15sp`, ink. |
-| Parchment card body/meta | `13sp` ink-soft and `11sp` muted ink. |
-| Settings row label/value | `14sp`; values are bold brass pale. The row labels use the platform default sans family. |
-| Numeric telemetry | Monospace is explicitly used for download rate and several detail metrics. |
+The project uses the generic Android serif family; no bundled display font was found. The screenshot's exact face is therefore **Confirm**.
 
-The `styles.xml` comment mentions Cinzel/Noto Serif SC as prototype references, but the runtime family is the generic Android `serif`. No bundled font asset was found. Exact font face and weight rendering across devices are **Confirm**.
+## Spacing, borders and depth
 
-## Layout rhythm and geometry
+- File Management source uses 16dp horizontal page margins for search and file cards, 8dp above category chips, 6dp chip spacing, and 5dp vertical file-card margins.
+- Its search control is 40dp high; bookmark chips have a 30dp minimum height, 9dp corner radius and 11dp horizontal text padding.
+- File cards currently use a 42dp type badge and 12dp gap to the text block. Those are source dimensions; the screenshot's medallion has a different ornamental silhouette.
+- Light paper edges are soft and aged. Dark oak panels use more visible brass layering and corner hardware. Do not apply one radius or one border weight to every component.
+- Screenshot-only corner curls, glow, bevel depth and exact shadow are **Confirm** until a drawable or view property defines them.
 
-The values below describe the Settings reference layout, not universal page dimensions:
+## Icon and selection language
 
-- Scroll content padding: start/end `12dp`, top `16dp`, bottom `24dp`.
-- Header emblem: `34dp`; icon `18dp`; title group gap `10dp`.
-- Section-to-section top gap: `18dp`; section header to panel gap: `8dp`.
-- Settings panel inner padding: `15dp`.
-- Successive setting rows add `8dp` top padding; explanatory note uses `6dp` top margin.
-- Flourish: `18dp × 12dp`, `5dp` after label; section rule is `1dp` with `10dp` preceding gap.
+- Utility actions use circular brass-rimmed buttons (bg_icon_circle_dark, 36dp in File Management, 8dp icon padding).
+- File types use a compass-medallion language in the approved screenshots. Existing item_file.xml currently uses a 42dp tinted rounded-square badge; this is a documented gap from the visual reference.
+- The selected file state pairs a visible selection mark with a highlighted card. The screenshot shows a wax-seal check and stronger ornate frame; FileAdapter.kt currently shows a checkbox and changes the card stroke to teal at 2.5dp. Preserve the screenshot relationship when revising the component; exact glow colors are **Confirm**.
+- Icons should match their action or file type. Keep teal limited to active/flow details and red to destructive/failure states.
 
-Keep spacing tied to a component or page composition. Do not infer a universal 8dp grid from the screenshot; the source also intentionally uses `5dp`, `6dp`, `10dp`, `12dp`, `15dp`, `16dp`, `18dp`, and `24dp` values.
+## Global rules and page-specific composition
 
-## Shape, borders, and depth
+**Global:** mode palettes; parchment-versus-oak surfaces; brass framing; serif title hierarchy; muted metadata; medallion and engraved icon language; paired status colors; visible selected/destructive states.
 
-- The Settings panel is nearly square-cornered (`4dp`) and framed with nested strokes and corner hardware.
-- The light Download task card is softly rounded (`6dp`) with an inset brass line.
-- Controls have their own shapes: Settings numeric readout `4dp`, button `10dp` in `Widget.Alembic.Button`, search field `12dp`, status pill `20dp`, and filter chip `9dp`.
-- Do not globally round all components to one radius.
-- Settings depth comes from gradient and layered metal artwork. Download cards can use the `6dp` Material elevation defined by `Widget.Alembic.ParchmentCard`.
-- No generic drop shadow should be added to Settings panels without new screenshot or source evidence.
+**Page-specific:** File Management's search/category/file-list structure and 2×3 selection actions; Settings' section/control arrangement; Download's task progress layout; ledger's statistics/history structure; detail pages' telemetry hierarchy.
 
-## Icon and navigation treatment
+Reuse materials and component rules. Do not copy the File Management list, Settings controls or selection toolbar into unrelated screens.
 
-- Header emblems are circular radial-gradient badges with a `1.5dp` brass stroke (`bg_emblem`). Settings uses a `34dp` badge with an `18dp` icon.
-- Download utility buttons are `36dp` circular controls with `8dp` padding and theme-aware brass tint (`bg_icon_circle_dark`, `albChipBg`, `albChipStroke`, `albIconTint`).
-- The shared bottom bar is oak and brass: `bg_nav` uses `alchemy_nav_bg #1A1411`, oak texture alpha `0.45`, and a `1dp` top line. Each tab reserves a `52dp × 25dp` icon pill; icons are `19dp`, labels `10.5sp`.
-- Selected navigation uses a translucent brass pill (`bg_nav_pill_active`); inactive color is `alchemy_nav_inactive #8C7A62`.
-- Icon glyphs are tinted to brass or ink according to the surface. Exact pictogram shapes are defined by the vector drawables; do not replace them with unrelated emoji or system symbols.
+## Items to confirm from an implementation screenshot
 
-## Global rules versus page composition
-
-**Global visual rules:** the two mode palettes, brass/ink/paper roles, title and body hierarchy, paired status colors, layered-material depth, icon treatment, and shared bottom navigation.
-
-**Page-specific composition:** Settings' section ordering and mechanical control rows; Download's search/status rail and task list; Stats' metric/trend grouping; file detail's property sheet. Keep these page structures aligned to their tasks. Reuse the material and component rules, not the Settings layout itself.
-
-## Confirm before standardizing
-
-- Exact pixel-to-dp correspondence from the Settings screenshot.
-- Settings panel outer shadow/elevation, since no elevation is declared on the panel drawable/layout.
-- Runtime serif face on each Android vendor/device.
-- Whether system bars should remain the dark oak treatment in light mode; the host helper selects icon contrast by mode and draws transparent bars over app content.
-- Whether the parchment alert-dialog surface should remain parchment in dark mode. `ThemeOverlay.Alembic.Dialog` currently pins it to parchment in both themes.
-
+- Exact screenshot density and any crop/scale applied to the two supplied images.
+- The precise dark File Management card drawable, highlight/glow alpha and small teal corner accents.
+- Whether file medallion hues follow existing file_type_* tokens or use a more uniform brass treatment.
+- How the app-wide bottom navigation should look in both themes; it is not visible in these selection-mode screenshots.
+- Whether modal/dialog surfaces should switch to oak in dark mode. Current alert dialog theme uses parchment in both modes.

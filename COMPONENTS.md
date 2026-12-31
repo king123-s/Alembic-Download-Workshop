@@ -1,130 +1,142 @@
 # Reusable UI Components
 
-This inventory describes component shapes and behaviors already supported by the project. It does not prescribe a new page layout. When a page needs a component, use its mode-appropriate surface and type treatment from [DESIGN_SYSTEM.md](DESIGN_SYSTEM.md).
+## Evidence key
 
-## Settings benchmark components
+- **Screenshot standard** records a visible relationship in the approved File Management light/dark pair. Exact screenshot-only dimensions and colors stay **Confirm**.
+- **Source standard** records dimensions or colors that can be read from Android XML, drawables, styles or view code.
+- When source and screenshot differ, the screenshot is the target appearance and the difference is listed in UI_AUDIT.md. The screenshots define visual language, not a universal page layout.
 
-### Workshop page header
+## Shared surfaces
 
-**Visual standard:** circular dark radial badge, thin brass outline, centered line icon; serif bold title; compact letter-spaced English subtitle. In Settings the badge is `34dp`, icon `18dp`, title `20sp`, subtitle `10sp`, and title group gap `10dp`.
+### Page background
 
-**Evidence:** `fragment_settings.xml`, `bg_emblem.xml`, `ic_settings.xml`, `TextAppearance.Alembic.PageTitle`, `TextAppearance.Alembic.PageSubtitle`.
+**Light:** warm parchment field with visible paper fiber, aged edge variation and a soft highlight.
 
-**Mode rule:** the Settings screenshot is the dark benchmark. The badge drawable references dark theme tokens directly and has no light counterpart. For light pages use the header treatment already present in `fragment_download_home.xml`: theme-aware text colors and the same emblem size family. Exact light Settings badge treatment is **Confirm**.
+**Dark:** deep oak field with visible horizontal grain and restrained warm light.
 
-### Section heading and rule
+**Source evidence:** drawable/bg_page.xml and drawable-night/bg_page.xml. The light file uses a parchment tile at alpha 0.30; the night file uses oak at alpha 0.38 and a bottom vignette.
 
-**Visual standard:** serif bold label in brass, followed by the small diamond/flourish vector and a thin horizontal brass line that fades out. The Settings implementation uses an `18dp × 12dp` ornament, `5dp` label gap, `10dp` before a `1dp` rule. Sections start `18dp` after the preceding block; the panel starts `8dp` below the heading.
+### Brass frame and inset
 
-**Evidence:** repeated section rows in `fragment_settings.xml`; `bg_section_flourish.xml`; `bg_section_rule.xml`; `TextAppearance.Alembic.SectionHeader`.
+Use a clear material face, an outer brass edge and (where the reference shows it) a finer inner line or corner engraving. Light mode uses worn gold over parchment; dark mode uses brighter brass over oak. Do not apply one corner radius across all families.
 
-**Use:** section ordering and label content remain page-specific; the heading/rule treatment is reusable.
+**Source evidence:** bg_parchment_surface.xml, fg_card_inset.xml, bg_settings_panel.xml, bg_panel_forged.xml, Widget.Alembic.ParchmentCard.
 
-### Forged Settings panel
+## File Management reference components
 
-**Visual standard:** dark timber gradient, faint repeated oak grain, brass outer frame, inset hairline, four corner plates and rivets. The reference XML declares a `4dp` outer radius, `1.5dp` outer stroke, `0.7dp` inset stroke, `28dp` corner-armor assets, and `8dp` rivets. Settings content uses `15dp` internal padding.
+### Header and search action
 
-**Evidence:** `bg_settings_panel.xml`, `bg_panel_corner_rivet.xml`, repeated `fragment_settings.xml` panel blocks.
+- Screenshot standard: compact header, circular brass back control, bold selection count and a small ornamental rule/flourish. The normal browsing header can retain its own title and actions.
+- Source standard: File Management action buttons are 36dp, use 8dp icon padding and a theme-aware circle from bg_icon_circle_dark. The selection title is 17sp.
+- The screenshot's selection-title flourish is visible but is not present in the current selectionHeader XML. Its exact asset size and spacing are **Confirm**.
 
-**Mode rule:** use this exact panel in dark Settings. It is fixed dark and is not the light Download card. Light panels should use the Download-side parchment surface (`bg_panel.xml`/`Widget.Alembic.ParchmentCard`) when the content is on a light page.
+**Evidence:** activity_file_management.xml, bg_icon_circle_dark.xml, TextAppearance.Alembic.PageTitle.
 
-### Brass slider
+### Inset search field
 
-**Visual standard:** recessed horizontal brass rail with a filled metal section, evenly placed engraved ticks and a coin-like thumb with rim and center screw. `BrassSliderView` prefers `260dp × 48dp`; its rail is `18dp` high, horizontally inset `13dp`, and the thumb radius is `15dp`. The class draws a nested dark track, brass fill, ticks, radial metal thumb and screw highlights. Value and label stay outside the rail in the Settings layout.
+- Parchment mode: light inset with antique-brass edge and brown magnifier/hint.
+- Oak mode: dark inset with brass edge and pale-brass magnifier/hint.
+- Current source shape has a theme-backed fill/stroke, 1dp border and 12dp radius. File Management sets it to 40dp high, with 12dp start/end padding and 8dp icon gap.
+- Screenshot corners look more framed and engraved than the current simple rounded rectangle; exact light/dark ornamental treatment is **Confirm**.
 
-**Evidence:** `ui/settings/BrassSliderView.kt`; `fragment_settings.xml` declares `48dp` height.
+**Evidence:** activity_file_management.xml, bg_search_field.xml, values/themes.xml, values-night/themes.xml.
 
-**Use:** preserve min/max/step semantics and provide a meaningful accessibility range, as the existing view does. Do not make a separate flat Material slider lookalike for the same settings role.
+### Bookmark category tabs
 
-### Joined brass stepper
+- Use compact, horizontally scrollable bookmark-like filters. Keep selected and unselected states clear in both themes.
+- Current source uses a 30dp minimum chip height, 9dp radius, 1dp stroke, 6dp horizontal spacing and 11dp text padding. Colors change through bookmark_bg, bookmark_stroke and bookmark_text selectors.
+- The approved screenshots show bevelled brass tabs with more angular ornamental ends. Preserve this shape language when aligning the drawable; do not interpret the screenshot pixels as dp.
 
-**Visual standard:** one housing with minus, light parchment readout, plus; shared alignment and metallic edge layers. Each button is `30dp` wide, the value plate `58dp`, button/readout gaps `2dp`, and total height `38dp`. The custom view sets `2dp` elevation.
+**Evidence:** activity_file_management.xml, Widget.Alembic.BookmarkTab, color/bookmark_*.xml and color-night/bookmark_*.xml.
 
-**Evidence:** `BrassStepperView.kt`, `bg_stepper_housing.xml`, `bg_stepper_button.xml`, `bg_stepper_readout.xml`.
+### File count / size strip
 
-**Content:** plus/minus are bold, approximately `20–21sp`; the center value is serif bold `14sp` in ink. The exact supported range is a setting concern, not a component style token.
+- Keep the count compact and separate from file cards. It is a low-emphasis status strip, not a full card.
+- Current source uses bg_tag_flavor, 16dp horizontal margins, 10dp horizontal padding, 7dp vertical padding, a 14dp folder icon and 12sp bold text.
+- The light screenshot shows a subtle parchment strip; the dark screenshot shows a dark transparent strip with a brass edge. The current bg_tag_flavor is a fixed translucent brown and has no mode-specific outline.
 
-### Brass toggle
+**Evidence:** activity_file_management.xml, bg_tag_flavor.xml.
 
-**Visual standard:** compact capsule-shaped dark inset track, gold edge and a spherical metal knob; enabled state adds a warm glow. The custom view measures `68dp × 44dp`, draws a `56dp × 28dp` track and a knob with `10.5dp` radius.
+### File record card
 
-**Evidence:** `BrassSwitchView.kt`; the control is used by Settings for adaptive, Wi-Fi, notifications and classification options.
+- Screenshot standard: one broad archival card per item, ample vertical breathing room, an ornate brass frame and distinct light/dark surface. File name is the strongest line; size and modified time stay quieter.
+- File identity sits in a circular compass-style medallion. Its center symbol changes by file type (document, video, potion/generic). Preserve the recognizable symbol and the shared medallion silhouette.
+- Source standard: item_file.xml currently uses a 42dp rounded-square type badge, a 24dp icon, 12dp text gap and 5dp card margins. Widget.Alembic.ParchmentCard supplies a 6dp radius, 1.5dp stroke and 6dp elevation.
+- The source component is parchment in both themes. It does not yet reproduce the screenshot's dark oak card or compass medallion. Keep the current dimensions as source evidence only, not as a screenshot measurement.
+- File name/meta source styles are 15sp bold serif and 11sp muted ink.
 
-**Use:** preserve its switch semantics, checked state, touch feedback and accessibility class. Do not substitute a rectangular checkbox for a binary setting.
+**Evidence:** item_file.xml, FileAdapter.kt, Widget.Alembic.ParchmentCard, bg_parchment_surface.xml, fg_card_inset.xml, TextAppearance.Alembic.CardTitle and CardMeta.
 
-### Brass radio selector
+### Selection marker and selected card
 
-**Visual standard:** circular coin well. Checked state has a lit gold center and radial glow; unchecked state is a dark inset circle with brass rim. These are layered drawables rather than a platform default radio glyph.
+- Screenshot standard: selected rows use a red wax-seal check at the leading edge; unselected rows use a brass ring. The whole card gains a stronger frame and selected-state illumination.
+- Source standard: FileAdapter shows a CheckBox and sets selected-card stroke to status_downloading_bright at 2.5dp; unselected stroke is alchemy_brass at 1.5dp.
+- The source check control and selected glow do not match the screenshot treatment. Exact wax-seal drawable and teal corner-light values are **Confirm** until sourced from assets or an approved implementation.
 
-**Evidence:** `selector_brass_radio.xml`, `bg_radio_checked.xml`, `bg_radio_unchecked.xml`; `fragment_settings.xml` uses this for connection strategy and theme mode.
+**Evidence:** item_file.xml, FileAdapter.kt and the user-provided File Management screenshots.
 
-**Mode caution:** both assets are fixed dark-metal artwork. The Settings screenshot establishes their dark appearance; a light-mode selector treatment is **Confirm** rather than a guessed inverse.
+### Multi-selection action dock
 
-## Shared controls and shell
+- Screenshot composition: two rows of three framed actions, followed by a wide cancel-selection control. Destructive action uses a red accent; other actions use brass/ink/paper according to mode.
+- Current source has six equally weighted actions in a 2×3 grid, 18dp icons, 10.5sp bold labels, 6dp gaps, 6dp item vertical padding and a full-width cancel action. The panel uses bg_selection_bar and declares 8dp elevation.
+- Current action tiles reuse bg_nav_pill_active and fixed alchemy_ink labels/icons, so they do not switch to the screenshot's parchment treatment in light mode or gold-on-oak treatment in dark mode. The screenshots' engraved rectangular tile frame and exact highlight are **Confirm** as source values.
+- Keep the actions and enable/disable behavior page-specific. Do not use this dock as the app's global navigation bar.
 
-### Brass action buttons
+**Evidence:** activity_file_management.xml, FileManagementActivity.kt, bg_selection_bar.xml and bg_nav_pill_active.xml.
 
-| Style | Source-backed appearance | Use |
-| --- | --- | --- |
-| `Widget.Alembic.Button` | Brass-light fill, deep-brass stroke `1.2dp`, ink label, serif bold, `10dp` radius, `2dp` elevation | Default positive action |
-| `Widget.Alembic.Button.PrimaryCta` | Potion-teal fill, light-brass `1.4dp` stroke, pale label, `10dp` radius, `3dp` elevation | Primary action where the source already uses teal |
-| `Widget.Alembic.Button.GoldCta` | Brass-light fill, rim-light `1.4dp` stroke, ink label, serif bold, `10dp` radius, `4dp` elevation | Gold primary action |
-| `Widget.Alembic.Button.Secondary` | Parchment fill, brass stroke, ink label, `10dp` radius | Secondary action on light/neutral surfaces |
-| `Widget.Alembic.Button.Console` | Deep surface, brass stroke and pale-brass label, `18dp` radius, `34dp` min height | Compact controls on dark console surfaces |
+## Cross-page components
 
-**Evidence:** `values/styles.xml`. Keep MaterialButton backgrounds in `backgroundTint`/style properties; the source explicitly warns against overriding MaterialButton with `android:background`.
+### Status and alert colors
 
-### Search field and icon button
+- On parchment, use the dark-ink status token. On oak, use its brighter counterpart.
+- Red is reserved for failure/delete. Teal is reserved for active or positive network flow and small liquid accents.
+- Success/complete surfaces should keep label, fill and outline readable in both modes. A single fixed fill should not be reused across parchment and oak.
 
-- Search field `bg_search_field`: theme-backed chip fill/stroke, `1dp` outline, `12dp` corners. Text and hint use the corresponding surface tokens.
-- Header/search/sort actions use a `36dp` circular touch target, `8dp` icon padding, theme-backed fill/stroke and brass tint (`bg_icon_circle_dark`).
-- `bg_emblem` is the larger branded badge; do not use it for every utility action.
+**Evidence:** colors.xml, TaskUi.kt, bg_speed_pill.xml.
 
-**Evidence:** `bg_search_field.xml`, `bg_icon_circle_dark.xml`, `fragment_download_home.xml`, `activity_file_management.xml`.
+### Search and utility icon buttons
 
-### Status pill and file-type marker
+- Use circular brass-rimmed touch targets for back, search, sort and refresh. Their face and icon tint follow the active mode.
+- The file-manager source uses 36dp buttons with 8dp icon padding. bg_emblem is the larger radial title badge, not the default background for every utility action.
 
-- Status colors are mode-paired. Use the dark-ink `status_*` token on parchment and the `status_*_bright` token on dark panels.
-- `bg_speed_pill` is a `20dp` status capsule using theme surface/outline attributes with a thin top highlight.
-- File-type cards use the type-specific colors in `colors.xml`; `bg_file_type_badge` supplies an `11dp` white badge that is tinted by type in code.
+**Evidence:** activity_file_management.xml, bg_icon_circle_dark.xml, bg_emblem.xml, attrs.xml.
 
-**Evidence:** `TaskUi.kt`, `colors.xml`, `bg_speed_pill.xml`, `bg_file_type_badge.xml`, `DownloadAdapter.kt`, `FileAdapter.kt`.
+### Settings forged panel
 
-### History archive surfaces
+- Dark mode: oak gradient, subtle grain, brass outer stroke, inset hairline, four corner armor pieces and rivets.
+- Source dimensions: 4dp corners, 1.5dp outer stroke, 0.7dp inset, 28dp corner armor and 8dp rivets. It declares no elevation.
+- This is the established dark Settings panel. It is not a light-mode card. Light screens should use the parchment family.
 
-- `bg_history_frame` selects the parchment `bg_panel` in LIGHT and the Settings-style armored `bg_settings_panel` in DARK. Use it for the tab shell, summary, latest-speed card, history list and trend card.
-- The archive toolbar keeps circular brass back/search actions at `38dp`; the search field has a leading magnifier and a `42dp` height. Downloads place date range beside search; speed history stacks date range below search.
-- The summary frame is at least `122dp` high. Three equal metric columns use narrow vertical brass dividers and align near the top, leaving quiet space beneath.
-- Download history uses a `40dp` brass file well, a bold filename, muted size/date metadata and a thin outlined status capsule. Month headers include the date/count, a small brass flourish, a rule and a collapse chevron.
-- Speed history keeps the large latest result, three two-line metric columns, a centered timestamp, gauge-and-bars row icons, and a grid chart with teal points. The `查看详情` action opens the trend summary.
+**Evidence:** bg_settings_panel.xml, bg_panel_corner_rivet.xml, fragment_settings.xml.
 
-**Evidence:** `activity_ledger_history.xml`, `LedgerHistoryActivity.kt`, `bg_history_frame` aliases in `values/history_drawables.xml` and `values-night/history_drawables.xml`, `bg_history_file_well.xml`, `ic_speed_gauge.xml`, `SpeedChartView.kt`, and the two user-provided history prototypes.
+### Brass controls
 
-### Parchment task card
+- Slider: recessed brass rail, engraved ticks and coin-like thumb. BrassSliderView prefers 260dp × 48dp; rail 18dp high and thumb radius 15dp.
+- Stepper: joined minus/readout/plus housing; button 30dp, value plate 58dp, 2dp gaps, 38dp total height.
+- Switch: 68dp × 44dp control, 56dp × 28dp track and 10.5dp thumb radius.
+- Radio: circular metal well with lit gold checked center and inset unchecked state.
 
-**Visual standard:** Material card with warm parchment body, brass outline and a second inset brass line. The download row places a type potion at left, filename/priority/progress/meta in the center, and a wax-seal primary action at right. This composition is specific to a download task and should remain so.
+These are Settings-specific control shapes. Keep their state semantics/accessibility; do not flatten them into generic Material controls.
 
-**Exact values:** `Widget.Alembic.ParchmentCard` uses `6dp` radius, `1.5dp` stroke, `6dp` elevation and `8dp` max elevation. `fg_card_inset` adds a `1dp` brass line inset `4dp`. `item_download.xml` uses a `50dp × 64dp` `PotionBottleView`, `9dp` progress rail, and `48dp` primary seal button.
+**Evidence:** BrassSliderView.kt, BrassStepperView.kt, BrassSwitchView.kt, selector_brass_radio.xml and fragment_settings.xml.
 
-**Evidence:** `styles.xml`, `item_download.xml`, `fg_card_inset.xml`, `bg_parchment_surface.xml`, `PotionBottleView.kt`.
+### Ledger history panels
+
+- bg_history_frame maps to light bg_panel and dark bg_settings_panel.
+- History toolbar actions are 38dp; search is 42dp. Downloads align date range beside search; speed history stacks it beneath.
+- The summary has three equal metric columns in a 122dp minimum-height frame. Speed history adds the latest result, gauge rows and a teal point/grid chart.
+- Download rows use a 40dp brass well, filename/meta hierarchy, outlined state capsule and month header ornament.
+
+**Evidence:** activity_ledger_history.xml, LedgerHistoryActivity.kt, values/history_drawables.xml, values-night/history_drawables.xml and SpeedChartView.kt.
 
 ### Bottom navigation
 
-**Visual standard:** persistent oak rail with a brass top seam, three balanced tabs, small centered icon and label, and a translucent brass selected pill. Host row is `54dp` high inside a `64dp` container, with `10dp` bottom padding; icon pill `52dp × 25dp`; icon `19dp`; label `10.5sp`.
+The host currently uses a fixed dark oak rail with a brass top seam and selected pill in both themes. The supplied File Management selection screenshots do not show this rail, so its light-mode appearance is not reconfirmed by the new global reference.
 
-**Mode behavior:** `bg_nav` is fixed dark oak in both themes. The selected/inactive tint changes in `DownloadActivity`; retain this as a shared shell anchor unless a future approved screenshot changes it.
+**Evidence:** activity_download.xml, DownloadActivity.kt, bg_nav.xml, bg_nav_top_line.xml and bg_nav_pill_active.xml.
 
-**Evidence:** `activity_download.xml`, `DownloadActivity.kt`, `bg_nav.xml`, `bg_nav_top_line.xml`, `bg_nav_pill_active.xml`.
+### Detail telemetry well and modal surfaces
 
-## Secondary page surfaces
+bg_metric_well and bg_arcane_chamber are dark recessed/detail surfaces. The existing Material alert dialog theme pins its surface to parchment in both modes. These are not defined by the File Management screenshots; use a mode counterpart only when supported by a page reference or source evidence.
 
-### Detail telemetry well
-
-`bg_metric_well` is a small dark recessed rectangle with a subtle green-brass edge. `Widget.Alembic.DarkCard` uses a dark surface, `16dp` corners, `5dp` elevation and `1dp` stroke. `bg_arcane_chamber` adds oak texture and colored arcane radial glows. These are dark detail components; they need light-mode counterparts if used over the parchment page.
-
-### Add-download bottom sheet
-
-The sheet layouts use `20dp` root padding, compact Material text fields and buttons. `ThemeOverlay.Alembic.BottomSheet` exists and sets a transparent modal surface, but no application/theme/class reference to this overlay was found. The final sheet backdrop is therefore not a stable component standard from the inspected source. Mark it **Confirm** before documenting a target skin.
-
-**Evidence:** `sheet_add_download.xml`, `dialog_download_confirm.xml`, `ThemeOverlay.Alembic.BottomSheet` in `styles.xml`, `AddDownloadBottomSheet.kt`, `DownloadConfirmDialog.kt`.
-
+**Evidence:** activity_download_detail.xml, bg_metric_well.xml, bg_arcane_chamber.xml, values/styles.xml and the dialog classes.

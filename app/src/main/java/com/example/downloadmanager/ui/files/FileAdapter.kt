@@ -35,10 +35,21 @@ class FileAdapter(
     private var selectedKeys: Set<String> = emptySet()
 
     fun updateSelection(mode: Boolean, keys: Set<String>) {
-        val changed = mode != selectionMode || keys != selectedKeys
+        val oldMode = selectionMode
+        val oldKeys = selectedKeys
         selectionMode = mode
         selectedKeys = keys
-        if (changed) notifyItemRangeChanged(0, itemCount.coerceAtLeast(1))
+        if (itemCount == 0) return
+        if (mode != oldMode) {
+            // 进入/退出多选：可见项都要更新复选框可见性，带 payload 避免整卡重绘
+            notifyItemRangeChanged(0, itemCount, PAYLOAD_SELECTION)
+            return
+        }
+        // 选中/取消：只刷新状态真正变化的行
+        for (i in 0 until itemCount) {
+            val key = getItem(i).key
+            if ((key in oldKeys) != (key in keys)) notifyItemChanged(i, PAYLOAD_SELECTION)
+        }
     }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
@@ -48,6 +59,15 @@ class FileAdapter(
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
         holder.bind(getItem(position), selectionMode, selectedKeys)
+    }
+
+    override fun onBindViewHolder(holder: ViewHolder, position: Int, payloads: List<Any>) {
+        if (payloads.contains(PAYLOAD_SELECTION)) {
+            // 选择态局部刷新：仅更新复选框/描边，不重绑整卡（避免闪烁）
+            holder.bindSelectionOnly(getItem(position), selectionMode, selectedKeys)
+        } else {
+            holder.bind(getItem(position), selectionMode, selectedKeys)
+        }
     }
 
     inner class ViewHolder(private val binding: ItemFileBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -93,6 +113,21 @@ class FileAdapter(
             binding.selectionCheck.setOnClickListener { onToggleSelection(entry) }
             binding.moreButton.setOnClickListener { onMore(entry, binding.moreButton) }
         }
+
+        /** 仅刷新选择态相关控件，不做整卡重绑 */
+        fun bindSelectionOnly(entry: FileEntry, selectionMode: Boolean, selectedKeys: Set<String>) {
+            val context = binding.root.context
+            binding.selectionCheck.isVisible = selectionMode
+            binding.selectionCheck.isChecked = entry.key in selectedKeys
+            binding.moreButton.isVisible = !selectionMode
+            if (selectionMode && entry.key in selectedKeys) {
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
+                binding.root.setStrokeWidth(dp(context, 2.5f))
+            } else {
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))
+                binding.root.setStrokeWidth(dp(context, 1.5f))
+            }
+        }
     }
 
     private fun fileType(entry: FileEntry): FileType =
@@ -112,6 +147,8 @@ class FileAdapter(
         (value * context.resources.displayMetrics.density).toInt()
 
     companion object {
+        private const val PAYLOAD_SELECTION = "payload_selection"
+
         private val DIFF = object : DiffUtil.ItemCallback<FileEntry>() {
             override fun areItemsTheSame(oldItem: FileEntry, newItem: FileEntry): Boolean =
                 oldItem.key == newItem.key
