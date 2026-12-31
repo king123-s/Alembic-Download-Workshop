@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>炼金工坊 · 下载详情 UI/UX 改造指导图 v2</title>
+  <style>
+    :root {
+      --bg-wood: #170f0a;
+      --bg-wood-2: #241710;
+      --panel-dark: #211610;
+      --panel-elev: #2c1d15;
+      --gold: #d4a857;
+      --gold-bright: #f0d08a;
+      --gold-dim: #6e5022;
+      --cyan: #38e2d0;
+      --violet: #9b6dff;
+      --amber: #e09b3d;
+      --danger: #d65a38;
+      --text-main: #f4ead5;
+      --text-sub: #b7a282;
+      --text-muted: #7e6b52;
+      --line: rgba(212, 168, 87, 0.28);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Noto Sans SC", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #2d1c12 0%, var(--bg-wood) 62%);
+      color: var(--text-main);
+      padding: 24px;
+    }
+
+    .page-header {
+      max-width: 1240px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 20px;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 14px;
+    }
+    .page-header h1 { margin: 0; font-size: 20px; letter-spacing: 0.5px; color: var(--gold-bright); }
+    .page-header p { margin: 4px 0 0; font-size: 13px; color: var(--text-sub); }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    .btn-3d {
+      appearance: none;
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      background: linear-gradient(180deg, #4b3424 0%, #2b1c13 100%);
+      box-shadow: 0 3px 0 #110a06, 0 6px 14px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255, 235, 185, 0.25);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, border-color 0.15s ease;
+    }
+    .btn-3d:hover { border-color: var(--gold); }
+    .btn-3d:active, .btn-3d.active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #110a06, 0 2px 6px rgba(0,0,0,0.4), inset 0 2px 5px rgba(0,0,0,0.55);
+    }
+    .btn-3d.primary {
+      color: #241508;
+      border-color: #f3d89b;
+      background: linear-gradient(180deg, #efd08c 0%, #c6943f 65%, #936621 100%);
+      box-shadow: 0 3px 0 #5b3d10, 0 7px 16px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,250,225,0.75);
+    }
+    .btn-3d.primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #5b3d10, inset 0 2px 6px rgba(40,20,0,0.45);
+    }
+
+    .grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+    @media (max-width: 980px) { .grid { grid-template-columns: 1fr; } }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      margin: 0 auto;
+      border-radius: 30px;
+      padding: 14px;
+      background: linear-gradient(160deg, #3c291d 0%, #1a110b 100%);
+      border: 1px solid rgba(240, 208, 138, 0.35);
+      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
+    }
+    .screen {
+      border-radius: 20px;
+      overflow: hidden;
+      background:
+        repeating-linear-gradient(90deg, rgba(255,220,165,0.025) 0 2px, transparent 2px 18px),
+        linear-gradient(180deg, #24160f 0%, #170e09 100%);
+      border: 1px solid rgba(212,168,87,0.2);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: rgba(18, 11, 7, 0.85);
+      border-bottom: 1px solid var(--line);
+    }
+    .topbar-left { display: flex; align-items: center; gap: 10px; }
+    .topbar-title { font-size: 16px; font-weight: 700; color: var(--gold-bright); }
+    .status-badge {
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid rgba(224, 155, 61, 0.55);
+      background: rgba(224, 155, 61, 0.14);
+      color: #f4cb84;
+      font-weight: 600;
+    }
+
+    .body-pad { padding: 12px; display: flex; flex-direction: column; gap: 12px; }
+
+    .card {
+      position: relative;
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(45, 29, 20, 0.94) 0%, rgba(26, 17, 12, 0.97) 100%);
+      border: 1px solid var(--line);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 180, 0.14), 0 10px 24px rgba(0,0,0,0.4);
+      overflow: hidden;
+    }
+    .rivet {
+      position: absolute;
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f6e0a8, #7b5720);
+      box-shadow: 0 1px 1px rgba(0,0,0,0.8);
+      opacity: 0.75;
+    }
+    .r-tl { top: 7px; left: 7px; }
+    .r-tr { top: 7px; right: 7px; }
+    .r-bl { bottom: 7px; left: 7px; }
+    .r-br { bottom: 7px; right: 7px; }
+
+    .hero-chamber {
+      position: relative;
+      padding: 16px 14px 14px;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(56, 226, 208, 0.18), transparent 52%),
+        radial-gradient(circle at 18% 85%, rgba(155, 109, 255, 0.16), transparent 48%),
+        radial-gradient(circle at 85% 80%, rgba(212, 168, 87, 0.14), transparent 45%),
+        #120b07;
+    }
+    .file-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 0 6px;
+    }
+    .file-name { font-size: 16px; font-weight: 700; color: var(--text-main); word-break: break-all; }
+    .file-tag { font-size: 11px; color: var(--text-sub); white-space: nowrap; }
+
+    .potion-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .potion-svg { width: 108px; height: 116px; filter: drop-shadow(0 8px 18px rgba(56, 226, 208, 0.22)); }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .pct-row { display: flex; align-items: baseline; gap: 8px; }
+    .pct-num { font-size: 34px; font-weight: 800; letter-spacing: -0.5px; color: #fff6e0; }
+    .bytes-sub { font-size: 12px; color: var(--text-sub); }
+    .eta-pill {
+      font-size: 11px;
+      color: #d9c59e;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(212,168,87,0.22);
+      border-radius: 999px;
+      padding: 2px 10px;
+    }
+
+    .brass-bar {
+      margin-top: 12px;
+      height: 12px;
+      border-radius: 999px;
+      background: #0d0805;
+      border: 1px solid rgba(212,168,87,0.45);
+      padding: 2px;
+      position: relative;
+    }
+    .brass-fill {
+      height: 100%;
+      width: 57%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #1b9aaa 0%, #38e2d0 65%, #b9fff5 100%);
+      box-shadow: 0 0 10px rgba(56,226,208,0.55);
+      transition: width 0.25s ease;
+    }
+
+    .segments-box {
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(11, 7, 5, 0.72);
+      border: 1px solid rgba(212,168,87,0.18);
+    }
+    .segments-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--text-sub);
+      margin-bottom: 7px;
+    }
+    .segments-track {
+      display: grid;
+      grid-template-columns: repeat(28, 1fr);
+      gap: 3px;
+      height: 14px;
+    }
+    .seg { border-radius: 2px; background: rgba(255,255,255,0.09); }
+    .seg.done { background: linear-gradient(180deg, #49f0de, #1c8c82); }
+    .seg.active { background: linear-gradient(180deg, #f3d08a, #b77f2b); }
+    .seg.fail { background: linear-gradient(180deg, #f07b59, #9b331b); }
+    .seg.alt { background: linear-gradient(180deg, #b88eff, #6b43c7); }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 10px;
+      color: var(--text-sub);
+    }
+    .legend i {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 2px;
+      margin-right: 4px;
+      vertical-align: -1px;
+    }
+
+    .speed-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px;
+    }
+    .metric-cell {
+      padding: 10px;
+      border-radius: 12px;
+      background: rgba(15, 9, 6, 0.72);
+      border: 1px solid rgba(212,168,87,0.16);
+    }
+    .metric-label { font-size: 11px; color: var(--text-sub); }
+    .metric-val { margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--gold-bright); }
+    .metric-val.highlight { color: var(--cyan); }
+
+    .action-row {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 8px;
+      padding: 0 12px 12px;
+    }
+
+    .info-card { padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+    .section-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+    .kv {
+      display: grid;
+      grid-template-columns: 82px 1fr;
+      gap: 6px 10px;
+      font-size: 12px;
+      align-items: start;
+    }
+    .k { color: var(--text-sub); }
+    .v { color: var(--text-main); word-break: break-all; line-height: 1.45; }
+    .mono-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(10, 6, 4, 0.78);
+      border: 1px solid rgba(212,168,87,0.16);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #d9c8a9;
+    }
+    .copy-mini {
+      border: 1px solid var(--gold-dim);
+      background: #332217;
+      color: var(--gold-bright);
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 10px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* 高级信息折叠抽屉 */
+    .adv-card { padding: 0; }
+    .adv-toggle {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      background: linear-gradient(180deg, rgba(62, 42, 28, 0.65), rgba(30, 19, 13, 0.85));
+      border: none;
+      color: var(--gold-bright);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: left;
+    }
+    .adv-toggle span.sub { font-size: 11px; color: var(--text-sub); font-weight: 400; margin-left: 6px; }
+    .adv-arrow { transition: transform 0.2s ease; display: inline-block; }
+    .adv-card.open .adv-arrow { transform: rotate(180deg); }
+    .adv-body {
+      display: none;
+      padding: 0 14px 14px;
+      border-top: 1px solid rgba(212,168,87,0.16);
+      flex-direction: column;
+      gap: 10px;
+    }
+    .adv-card.open .adv-body { display: flex; padding-top: 12px; }
+    .adv-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .adv-pill {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(10, 6, 4, 0.72);
+      border: 1px solid rgba(212,168,87,0.14);
+      font-size: 11px;
+    }
+    .adv-pill .lbl { color: var(--text-sub); }
+    .adv-pill .val { margin-top: 3px; color: var(--text-main); font-weight: 600; font-family: ui-monospace, monospace; }
+
+    .guide-panel { display: flex; flex-direction: column; gap: 16px; }
+    .guide-card {
+      padding: 18px;
+      border-radius: 16px;
+      background: rgba(31, 20, 14, 0.9);
+      border: 1px solid var(--line);
+    }
+    .guide-card h2 { margin: 0 0 10px; font-size: 16px; color: var(--gold-bright); }
+    .checklist { margin: 0; padding-left: 18px; color: var(--text-main); font-size: 13px; line-height: 1.75; }
+    .checklist strong { color: var(--gold-bright); }
+    .tag-removed {
+      display: inline-block;
+      font-size: 11px;
+      color: #f3a68c;
+      background: rgba(214, 90, 56, 0.16);
+      border: 1px solid rgba(214, 90, 56, 0.4);
+      border-radius: 6px;
+      padding: 1px 7px;
+      margin-left: 6px;
+    }
+    .tag-new {
+      display: inline-block;
+      font-size: 11px;
+      color: #8bf7ea;
+      background: rgba(56, 226, 208, 0.14);
+      border: 1px solid rgba(56, 226, 208, 0.35);
+      border-radius: 6px;
+      padding: 1px 7px;
+      margin-left: 6px;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid rgba(212,168,87,0.14);
+      vertical-align: top;
+    }
+    th { color: var(--gold); font-weight: 600; }
+    td { color: var(--text-sub); }
+    td code { color: var(--text-main); }
+  </style>
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>炼金工坊 · 下载详情页改造指导图 v2 <span class="tag-removed">已移除：优先级</span> <span class="tag-new">新增：高级信息折叠抽屉</span></h1>
+      <p>深棕木纹 + 魔幻液态分区 + 3D 实体按钮 + 紧凑指标 + 默认折叠高级诊断信息</p>
+    </div>
+    <div class="controls">
+      <button class="btn-3d active" id="btnPaused" onclick="setState('paused')">状态：已暂停</button>
+      <button class="btn-3d" id="btnActive" onclick="setState('active')">状态：下载中</button>
+      <button class="btn-3d" id="btnFailed" onclick="setState('failed')">状态：失败重试</button>
+      <button class="btn-3d" onclick="toggleAdvanced()">展开/收起高级信息</button>
+      <button class="btn-3d primary" onclick="copyReport()">复制改造摘要</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="phone-frame">
+      <div class="screen">
+        <div class="topbar">
+          <div class="topbar-left">
+            <button class="btn-3d" style="padding:5px 9px;">←</button>
+            <span class="topbar-title">下载详情</span>
+          </div>
+          <span class="status-badge" id="statusBadge">已暂停 · 分片已保留</span>
+        </div>
+
+        <div class="body-pad">
+          <div class="card hero-chamber">
+            <span class="rivet r-tl"></span><span class="rivet r-tr"></span>
+            <span class="rivet r-bl"></span><span class="rivet r-br"></span>
+
+            <div class="file-head">
+              <div class="file-name">large</div>
+              <div class="file-tag">GitHub Release · 1.95 GB</div>
+            </div>
+
+            <div class="potion-stage">
+              <svg class="potion-svg" viewBox="0 0 120 130" fill="none">
+                <defs>
+                  <linearGradient id="liqGrad" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0%" stop-color="#48f5e3" id="liqStop1"/>
+                    <stop offset="55%" stop-color="#1da8a0" id="liqStop2"/>
+                    <stop offset="100%" stop-color="#7c4dff" id="liqStop3"/>
+                  </linearGradient>
+                  <clipPath id="flaskClip">
+                    <path d="M46 34 H74 V47 C94 55 103 73 98 95 C94 111 79 118 60 118 C41 118 26 111 22 95 C17 73 26 55 46 47 Z"/>
+                  </clipPath>
+                </defs>
+                <rect x="47" y="12" width="26" height="16" rx="4" fill="#9c6a38" stroke="#e6c27a" stroke-width="2"/>
+                <rect x="42" y="26" width="36" height="10" rx="4" fill="#c7953f" stroke="#f0d08a" stroke-width="1.5"/>
+                <g clip-path="url(#flaskClip)">
+                  <rect x="10" y="62" width="100" height="62" fill="url(#liqGrad)" id="liquidBody"/>
+                  <path d="M10 64 Q35 55 60 64 T110 64 L110 124 L10 124 Z" fill="rgba(255,255,255,0.22)"/>
+                  <circle cx="44" cy="88" r="4" fill="rgba(255,255,255,0.5)"/>
+                  <circle cx="72" cy="79" r="2.5" fill="rgba(255,255,255,0.6)"/>
+                  <circle cx="62" cy="103" r="5" fill="rgba(255,255,255,0.35)"/>
+                </g>
+                <path d="M46 34 H74 V47 C94 55 103 73 98 95 C94 111 79 118 60 118 C41 118 26 111 22 95 C17 73 26 55 46 47 Z"
+                      stroke="#e6c27a" stroke-width="3"/>
+                <path d="M36 62 C31 74 31 89 37 101" stroke="rgba(255,255,255,0.45)" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+
+              <div class="pct-row tabular">
+                <span class="pct-num" id="pctText">57%</span>
+                <span class="bytes-sub" id="bytesText">1.13 GB / 1.95 GB</span>
+              </div>
+              <span class="eta-pill" id="etaText">预计剩余：已暂停（可断点续传）</span>
+            </div>
+
+            <div class="brass-bar"><div class="brass-fill" id="brassFill"></div></div>
+
+            <div class="segments-box">
+              <div class="segments-head">
+                <span>分区分段映射（28 槽位）</span>
+                <span class="tabular" id="segSummary">已落盘 16 · 校验中 3 · 异常 1</span>
+              </div>
+              <div class="segments-track" id="segTrack"></div>
+              <div class="legend">
+                <span><i style="background:#38e2d0"></i>已完成</span>
+                <span><i style="background:#9b6dff"></i>并行块</span>
+                <span><i style="background:#e09b3d"></i>活跃/待续</span>
+                <span><i style="background:#d65a38"></i>失败/超时</span>
+                <span><i style="background:#3a2d24"></i>未开始</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="speed-grid tabular">
+              <div class="metric-cell">
+                <div class="metric-label">当前速度</div>
+                <div class="metric-val highlight" id="curSpeed">0.00 MB/s</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">平均速度</div>
+                <div class="metric-val" id="avgSpeed">8.84 MB/s</div>
+              </div>
+              <div class="metric-cell">
+                <div class="metric-label">峰值速度</div>
+                <div class="metric-val" id="peakSpeed">28.91 MB/s</div>
+              </div>
+            </div>
+            <div class="action-row">
+              <button class="btn-3d primary" id="mainAction">▶ 继续下载</button>
+              <button class="btn-3d" onclick="copyReport()">复制链接</button>
+              <button class="btn-3d" onclick="alert('示意：打开文件目录 / 清理任务')">目录/清理</button>
+            </div>
+          </div>
+
+          <div class="card info-card">
+            <div class="section-title">文件与任务元数据</div>
+            <div class="kv tabular">
+              <span class="k">添加时间</span><span class="v">2026-12-30 17:24:49</span>
+              <span class="k">开始时间</span><span class="v">2026-12-30 17:24:49</span>
+              <span class="k">完成时间</span><span class="v">未完成</span>
+              <span class="k">实际耗时</span><span class="v">2分11秒</span>
+            </div>
+            <div class="section-title" style="margin-top:2px;">存储路径</div>
+            <div class="mono-box">
+              <span>/storage/emulated/0/Android/data/com.example.downloadmanager/files/Download/</span>
+              <button class="copy-mini" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
+            </div>
+            <div class="section-title" style="margin-top:2px;">下载地址</div>
+            <div class="mono-box">
+              <span>https://github.com/szalony9szymek/large/releases/download/free/large</span>
+              <button class="copy-mini" onclick="copyText(this.previousElementSibling.textContent)">复制</button>
+            </div>
+          </div>
+
+          <div class="card adv-card" id="advCard">
+            <button class="adv-toggle" onclick="toggleAdvanced()">
+              <span>高级信息 <span class="sub">默认折叠 · 排障与校验</span></span>
+              <span class="adv-arrow">▾</span>
+            </button>
+            <div class="adv-body">
+              <div class="adv-grid tabular">
+                <div class="adv-pill">
+                  <div class="lbl">Range 断点支持</div>
+                  <div class="val" style="color:#49f0de">Accept-Ranges: bytes</div>
+                </div>
+                <div class="adv-pill">
+                  <div class="lbl">并发线程 / 重试</div>
+                  <div class="val" id="advThread">4 线程 · 重试 1 次</div>
+                </div>
+                <div class="adv-pill">
+                  <div class="lbl">ETag / 缓存标识</div>
+                  <div class="val">"0x8DC...F2A"</div>
+                </div>
+                <div class="adv-pill">
+                  <div class="lbl">磁盘剩余检查</div>
+                  <div class="val">可用 42.8 GB</div>
+                </div>
+              </div>
+              <div class="section-title">SHA-256 校验</div>
+              <div class="mono-box">
+                <span id="shaVal">未计算 · 完成后自动比对</span>
+                <button class="copy-mini" onclick="copyText(document.getElementById('shaVal').textContent)">复制</button>
+              </div>
+              <div class="section-title">最近一次异常摘要</div>
+              <div class="mono-box">
+                <span id="errVal">Chunk #19: Read timed out (30s)</span>
+                <button class="copy-mini" onclick="copyDiag()">复制诊断</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="guide-panel">
+      <div class="guide-card">
+        <h2>1. 本版（v2）核心改造清单</h2>
+        <ol class="checklist">
+          <li><strong>删除“优先级”</strong> <span class="tag-removed">Removed</span>：从布局、ViewModel 和操作栏移除优先级控件，释放的空间交给 3D 实体操作条。</li>
+          <li><strong>新增“高级信息”折叠抽屉</strong> <span class="tag-new">New</span>：默认收起，不挤占首屏；展开后集中展示 <code>Accept-Ranges</code>、并发线程/重试次数、<code>ETag</code>、磁盘空间、<code>SHA-256</code> 与最近一次分片异常摘要，配一键复制诊断快照。</li>
+          <li><strong>魔幻液态背景与分区分段</strong>：深棕木纹底 + 药水舱径向奥术光晕 + 28 槽位圆角分片条与颜色图例。</li>
+          <li><strong>速度与文件元数据收口</strong>：当前/平均/峰值统一 <code>tabular-nums</code>；路径与 URL 独立成 <code>mono-box</code> 防底边裁切。</li>
+        </ol>
+      </div>
+
+      <div class="guide-card">
+        <h2>2. 原工程文件映射（src.zip）</h2>
+        <table>
+          <thead>
+            <tr><th>改造部位</th><th>建议改动文件</th><th>关键动作</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>详情页与高级信息折叠</td>
+              <td><code>activity_download_detail.xml</code><br/><code>DownloadDetailActivity.kt</code><br/><code>DownloadDetailViewModel.kt</code></td>
+              <td>删优先级；将 SHA-256 / Range / ETag / 错误摘要收进默认折叠的 <code>advCard</code>，支持一键复制诊断。</td>
+            </tr>
+            <tr>
+              <td>魔幻液态与分片条</td>
+              <td><code>PotionBottleView.kt</code><br/><code>SegmentedProgressView.kt</code><br/><code>BrassProgressView.kt</code></td>
+              <td>叠加奥术光晕/波浪层；按状态色映射分片槽位，避免复用残留。</td>
+            </tr>
+            <tr>
+              <td>速度与排版</td>
+              <td><code>SpeedChartView.kt</code><br/><code>styles.xml</code> / <code>colors.xml</code></td>
+              <td>统一等宽数字；路径/URL/SHA-256 分块展示。</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const pattern = [
+      'done','done','done','done','alt','alt','done','done','done','alt','done','done','active','active',
+      'done','done','alt','done','fail','done','done','alt','done','done','','','',''
+    ];
+    const track = document.getElementById('segTrack');
+    pattern.forEach(cls => {
+      const d = document.createElement('div');
+      d.className = 'seg ' + cls;
+      track.appendChild(d);
+    });
+
+    function toggleAdvanced() {
+      document.getElementById('advCard').classList.toggle('open');
+    }
+
+    function setState(mode) {
+      ['btnPaused','btnActive','btnFailed'].forEach(id => document.getElementById(id).classList.remove('active'));
+      const badge = document.getElementById('statusBadge');
+      const cur = document.getElementById('curSpeed');
+      const eta = document.getElementById('etaText');
+      const mainBtn = document.getElementById('mainAction');
+      const fill = document.getElementById('brassFill');
+      const s1 = document.getElementById('liqStop1');
+      const s2 = document.getElementById('liqStop2');
+      const advThread = document.getElementById('advThread');
+
+      if (mode === 'paused') {
+        document.getElementById('btnPaused').classList.add('active');
+        badge.textContent = '已暂停 · 分片已保留';
+        cur.textContent = '0.00 MB/s';
+        eta.textContent = '预计剩余：已暂停（可断点续传）';
+        mainBtn.textContent = '▶ 继续下载';
+        fill.style.width = '57%';
+        s1.setAttribute('stop-color', '#48f5e3');
+        s2.setAttribute('stop-color', '#1da8a0');
+        advThread.textContent = '4 线程 · 已暂停';
+      } else if (mode === 'active') {
+        document.getElementById('btnActive').classList.add('active');
+        badge.textContent = '下载中 · 4 线程';
+        cur.textContent = '19.42 MB/s';
+        eta.textContent = '预计剩余：约 44 秒';
+        mainBtn.textContent = '❚❚ 暂停下载';
+        fill.style.width = '64%';
+        s1.setAttribute('stop-color', '#5effcf');
+        s2.setAttribute('stop-color', '#19c2a8');
+        advThread.textContent = '4 线程 · 活跃中';
+      } else {
+        document.getElementById('btnFailed').classList.add('active');
+        badge.textContent = '分片异常 · 可重试';
+        cur.textContent = '0.00 MB/s';
+        eta.textContent = '预计剩余：连接超时，建议重试';
+        mainBtn.textContent = '↻ 重试分片';
+        fill.style.width = '57%';
+        s1.setAttribute('stop-color', '#ff8c69');
+        s2.setAttribute('stop-color', '#b83c24');
+        advThread.textContent = '4 线程 · 重试 3 次';
+      }
+    }
+
+    function copyText(txt) {
+      navigator.clipboard?.writeText(txt.trim()).catch(() => {});
+    }
+    function copyDiag() {
+      const diag = 'task=large | status=' + document.getElementById('statusBadge').textContent +
+        ' | err=' + document.getElementById('errVal').textContent +
+        ' | url=https://github.com/szalony9szymek/large/releases/download/free/large';
+      copyText(diag);
+      alert('已复制诊断快照');
+    }
+    function copyReport() {
+      const txt = '下载详情改造v2：移除优先级；深棕木纹+魔幻液态分片；3D实体操作条；速度指标等宽对齐；路径/URL独立复制框；高级信息默认折叠抽屉。';
+      copyText(txt);
+      alert('已复制改造摘要');
+    }
+  </script>
+</body>
+</html>

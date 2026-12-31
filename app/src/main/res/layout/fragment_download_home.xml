@@ -7,7 +7,7 @@
     android:layout_height="match_parent"
     android:background="@drawable/bg_page">
 
-    <!-- 顶栏：徽章 + 标题 + 圆形图标按钮 + 总流速铜牌 -->
+    <!-- 工坊抬头：品牌标识 + 快捷工具；下载遥测和全局阀门独立成行，窄屏也能完整呈现。 -->
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="0dp"
@@ -62,18 +62,19 @@
                         android:id="@+id/titleText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/download_title"
+                        android:text="@string/app_name"
                         android:textAppearance="@style/TextAppearance.Alembic.PageTitle"
                         android:textSize="17sp" />
 
                     <TextView
-                        android:id="@+id/headerStatusText"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:letterSpacing="0.06"
                         android:maxLines="1"
                         android:ellipsize="end"
+                        android:text="@string/workshop_brand_line"
                         android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
-                        tools:text="0 项炼制中 · 0 KB/s" />
+                        android:textSize="9sp" />
 
                 </LinearLayout>
             </LinearLayout>
@@ -136,19 +137,6 @@
                     tools:visibility="visible" />
             </LinearLayout>
 
-            <!-- 暂停/继续全部切换：有任务在跑时显示暂停，否则显示继续 -->
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/pauseAllButton"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_icon_circle_dark"
-                android:contentDescription="@string/action_pause_all"
-                android:padding="8dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_pause"
-                app:tint="?attr/albIconTint" />
-
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/searchButton"
                 android:layout_width="36dp"
@@ -182,6 +170,82 @@
                 android:padding="8dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_more"
+                app:tint="?attr/albIconTint" />
+        </LinearLayout>
+
+        <!-- 机械舱读数：实时总流速、炼制状态，以及暂停/继续全局控制。 -->
+        <LinearLayout
+            android:id="@+id/statusPanel"
+            android:layout_width="match_parent"
+            android:layout_height="44dp"
+            android:layout_marginTop="9dp"
+            android:background="@drawable/bg_speed_pill"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="4dp">
+
+            <View
+                android:id="@+id/statusDot"
+                android:layout_width="12dp"
+                android:layout_height="12dp"
+                android:background="@drawable/bg_dot_glow"
+                android:contentDescription="@null"
+                android:importantForAccessibility="no" />
+
+            <TextView
+                android:id="@+id/headerStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="7dp"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/albPageTitle"
+                android:textSize="12sp"
+                android:textStyle="bold"
+                tools:text="炼制中 2 项" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="10dp"
+                android:layout_marginEnd="9dp"
+                android:background="?attr/albDivider" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/label_total_speed"
+                android:textColor="?attr/albPageSubtitle"
+                android:textSize="10sp" />
+
+            <TextView
+                android:id="@+id/totalSpeedText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="monospace"
+                android:maxLines="1"
+                android:text="0 B/s"
+                android:textColor="?attr/albPageTitle"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                tools:text="8.4 MB/s" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_weight="1" />
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/pauseAllButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_pause_all"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
                 app:tint="?attr/albIconTint" />
         </LinearLayout>
 
@@ -225,6 +289,13 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/category_active" />
+
+        <com.google.android.material.chip.Chip
+            android:id="@+id/chipPaused"
+            style="@style/Widget.Alembic.BookmarkTab"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/category_paused" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCompleted"
@@ -283,6 +354,17 @@
             android:text="@string/empty_tasks_hint"
             android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
             android:textSize="12sp" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/emptyAddButton"
+            style="@style/Widget.Alembic.Button.PrimaryCta"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="@string/action_add_first_download"
+            app:icon="@drawable/ic_add"
+            app:iconGravity="textStart"
+            app:iconPadding="7dp" />
     </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView

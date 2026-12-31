@@ -7,7 +7,7 @@ import com.example.downloadmanager.R
 import com.example.downloadmanager.domain.model.DownloadStatus
 
 /** 主页分类 Tab（只改变列表查询条件，不修改任务实际状态） */
-enum class DownloadCategory { ALL, DOWNLOADING, COMPLETED, FAILED }
+enum class DownloadCategory { ALL, DOWNLOADING, PAUSED, COMPLETED, FAILED }
 
 /** 排序方式（排序结果必须稳定，使用 id / createdAt 作为次级键，避免 Flow 更新时跳动） */
 enum class SortOrder {
@@ -84,13 +84,13 @@ object TaskUi {
 
     fun matches(category: DownloadCategory, status: DownloadStatus): Boolean = when (category) {
         DownloadCategory.ALL -> true
-        // 「进行中」涵盖排队 / 等待 / 下载中 / 已暂停（暂停任务仍可在进行中找到并继续）
+        // 进行中显示等待与活跃下载；暂停任务有独立入口，方便一键恢复。
         DownloadCategory.DOWNLOADING -> status in setOf(
             DownloadStatus.PENDING,
             DownloadStatus.QUEUED,
-            DownloadStatus.DOWNLOADING,
-            DownloadStatus.PAUSED
+            DownloadStatus.DOWNLOADING
         )
+        DownloadCategory.PAUSED -> status == DownloadStatus.PAUSED
         DownloadCategory.COMPLETED -> status == DownloadStatus.COMPLETED
         // 已取消任务没有独立的分类入口，继续归入「失败」以保证可见
         DownloadCategory.FAILED -> status == DownloadStatus.FAILED || status == DownloadStatus.CANCELLED

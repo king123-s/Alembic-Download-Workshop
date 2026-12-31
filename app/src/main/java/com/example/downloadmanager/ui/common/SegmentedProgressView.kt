@@ -22,7 +22,10 @@ data class ChunkRenderState(
     val endExclusive: Long,
     val downloadedBytes: Long,
     val status: ChunkStatus,
-    val segmentIndex: Int
+    val segmentIndex: Int,
+    val chunkIndex: Int = 0,
+    val retryCount: Int = 0,
+    val lastErrorCode: String? = null
 )
 
 /**
@@ -71,8 +74,8 @@ class SegmentedProgressView @JvmOverloads constructor(
             if (right <= left) continue
 
             val fillColor = when (chunk.status) {
-                ChunkStatus.COMPLETED -> SEGMENT_PALETTE[chunk.segmentIndex % SEGMENT_PALETTE.size]
-                ChunkStatus.RUNNING -> COLOR_RUNNING
+                ChunkStatus.COMPLETED -> COLOR_DONE
+                ChunkStatus.RUNNING -> if (chunk.segmentIndex % 2 == 0) COLOR_RUNNING else COLOR_PARALLEL
                 ChunkStatus.FAILED -> COLOR_FAILED
                 ChunkStatus.PENDING -> continue // 待下载：仅保留轨道背景
             }
@@ -95,17 +98,9 @@ class SegmentedProgressView @JvmOverloads constructor(
     }
 
     companion object {
-        private val SEGMENT_PALETTE = intArrayOf(
-            Color.parseColor("#16845B"),
-            Color.parseColor("#8C68C6"),
-            Color.parseColor("#168F91"),
-            Color.parseColor("#C15D91"),
-            Color.parseColor("#64748B"),
-            Color.parseColor("#D08032"),
-            Color.parseColor("#3978C6"),
-            Color.parseColor("#B96A20")
-        )
-        private val COLOR_RUNNING = Color.parseColor("#3978C6")
-        private val COLOR_FAILED = Color.parseColor("#B43F45")
+        private val COLOR_DONE = Color.parseColor("#38E2D0")
+        private val COLOR_RUNNING = Color.parseColor("#E09B3D")
+        private val COLOR_PARALLEL = Color.parseColor("#9B6DFF")
+        private val COLOR_FAILED = Color.parseColor("#D65A38")
     }
 }

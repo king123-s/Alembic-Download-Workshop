@@ -69,9 +69,18 @@
             android:windowSoftInputMode="adjustResize" />
 
         <activity
+            android:name=".ui.history.LedgerHistoryActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
             android:name=".ui.files.FileManagementActivity"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.detail.FileDetailActivity"
+            android:exported="false" />
 
         <!-- 通知栏操作接收器 -->
         <receiver

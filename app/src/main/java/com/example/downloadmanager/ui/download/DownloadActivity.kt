@@ -23,7 +23,8 @@ import com.example.downloadmanager.R
 import com.example.downloadmanager.databinding.ActivityDownloadBinding
 import com.example.downloadmanager.domain.repository.CreateTaskResult
 import com.example.downloadmanager.domain.repository.DownloadRepository
-import com.example.downloadmanager.ui.add.AddDownloadDialog
+import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
+import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
 import com.example.downloadmanager.ui.home.DownloadHomeFragment
 import com.example.downloadmanager.ui.settings.SettingsFragment
 import com.example.downloadmanager.ui.stats.StatsFragment
@@ -43,7 +44,7 @@ import javax.inject.Inject
  * - ACTION_VIEW（http/https）→ 校验后进入下载确认弹窗；
  * - ACTION_SEND（text/plain）→ 提取单个 URL → 下载确认弹窗；
  * - ACTION_SEND_MULTIPLE（text/plain）→ 提取多个 URL → 多链接确认，逐个创建任务。
- * 所有入口最终都复用 AddDownloadDialog → AddDownloadViewModel → Repository.createTask。
+ * 手动添加由 AddDownloadBottomSheet 负责；外部单链接由 DownloadConfirmDialog 确认。
  */
 @AndroidEntryPoint
 class DownloadActivity : AppCompatActivity() {
@@ -93,7 +94,7 @@ class DownloadActivity : AppCompatActivity() {
         // 磁贴 / 快捷方式请求打开添加界面
         if (intent.getBooleanExtra(EXTRA_OPEN_ADD, false)) {
             intent.removeExtra(EXTRA_OPEN_ADD)
-            showAddDialog()
+            showAddSheet()
         }
     }
 
@@ -168,10 +169,10 @@ class DownloadActivity : AppCompatActivity() {
     }
 
     private fun promptDownload(url: String) {
-        // 已有添加弹窗打开时替换为新链接，不静默丢弃
-        (supportFragmentManager.findFragmentByTag(AddDownloadDialog.TAG) as? DialogFragment)
+        // 已有确认弹窗打开时替换为新链接，不静默丢弃
+        (supportFragmentManager.findFragmentByTag(DownloadConfirmDialog.TAG) as? DialogFragment)
             ?.dismissAllowingStateLoss()
-        AddDownloadDialog.newInstance(url).show(supportFragmentManager, AddDownloadDialog.TAG)
+        DownloadConfirmDialog.newInstance(url).show(supportFragmentManager, DownloadConfirmDialog.TAG)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -300,11 +301,11 @@ class DownloadActivity : AppCompatActivity() {
         tx.commit()
     }
 
-    /** 磁贴 / 快捷方式入口：打开添加下载弹窗（不读取剪贴板） */
-    private fun showAddDialog() {
-        if (supportFragmentManager.findFragmentByTag(AddDownloadDialog.TAG) != null) return
-        AddDownloadDialog.newInstance(null)
-            .show(supportFragmentManager, AddDownloadDialog.TAG)
+    /** 磁贴 / 快捷方式入口：打开手动添加底部弹层（不读取剪贴板） */
+    private fun showAddSheet() {
+        val tag = AddDownloadBottomSheet::class.java.simpleName
+        supportFragmentManager.findFragmentByTag(tag)?.let { return }
+        AddDownloadBottomSheet().show(supportFragmentManager, tag)
     }
 
     companion object {

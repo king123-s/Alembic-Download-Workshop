@@ -250,12 +250,12 @@ class DownloadHomeViewModel @Inject constructor(
         val activeStatuses = setOf(
             DownloadStatus.PENDING,
             DownloadStatus.QUEUED,
-            DownloadStatus.DOWNLOADING,
-            DownloadStatus.PAUSED
+            DownloadStatus.DOWNLOADING
         )
         val counts = mapOf(
             DownloadCategory.ALL to tasks.size,
             DownloadCategory.DOWNLOADING to tasks.count { it.status in activeStatuses },
+            DownloadCategory.PAUSED to tasks.count { it.status == DownloadStatus.PAUSED },
             DownloadCategory.COMPLETED to tasks.count { it.status == DownloadStatus.COMPLETED },
             DownloadCategory.FAILED to tasks.count { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED }
         )

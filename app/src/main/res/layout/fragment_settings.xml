@@ -4,13 +4,16 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page">
+    android:background="@drawable/bg_settings_page">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:padding="16dp">
+        android:paddingStart="12dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="24dp">
 
         <!-- 标题 -->
         <LinearLayout
@@ -20,14 +23,14 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="38dp"
-                android:layout_height="38dp"
+                android:layout_width="34dp"
+                android:layout_height="34dp"
                 android:background="@drawable/bg_emblem"
                 android:importantForAccessibility="no">
 
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_settings"
@@ -46,24 +49,56 @@
                     android:layout_height="wrap_content"
                     android:text="@string/settings_title"
                     android:textAppearance="@style/TextAppearance.Alembic.PageTitle"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="20sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="1dp"
+                    android:letterSpacing="0.04"
+                    android:text="@string/settings_subtitle"
+                    android:textColor="@color/alchemy_text_muted"
+                    android:textSize="10sp" />
 
             </LinearLayout>
         </LinearLayout>
 
         <!-- 下载引擎 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_download"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_download"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:orientation="vertical"
             android:padding="15dp">
 
@@ -78,7 +113,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_max_concurrent_tasks"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
                 <TextView
@@ -87,22 +122,17 @@
                     android:layout_height="wrap_content"
                     android:gravity="end"
                     android:minWidth="32dp"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="@color/alchemy_brass_pale"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     tools:text="2" />
             </LinearLayout>
 
-            <com.google.android.material.slider.Slider
+            <com.example.downloadmanager.ui.settings.BrassSliderView
                 android:id="@+id/maxTasksSlider"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:stepSize="1"
-                android:value="2"
-                android:valueFrom="1"
-                android:valueTo="16"
-                app:labelBehavior="gone"
-                app:tickVisible="false" />
+                android:layout_height="48dp"
+                android:contentDescription="@string/setting_max_concurrent_tasks" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -116,7 +146,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_max_connections"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
                 <TextView
@@ -125,22 +155,17 @@
                     android:layout_height="wrap_content"
                     android:gravity="end"
                     android:minWidth="32dp"
-                    android:textColor="?attr/colorPrimary"
+                    android:textColor="@color/alchemy_brass_pale"
                     android:textSize="14sp"
                     android:textStyle="bold"
                     tools:text="8" />
             </LinearLayout>
 
-            <com.google.android.material.slider.Slider
+            <com.example.downloadmanager.ui.settings.BrassSliderView
                 android:id="@+id/maxConnSlider"
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:stepSize="1"
-                android:value="8"
-                android:valueFrom="1"
-                android:valueTo="16"
-                app:labelBehavior="gone"
-                app:tickVisible="false" />
+                android:layout_height="48dp"
+                android:contentDescription="@string/setting_max_connections" />
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -154,37 +179,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_min_split_size"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/minSplitMinus"
-                    style="@style/Widget.Alembic.IconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="36dp"
-                    app:cornerRadius="10dp" android:textColor="?attr/albIconTint"
-                    android:text="−"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/minSplitValue"
+                <com.example.downloadmanager.ui.settings.BrassStepperView
+                    android:id="@+id/minSplitStepper"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minWidth="64dp"
-                    android:textColor="?attr/albValueOnDark"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="8 MiB" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/minSplitPlus"
-                    style="@style/Widget.Alembic.IconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="36dp"
-                    app:cornerRadius="10dp" android:textColor="?attr/albIconTint"
-                    android:text="＋"
-                    android:textSize="16sp" />
+                    android:layout_height="38dp"
+                    android:contentDescription="@string/setting_min_split_size" />
             </LinearLayout>
 
             <LinearLayout
@@ -199,13 +201,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_adaptive"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.example.downloadmanager.ui.settings.BrassSwitchView
                     android:id="@+id/adaptiveSwitch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/setting_adaptive" />
             </LinearLayout>
 
             <LinearLayout
@@ -220,7 +223,7 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_strategy"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
                 <RadioGroup
@@ -234,6 +237,9 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="4dp"
+                        android:button="@drawable/selector_brass_radio"
+                        android:buttonTint="@null"
+                        android:textColor="@color/alchemy_text_title"
                         android:text="@string/strategy_mode_auto" />
 
                     <RadioButton
@@ -242,6 +248,9 @@
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:paddingStart="4dp"
+                        android:button="@drawable/selector_brass_radio"
+                        android:buttonTint="@null"
+                        android:textColor="@color/alchemy_text_title"
                         android:text="@string/strategy_mode_single" />
                 </RadioGroup>
             </LinearLayout>
@@ -251,23 +260,45 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="6dp"
                 android:text="@string/setting_unavailable_note"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="@color/alchemy_text_muted"
                 android:textSize="11sp" />
         </LinearLayout>
 
         <!-- 网络设置 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_network"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_network"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:orientation="vertical"
             android:padding="15dp">
 
@@ -282,13 +313,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_wifi_only"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.example.downloadmanager.ui.settings.BrassSwitchView
                     android:id="@+id/wifiSwitch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/setting_wifi_only" />
             </LinearLayout>
 
             <LinearLayout
@@ -303,53 +335,52 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_speed_limit"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/speedMinus"
-                    style="@style/Widget.Alembic.IconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="36dp"
-                    app:cornerRadius="10dp" android:textColor="?attr/albIconTint"
-                    android:text="−"
-                    android:textSize="16sp" />
-
-                <TextView
-                    android:id="@+id/speedValue"
+                <com.example.downloadmanager.ui.settings.BrassStepperView
+                    android:id="@+id/speedStepper"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:gravity="center"
-                    android:minWidth="64dp"
-                    android:textColor="?attr/albValueOnDark"
-                    android:textSize="14sp"
-                    android:textStyle="bold"
-                    tools:text="不限速" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/speedPlus"
-                    style="@style/Widget.Alembic.IconButton"
-                    android:layout_width="40dp"
-                    android:layout_height="36dp"
-                    app:cornerRadius="10dp" android:textColor="?attr/albIconTint"
-                    android:text="＋"
-                    android:textSize="16sp" />
+                    android:layout_height="38dp"
+                    android:contentDescription="@string/setting_speed_limit" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- 存储管理 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_storage"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_storage"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:orientation="vertical"
             android:padding="15dp">
 
@@ -359,7 +390,7 @@
                 android:layout_height="wrap_content"
                 android:ellipsize="middle"
                 android:maxLines="2"
-                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textColor="@color/alchemy_text_muted"
                 android:textSize="12sp"
                 tools:text="/storage/emulated/0/Download/MyDownloader" />
 
@@ -381,23 +412,46 @@
                     style="@style/Widget.Material3.Button.TextButton"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
+                    android:textColor="@color/alchemy_brass_pale"
                     android:text="@string/action_reset_dir" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- 通知设置 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_notify"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_notify"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:orientation="vertical"
             android:padding="15dp">
 
@@ -412,13 +466,14 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_notify"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.example.downloadmanager.ui.settings.BrassSwitchView
                     android:id="@+id/notifySwitch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/setting_notify" />
             </LinearLayout>
 
             <LinearLayout
@@ -433,29 +488,52 @@
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
                     android:text="@string/setting_notify_failure"
-                    android:textColor="?attr/colorOnSurface"
+                    android:textColor="@color/alchemy_text_title"
                     android:textSize="14sp" />
 
-                <com.google.android.material.materialswitch.MaterialSwitch
+                <com.example.downloadmanager.ui.settings.BrassSwitchView
                     android:id="@+id/notifyFailureSwitch"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content" />
+                    android:layout_height="wrap_content"
+                    android:contentDescription="@string/setting_notify_failure" />
             </LinearLayout>
         </LinearLayout>
 
         <!-- 自动化 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_automation"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_automation"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:padding="15dp">
@@ -465,28 +543,51 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:text="@string/setting_auto_classify"
-                android:textColor="?attr/colorOnSurface"
+                android:textColor="@color/alchemy_text_title"
                 android:textSize="14sp" />
 
-            <com.google.android.material.materialswitch.MaterialSwitch
+            <com.example.downloadmanager.ui.settings.BrassSwitchView
                 android:id="@+id/autoClassifySwitch"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content" />
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/setting_auto_classify" />
         </LinearLayout>
 
         <!-- 外观 -->
-        <TextView
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="18dp"
-            android:text="@string/section_appearance"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_appearance"
+                android:textColor="@color/alchemy_brass_pale"
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
+
+            <ImageView
+                android:layout_width="18dp"
+                android:layout_height="12dp"
+                android:layout_marginStart="5dp"
+                android:contentDescription="@null"
+                android:src="@drawable/bg_section_flourish" />
+
+            <View
+                android:layout_width="0dp"
+                android:layout_height="1dp"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_section_rule" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel"
+            android:background="@drawable/bg_settings_panel"
             android:orientation="vertical"
             android:padding="15dp">
 
@@ -501,6 +602,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/selector_brass_radio"
+                    android:buttonTint="@null"
+                    android:textColor="@color/alchemy_text_title"
                     android:text="@string/theme_system" />
 
                 <RadioButton
@@ -508,6 +612,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/selector_brass_radio"
+                    android:buttonTint="@null"
+                    android:textColor="@color/alchemy_text_title"
                     android:text="@string/theme_light" />
 
                 <RadioButton
@@ -515,6 +622,9 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
+                    android:button="@drawable/selector_brass_radio"
+                    android:buttonTint="@null"
+                    android:textColor="@color/alchemy_text_title"
                     android:text="@string/theme_dark" />
             </RadioGroup>
         </LinearLayout>

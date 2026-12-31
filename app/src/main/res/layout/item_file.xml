@@ -1,7 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  文件卡（羊皮纸档案 + 类型色徽章）：
+  左侧 = 多选复选框 + 类型色圆角徽章；中部 = 文件名 + 大小·时间；
+  右侧 = 更多按钮（单个文件操作菜单）。
+-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/card"
+    style="@style/Widget.Alembic.ParchmentCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="16dp"
@@ -9,14 +16,12 @@
     android:layout_marginTop="5dp"
     android:layout_marginBottom="5dp"
     android:clickable="true"
-    android:focusable="true"
-    app:cardCornerRadius="14dp"
-    app:cardElevation="2dp"
-    style="@style/Widget.Alembic.ParchmentCard">
+    android:focusable="true">
 
     <FrameLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:foreground="@drawable/fg_card_inset">
 
         <LinearLayout
             android:layout_width="match_parent"
@@ -24,14 +29,39 @@
             android:background="@drawable/bg_parchment_surface"
             android:gravity="center_vertical"
             android:orientation="horizontal"
-            android:padding="12dp">
+            android:paddingStart="12dp"
+            android:paddingTop="10dp"
+            android:paddingEnd="11dp"
+            android:paddingBottom="10dp">
 
-            <ImageView
-                android:id="@+id/fileIcon"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_file_generic" />
+            <CheckBox
+                android:id="@+id/selectionCheck"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:buttonTint="@color/alchemy_brass_dark"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
+            <FrameLayout
+                android:layout_width="42dp"
+                android:layout_height="42dp">
+
+                <View
+                    android:id="@+id/typeBadge"
+                    android:layout_width="42dp"
+                    android:layout_height="42dp"
+                    android:background="@drawable/bg_file_type_badge"
+                    android:importantForAccessibility="no" />
+
+                <ImageView
+                    android:id="@+id/fileIcon"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_file_generic"
+                    app:tint="@color/alchemy_parchment_cream" />
+            </FrameLayout>
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -47,37 +77,30 @@
                     android:ellipsize="middle"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Alembic.CardTitle"
-                    tools:text="example.mp4" />
+                    tools:text="学习资料.pdf" />
 
                 <TextView
-                    android:id="@+id/sizeText"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/metaText"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="2dp"
+                    android:maxLines="1"
+                    android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
-                    tools:text="128 MB" />
-
-                <TextView
-                    android:id="@+id/timeText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
-                    tools:text="2026-12-30 10:30" />
+                    tools:text="12 MB · 2026-12-28 11:30" />
             </LinearLayout>
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/moreButton"
                 android:layout_width="34dp"
                 android:layout_height="34dp"
+                android:layout_marginStart="8dp"
                 android:background="@drawable/bg_icon_circle_brass"
+                android:contentDescription="@string/action_more"
                 android:padding="8dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_more"
                 app:tint="@color/alchemy_ink" />
         </LinearLayout>
-
-        <com.example.downloadmanager.ui.common.RivetView
-            android:layout_width="match_parent"
-            android:layout_height="match_parent" />
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Heavy oak instrument panel with a double brass rim and corner rivets. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:startColor="#38291D"
+                android:centerColor="#2A1F17"
+                android:endColor="#1B1410" />
+            <stroke android:width="1.5dp" android:color="#B68B4C" />
+            <corners android:radius="12dp" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <bitmap android:alpha="0.20" android:src="@drawable/alchemy_oak_tile" android:tileMode="repeat" />
+    </item>
+    <item android:left="4dp" android:top="4dp" android:right="4dp" android:bottom="4dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#00000000" />
+            <stroke android:width="0.7dp" android:color="#4DE4C27D" />
+            <corners android:radius="9dp" />
+        </shape>
+    </item>
+    <item android:gravity="top|left" android:left="8dp" android:top="8dp" android:width="10dp" android:height="10dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#F3D99A" android:endColor="#80552A" />
+            <stroke android:width="1dp" android:color="#3B2818" />
+        </shape>
+    </item>
+    <item android:gravity="top|right" android:right="8dp" android:top="8dp" android:width="10dp" android:height="10dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#F3D99A" android:endColor="#80552A" />
+            <stroke android:width="1dp" android:color="#3B2818" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|left" android:left="8dp" android:bottom="8dp" android:width="10dp" android:height="10dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#F3D99A" android:endColor="#80552A" />
+            <stroke android:width="1dp" android:color="#3B2818" />
+        </shape>
+    </item>
+    <item android:gravity="bottom|right" android:right="8dp" android:bottom="8dp" android:width="10dp" android:height="10dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#F3D99A" android:endColor="#80552A" />
+            <stroke android:width="1dp" android:color="#3B2818" />
+        </shape>
+    </item>
+</layer-list>

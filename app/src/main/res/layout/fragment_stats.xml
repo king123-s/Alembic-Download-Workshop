@@ -4,18 +4,18 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/bg_page">
+    android:background="@drawable/bg_page"
+    android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:paddingStart="16dp"
+        android:paddingStart="14dp"
         android:paddingTop="10dp"
-        android:paddingEnd="16dp"
-        android:paddingBottom="24dp">
+        android:paddingEnd="14dp"
+        android:paddingBottom="20dp">
 
-        <!-- 页头：工坊徽章 + 衬线标题，与主页/设置统一 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -23,16 +23,14 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="38dp"
-                android:layout_height="38dp"
-                android:background="@drawable/bg_emblem"
-                android:importantForAccessibility="no">
-
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_emblem">
                 <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
                     android:layout_gravity="center"
-                    android:importantForAccessibility="no"
+                    android:contentDescription="@null"
                     android:src="@drawable/ic_stats"
                     app:tint="@color/alchemy_brass_pale" />
             </FrameLayout>
@@ -43,391 +41,291 @@
                 android:layout_marginStart="10dp"
                 android:layout_weight="1"
                 android:orientation="vertical">
-
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/stats_title"
                     android:textAppearance="@style/TextAppearance.Alembic.PageTitle"
                     android:textSize="20sp" />
-
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.04"
+                    android:text="@string/stats_subtitle"
+                    android:textColor="@color/alchemy_text_muted"
+                    android:textSize="9sp" />
             </LinearLayout>
+
+            <ImageButton
+                android:id="@+id/allHistoryButton"
+                android:layout_width="42dp"
+                android:layout_height="42dp"
+                android:background="@drawable/bg_emblem"
+                android:contentDescription="查看全部历史"
+                android:padding="10dp"
+                android:src="@drawable/ic_search"
+                app:tint="@color/alchemy_brass_pale" />
         </LinearLayout>
 
-        <!-- 主卷轴：累计成功下载（羊皮纸底固定墨色文字，避免深浅模式对比度漂移） -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="14dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_hero"
-                android:orientation="vertical"
-                android:padding="18dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stats_total_downloaded"
-                    android:textColor="@color/alchemy_brass_dark"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/cumulativeValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:fontFamily="serif"
-                    android:textColor="@color/alchemy_ink"
-                    android:textSize="34sp"
-                    android:textStyle="bold"
-                    tools:text="128.6 GB" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginTop="10dp"
-                    android:background="#33694B20" />
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:text="@string/stats_average"
-                        android:textAppearance="@style/TextAppearance.Alembic.CardMeta" />
-
-                    <TextView
-                        android:id="@+id/averageValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="@color/alchemy_ink_soft"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        tools:text="980 KB/s" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="20dp"
-                        android:text="@string/stats_peak"
-                        android:textAppearance="@style/TextAppearance.Alembic.CardMeta" />
-
-                    <TextView
-                        android:id="@+id/peakValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:textColor="@color/alchemy_ink"
-                        android:textSize="13sp"
-                        android:textStyle="bold"
-                        tools:text="3.40 MB/s" />
-                </LinearLayout>
-            </LinearLayout>
-        </FrameLayout>
-
-        <!-- 今日 / 累计任务 / 成功率读数 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:orientation="horizontal">
-
+            android:background="@drawable/bg_panel_forged"
+            android:orientation="vertical"
+            android:padding="12dp">
             <LinearLayout
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:padding="14dp">
-
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
                 <TextView
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:text="@string/stats_today"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="11sp" />
-
+                    android:layout_weight="1"
+                    android:text="网络测速 · NETWORK TEST"
+                    android:textColor="@color/alchemy_text_title"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
                 <TextView
-                    android:id="@+id/todayValue"
+                    android:id="@+id/speedHistoryButton"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textAppearance="@style/TextAppearance.Alembic.ValueOnDark"
-                    tools:text="2.4 GB" />
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="3dp"
+                    android:text="测速历史  ›"
+                    android:textColor="@color/alchemy_brass_pale"
+                    android:textSize="12sp" />
             </LinearLayout>
-
-            <LinearLayout
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_panel"
-                android:orientation="vertical"
-                android:padding="14dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/stats_total_tasks"
-                    android:textColor="?attr/colorOnSurfaceVariant"
-                    android:textSize="11sp" />
-
-                <TextView
-                    android:id="@+id/totalTasksValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="3dp"
-                    android:textAppearance="@style/TextAppearance.Alembic.ValueOnDark"
-                    tools:text="256" />
-            </LinearLayout>
-        </LinearLayout>
-
-        <!-- 炼成稳定度机械压力表 + 任务状态档案 -->
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
 
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:background="@drawable/bg_panel_dark"
                 android:gravity="center_vertical"
-                android:orientation="horizontal"
-                android:padding="14dp">
-
-                <com.example.downloadmanager.ui.common.AlchemyGaugeView
-                    android:id="@+id/successGauge"
-                    android:layout_width="112dp"
-                    android:layout_height="112dp" />
-
+                android:orientation="horizontal">
+                <com.example.downloadmanager.ui.common.RingFlowGaugeView
+                    android:id="@+id/speedGauge"
+                    android:layout_width="148dp"
+                    android:layout_height="148dp" />
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_marginStart="14dp"
+                    android:layout_marginStart="8dp"
                     android:layout_weight="1"
                     android:orientation="vertical">
-
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="@string/stats_tasks"
+                        android:text="延迟"
+                        android:textColor="@color/alchemy_text_muted"
+                        android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/latencyValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="1dp"
+                        android:text="—"
                         android:textColor="@color/alchemy_text_title"
-                        android:fontFamily="serif"
-                        android:textSize="14sp"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
-
-                    <LinearLayout
+                    <View
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
+                        android:layout_height="1dp"
                         android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <View
-                            android:layout_width="7dp"
-                            android:layout_height="7dp"
-                            android:background="@drawable/bg_dot_glow" />
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="6dp"
-                            android:layout_weight="1"
-                            android:text="@string/stats_completed_tasks"
-                            android:textColor="@color/alchemy_text_muted"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/completedTasksValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/alchemy_potion"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            tools:text="246" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_marginBottom="8dp"
+                        android:background="#55B68B4C" />
+                    <TextView
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/stats_failed_tasks"
-                            android:textColor="@color/alchemy_text_muted"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/failedTasksValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textColor="@color/status_failed_bright"
-                            android:textSize="15sp"
-                            android:textStyle="bold"
-                            tools:text="10" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
+                        android:text="最近下载测速"
+                        android:textColor="@color/alchemy_text_muted"
+                        android:textSize="12sp" />
+                    <TextView
+                        android:id="@+id/recentSpeedValue"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginTop="10dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <ProgressBar
-                            android:id="@+id/successRateBar"
-                            style="?android:attr/progressBarStyleHorizontal"
-                            android:layout_width="0dp"
-                            android:layout_height="6dp"
-                            android:layout_weight="1"
-                            android:max="100"
-                            android:progressBackgroundTint="#4A3424"
-                            android:progressTint="@color/alchemy_brass_light" />
-
-                        <TextView
-                            android:id="@+id/successRateValue"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:textColor="@color/alchemy_brass_pale"
-                            android:textSize="12sp"
-                            android:textStyle="bold"
-                            tools:text="96%" />
-                    </LinearLayout>
+                        android:layout_marginTop="2dp"
+                        android:text="— Mb/s"
+                        android:textColor="@color/status_downloading_bright"
+                        android:textSize="17sp"
+                        android:textStyle="bold" />
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/speedStart"
+                        style="@style/Widget.Alembic.Button.GoldCta"
+                        android:layout_width="match_parent"
+                        android:layout_height="42dp"
+                        android:layout_marginTop="9dp"
+                        android:minWidth="0dp"
+                        android:text="@string/stats_speed_test_start"
+                        android:textSize="12sp" />
                 </LinearLayout>
             </LinearLayout>
-        </FrameLayout>
+            <TextView
+                android:id="@+id/speedStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/stats_speed_test_limit"
+                android:textColor="@color/alchemy_text_muted"
+                android:textSize="10sp" />
+        </LinearLayout>
 
-        <!-- 下载趋势 -->
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_panel_forged"
+            android:orientation="vertical"
+            android:padding="14dp">
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="下载总览"
+                    android:textColor="@color/alchemy_text_title"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/downloadHistoryButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="8dp"
+                    android:paddingEnd="3dp"
+                    android:text="下载历史  ›"
+                    android:textColor="@color/alchemy_brass_pale"
+                    android:textSize="12sp" />
+            </LinearLayout>
             <TextView
+                android:id="@+id/cumulativeValue"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:fontFamily="serif"
+                android:textColor="@color/alchemy_text_title"
+                android:textSize="30sp"
+                android:textStyle="bold"
+                tools:text="53.87 GB" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="累计成功下载量"
+                android:textColor="@color/alchemy_text_muted"
+                android:textSize="10sp" />
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="9dp"
+                android:background="#55B68B4C" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="今日" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                    <TextView android:id="@+id/todayValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/alchemy_text_title" android:textSize="14sp" android:textStyle="bold" tools:text="0 B" />
+                </LinearLayout>
+                <View android:layout_width="1dp" android:layout_height="34dp" android:background="#55B68B4C" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="本周" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                    <TextView android:id="@+id/weekValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/alchemy_text_title" android:textSize="14sp" android:textStyle="bold" tools:text="12 MB" />
+                </LinearLayout>
+                <View android:layout_width="1dp" android:layout_height="34dp" android:background="#55B68B4C" />
+                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="本月" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                    <TextView android:id="@+id/monthValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:textColor="@color/alchemy_text_title" android:textSize="14sp" android:textStyle="bold" tools:text="86 MB" />
+                </LinearLayout>
+            </LinearLayout>
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="9dp"
+                android:orientation="horizontal">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="平均速度" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                <TextView android:id="@+id/averageValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/alchemy_text_title" android:textSize="11sp" android:textStyle="bold" tools:text="1.2 MB/s" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="12dp" android:text="峰值" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                <TextView android:id="@+id/peakValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textColor="@color/alchemy_text_title" android:textSize="11sp" android:textStyle="bold" tools:text="4.8 MB/s" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_panel_forged"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="12dp">
+            <com.example.downloadmanager.ui.common.AlchemyGaugeView
+                android:id="@+id/successGauge"
+                android:layout_width="88dp"
+                android:layout_height="88dp" />
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
                 android:layout_weight="1"
-                android:text="@string/stats_daily"
-                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader"
-                android:textSize="15sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/range7Button"
-                style="@style/Widget.Alembic.Button.Secondary"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:minWidth="0dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/stats_range_7"
-                android:textSize="11sp"
-                app:backgroundTint="@color/bookmark_bg"
-                app:strokeColor="@color/bookmark_stroke"
-                
-                android:textColor="@color/bookmark_text" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/range30Button"
-                style="@style/Widget.Alembic.Button.Secondary"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:layout_marginStart="6dp"
-                android:minWidth="0dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/stats_range_30"
-                android:textSize="11sp"
-                app:backgroundTint="@color/bookmark_bg"
-                app:strokeColor="@color/bookmark_stroke"
-                
-                android:textColor="@color/bookmark_text" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/range90Button"
-                style="@style/Widget.Alembic.Button.Secondary"
-                android:layout_width="wrap_content"
-                android:layout_height="34dp"
-                android:layout_marginStart="6dp"
-                android:minWidth="0dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                android:text="@string/stats_range_90"
-                android:textSize="11sp"
-                app:backgroundTint="@color/bookmark_bg"
-                app:strokeColor="@color/bookmark_stroke"
-                
-                android:textColor="@color/bookmark_text" />
+                android:orientation="vertical">
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="任务完成情况" android:textColor="@color/alchemy_text_title" android:textSize="14sp" android:textStyle="bold" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="任务总数" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/totalTasksValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/alchemy_text_title" android:textSize="12sp" android:textStyle="bold" tools:text="281" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="已完成" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/completedTasksValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/alchemy_potion" android:textSize="12sp" android:textStyle="bold" tools:text="236" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:orientation="horizontal">
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="失败" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/failedTasksValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textColor="@color/status_failed_bright" android:textSize="12sp" android:textStyle="bold" tools:text="42" />
+                </LinearLayout>
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:gravity="center_vertical" android:orientation="horizontal">
+                    <ProgressBar android:id="@+id/successRateBar" style="?android:attr/progressBarStyleHorizontal" android:layout_width="0dp" android:layout_height="6dp" android:layout_weight="1" android:max="100" android:progressBackgroundTint="#4A3424" android:progressTint="@color/alchemy_brass_light" />
+                    <TextView android:id="@+id/successRateValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textColor="@color/alchemy_brass_pale" android:textSize="12sp" android:textStyle="bold" tools:text="84%" />
+                </LinearLayout>
+            </LinearLayout>
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel_dark"
-            android:orientation="vertical"
-            android:padding="12dp">
-
-            <com.example.downloadmanager.ui.common.DownloadBarChartView
-                android:id="@+id/barChart"
-                android:layout_width="match_parent"
-                android:layout_height="140dp" />
-
-            <TextView
-                android:id="@+id/dayDetailText"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
-                android:gravity="center"
-                android:text="@string/stats_daily_caption"
-                android:textColor="@color/alchemy_text_muted"
-                android:textSize="12sp" />
+            android:layout_marginTop="14dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="下载趋势" android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" android:textSize="15sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/range7Button" style="@style/Widget.Alembic.Button.Secondary" android:layout_width="wrap_content" android:layout_height="32dp" android:minWidth="0dp" android:paddingStart="9dp" android:paddingEnd="9dp" android:text="7天" android:textSize="10sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/range30Button" style="@style/Widget.Alembic.Button.Secondary" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginStart="5dp" android:minWidth="0dp" android:paddingStart="9dp" android:paddingEnd="9dp" android:text="30天" android:textSize="10sp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/range90Button" style="@style/Widget.Alembic.Button.Secondary" android:layout_width="wrap_content" android:layout_height="32dp" android:layout_marginStart="5dp" android:minWidth="0dp" android:paddingStart="9dp" android:paddingEnd="9dp" android:text="90天" android:textSize="10sp" />
         </LinearLayout>
-
-        <!-- 文件类型分布 -->
-        <TextView
-            android:id="@+id/typeHeader"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/stats_type_breakdown"
-            android:textAppearance="@style/TextAppearance.Alembic.SectionHeader"
-            android:textSize="15sp" />
-
         <LinearLayout
-            android:id="@+id/typePanel"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:background="@drawable/bg_panel_dark"
+            android:layout_marginTop="7dp"
+            android:background="@drawable/bg_panel_forged"
             android:orientation="vertical"
-            android:paddingStart="14dp"
-            android:paddingTop="10dp"
-            android:paddingEnd="14dp"
-            android:paddingBottom="10dp">
-
-            <LinearLayout
-                android:id="@+id/typesContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
+            android:padding="10dp">
+            <com.example.downloadmanager.ui.common.DownloadBarChartView android:id="@+id/barChart" android:layout_width="match_parent" android:layout_height="112dp" />
+            <TextView android:id="@+id/dayDetailText" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:gravity="center" android:text="点击柱体查看当日下载量" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
         </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/allHistoryLinkButton"
+            style="@style/Widget.Alembic.Button.Secondary"
+            android:layout_width="match_parent"
+            android:layout_height="46dp"
+            android:layout_marginTop="10dp"
+            android:text="打开全部历史与筛选  ›"
+            android:textSize="12sp" />
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

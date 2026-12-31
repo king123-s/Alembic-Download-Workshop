@@ -21,7 +21,7 @@ import javax.inject.Inject
 /** 文件分类（与下载列表的文件类型图标一致，扩展为文件管理分类） */
 enum class FileCategory { ALL, IMAGE, VIDEO, AUDIO, DOCUMENT, ARCHIVE, OTHER }
 
-enum class FileSort { NAME_ASC, NAME_DESC, SIZE_DESC, SIZE_ASC, DATE_DESC, DATE_ASC }
+enum class FileSort { NAME_ASC, NAME_DESC, SIZE_DESC, SIZE_ASC, DATE_DESC, DATE_ASC, TYPE_ASC }
 
 data class FileUiState(
     val files: List<FileEntry> = emptyList(),
@@ -29,7 +29,12 @@ data class FileUiState(
     val sort: FileSort = FileSort.DATE_DESC,
     val query: String = "",
     val loading: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    /** 多选 */
+    val selectionMode: Boolean = false,
+    val selectedKeys: Set<String> = emptySet(),
+    /** 视图：列表 / 网格 */
+    val viewGrid: Boolean = false
 ) {
     val filtered: List<FileEntry> get() {
         val q = query.trim().lowercase()
@@ -38,6 +43,9 @@ data class FileUiState(
             .filter { f -> q.isEmpty() || f.name.lowercase().contains(q) }
             .let { sortFiles(it, sort) }
     }
+
+    /** 选中条目与总大小 */
+    val selectedEntries: List<FileEntry> get() = files.filter { it.key in selectedKeys }
 }
 
 @HiltViewModel
@@ -55,6 +63,12 @@ class FileManagementViewModel @Inject constructor(
         refresh()
     }
 
+    fun setCategory(c: FileCategory) { _uiState.value = _uiState.value.copy(category = c) }
+    fun setSort(s: FileSort) { _uiState.value = _uiState.value.copy(sort = s) }
+    fun setQuery(q: String) { _uiState.value = _uiState.value.copy(query = q) }
+    fun setViewGrid(grid: Boolean) { _uiState.value = _uiState.value.copy(viewGrid = grid) }
+
+    /** 重新加载当前目录 */
     fun refresh() {
         viewModelScope.launch {
             _uiState.value = _uiState.value.copy(loading = true, error = null)
@@ -69,24 +83,51 @@ class FileManagementViewModel @Inject constructor(
         }
     }
 
-    fun setCategory(c: FileCategory) { _uiState.value = _uiState.value.copy(category = c) }
-    fun setSort(s: FileSort) { _uiState.value = _uiState.value.copy(sort = s) }
-    fun setQuery(q: String) { _uiState.value = _uiState.value.copy(query = q) }
+    // -----------------------------------------------------------------------------------------
+    // 多选
+    // -----------------------------------------------------------------------------------------
 
-    fun delete(entry: FileEntry) {
+    fun startSelection(key: String) {
+        _uiState.value = _uiState.value.copy(selectionMode = true, selectedKeys = setOf(key))
+    }
+
+    fun toggleSelection(key: String) {
+        val s = _uiState.value
+        if (!s.selectionMode) return
+        val keys = if (key in s.selectedKeys) s.selectedKeys - key else s.selectedKeys + key
+        _uiState.value = s.copy(selectedKeys = keys)
+    }
+
+    fun exitSelection() {
+        _uiState.value = _uiState.value.copy(selectionMode = false, selectedKeys = emptySet())
+    }
+
+    fun selectAllVisible() {
+        val s = _uiState.value
+        _uiState.value = s.copy(selectionMode = true, selectedKeys = s.filtered.map { it.key }.toSet())
+    }
+
+    // -----------------------------------------------------------------------------------------
+    // 文件操作
+    // -----------------------------------------------------------------------------------------
+
+    fun delete(entry: FileEntry) = delete(listOf(entry))
+
+    fun delete(entries: List<FileEntry>) {
         viewModelScope.launch {
+            var success = 0
             try {
-                if (fileManager.delete(entry)) {
-                    _uiState.value = _uiState.value.copy(files = _uiState.value.files.filterNot { it.key == entry.key })
-                    _events.tryEmit(UiEvent.ShowMessage("已删除"))
-                } else {
-                    _events.tryEmit(UiEvent.ShowMessage("删除失败"))
+                for (entry in entries) {
+                    if (fileManager.delete(entry)) success++
                 }
+                _events.tryEmit(UiEvent.ShowMessage("已删除 $success 项"))
             } catch (ce: CancellationException) {
                 throw ce
             } catch (t: Throwable) {
                 _events.tryEmit(UiEvent.ShowMessage("删除失败：${t.message}"))
             }
+            exitSelection()
+            refresh()
         }
     }
 
@@ -95,9 +136,6 @@ class FileManagementViewModel @Inject constructor(
             try {
                 val renamed = fileManager.rename(entry, newName)
                 if (renamed != null) {
-                    _uiState.value = _uiState.value.copy(
-                        files = _uiState.value.files.map { if (it.key == entry.key) renamed else it }
-                    )
                     _events.tryEmit(UiEvent.ShowMessage("已重命名"))
                 } else {
                     _events.tryEmit(UiEvent.ShowMessage("重命名失败（名称冲突或不可写）"))
@@ -107,6 +145,7 @@ class FileManagementViewModel @Inject constructor(
             } catch (t: Throwable) {
                 _events.tryEmit(UiEvent.ShowMessage("重命名失败：${t.message}"))
             }
+            refresh()
         }
     }
 }
@@ -125,7 +164,7 @@ private fun matchesCategory(f: FileEntry, c: FileCategory): Boolean {
 }
 
 private fun fileTypeOf(f: FileEntry): FileType =
-    if (f.mimeType.isNullOrBlank()) TaskUi.fileTypeOf(f.name) else mimeToType(f.mimeType)
+    if (f.mimeType.isNullOrBlank()) TaskUi.fileTypeOf(f.name) else mimeToType(f.mimeType!!)
 
 private fun mimeToType(mime: String): FileType = when {
     mime.startsWith("image/") -> FileType.IMAGE
@@ -138,11 +177,22 @@ private fun mimeToType(mime: String): FileType = when {
     else -> FileType.GENERIC
 }
 
-private fun sortFiles(files: List<FileEntry>, sort: FileSort): List<FileEntry> = when (sort) {
-    FileSort.NAME_ASC -> files.sortedWith(compareBy<FileEntry> { it.name.lowercase() }.thenBy { it.key })
-    FileSort.NAME_DESC -> files.sortedWith(compareByDescending<FileEntry> { it.name.lowercase() }.thenBy { it.key })
-    FileSort.SIZE_DESC -> files.sortedWith(compareByDescending<FileEntry> { it.size }.thenBy { it.key })
-    FileSort.SIZE_ASC -> files.sortedWith(compareBy<FileEntry> { it.size }.thenBy { it.key })
-    FileSort.DATE_DESC -> files.sortedWith(compareByDescending<FileEntry> { it.lastModified }.thenBy { it.key })
-    FileSort.DATE_ASC -> files.sortedWith(compareBy<FileEntry> { it.lastModified }.thenBy { it.key })
+private fun sortFiles(files: List<FileEntry>, sort: FileSort): List<FileEntry> {
+    // 文件夹永远排在最前（目录导航优先），其余按所选规则排序
+    return when (sort) {
+        FileSort.NAME_ASC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenBy { it.name.lowercase() }.thenBy { it.key })
+        FileSort.NAME_DESC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenByDescending { it.name.lowercase() }.thenBy { it.key })
+        FileSort.SIZE_DESC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenByDescending { it.size }.thenBy { it.key })
+        FileSort.SIZE_ASC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenBy { it.size }.thenBy { it.key })
+        FileSort.DATE_DESC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenByDescending { it.lastModified }.thenBy { it.key })
+        FileSort.DATE_ASC -> files.sortedWith(compareBy<FileEntry> { !it.isDirectory }.thenBy { it.lastModified }.thenBy { it.key })
+        FileSort.TYPE_ASC -> files.sortedWith(
+            compareBy<FileEntry> { !it.isDirectory }
+                .thenBy { extOf(it).ifEmpty { "zzz" } }
+                .thenBy { it.name.lowercase() }
+        )
+    }
 }
+
+private fun extOf(f: FileEntry): String =
+    f.name.substringAfterLast('.', missingDelimiterValue = "").lowercase()

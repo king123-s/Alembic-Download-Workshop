@@ -26,7 +26,7 @@ class FileManager @Inject constructor(
     private val storageManager: DownloadStorageManager
 ) {
 
-    /** 扫描所有可访问目录中的真实文件（按修改时间倒序） */
+    /** 扫描所有可访问目录中的真实文件（按修改时间倒序，以下载目录为中心的扁平列表） */
     suspend fun listFiles(): List<FileEntry> = withContext(Dispatchers.IO) {
         val result = ArrayList<FileEntry>()
         runCatching { collectPublicFiles(storageManager.publicDownloadDir(), result) }

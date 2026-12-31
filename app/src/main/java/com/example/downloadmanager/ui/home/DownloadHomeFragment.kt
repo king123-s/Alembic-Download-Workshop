@@ -30,7 +30,8 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.downloadmanager.R
 import com.example.downloadmanager.data.engine.Sha256
 import com.example.downloadmanager.databinding.FragmentDownloadHomeBinding
-import com.example.downloadmanager.ui.add.AddDownloadDialog
+import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
+import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
 import com.example.downloadmanager.ui.common.DownloadAction
 import com.example.downloadmanager.ui.common.DownloadCategory
 import com.example.downloadmanager.ui.common.DownloadItem
@@ -124,6 +125,7 @@ class DownloadHomeFragment : Fragment() {
     private fun setupChips() {
         binding.chipAll.setOnClickListener { viewModel.setCategory(DownloadCategory.ALL) }
         binding.chipDownloading.setOnClickListener { viewModel.setCategory(DownloadCategory.DOWNLOADING) }
+        binding.chipPaused.setOnClickListener { viewModel.setCategory(DownloadCategory.PAUSED) }
         binding.chipCompleted.setOnClickListener { viewModel.setCategory(DownloadCategory.COMPLETED) }
         binding.chipFailed.setOnClickListener { viewModel.setCategory(DownloadCategory.FAILED) }
     }
@@ -263,6 +265,7 @@ class DownloadHomeFragment : Fragment() {
 
     private fun setupActions() {
         binding.fabAdd.setOnClickListener { openAddEntry() }
+        binding.emptyAddButton.setOnClickListener { openAddEntry() }
         binding.batchPauseButton.setOnClickListener { viewModel.batchAction(DownloadAction.PAUSE, viewModel.uiState.value.items) }
         binding.batchResumeButton.setOnClickListener { viewModel.batchAction(DownloadAction.RESUME, viewModel.uiState.value.items) }
         binding.batchRetryButton.setOnClickListener { viewModel.batchAction(DownloadAction.RETRY, viewModel.uiState.value.items) }
@@ -276,18 +279,23 @@ class DownloadHomeFragment : Fragment() {
         }
     }
 
-    /**
-     * 添加入口：点击加号先主动读取一次剪贴板。
-     * 有有效 URL → 带入「下载文件」弹窗并自动探测；无有效 URL → 打开空弹窗（弹窗内也可从剪贴板粘贴）。
-     */
+    /** 添加入口：有剪贴板链接时先展示确认弹窗，否则打开手动添加底部弹层。 */
     private fun openAddEntry() {
-        showAddDialog(linkCapture.readClipboardUrl())
+        val url = linkCapture.readClipboardUrl()
+        if (url != null) showConfirmDialog(url) else openAddSheet()
     }
 
-    private fun showAddDialog(url: String?) {
+    private fun showConfirmDialog(url: String) {
         val fm = requireActivity().supportFragmentManager
-        if (fm.findFragmentByTag(AddDownloadDialog.TAG) != null) return
-        AddDownloadDialog.newInstance(url).show(fm, AddDownloadDialog.TAG)
+        if (fm.findFragmentByTag(DownloadConfirmDialog.TAG) != null) return
+        DownloadConfirmDialog.newInstance(url).show(fm, DownloadConfirmDialog.TAG)
+    }
+
+    private fun openAddSheet() {
+        val fm = requireActivity().supportFragmentManager
+        val tag = AddDownloadBottomSheet::class.java.simpleName
+        if (fm.findFragmentByTag(tag) != null) return
+        AddDownloadBottomSheet().show(fm, tag)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -464,11 +472,15 @@ class DownloadHomeFragment : Fragment() {
 
         // 顶栏状态行：N 项炼制中 · 总速度；右上按钮在暂停/继续全部间切换
         val speed = FileNameUtils.formatSpeed(state.totalSpeedBps)
-        binding.headerStatusText.text = if (speed.isNotEmpty()) {
-            "${state.downloadingCount} 项炼制中 · $speed"
-        } else {
-            "${state.downloadingCount} 项炼制中"
+        val pausedCount = state.categoryCounts[DownloadCategory.PAUSED] ?: 0
+        binding.headerStatusText.text = when {
+            state.downloadingCount > 0 -> getString(R.string.workshop_brewing_count, state.downloadingCount)
+            state.hasRunning -> getString(R.string.workshop_queue_waiting)
+            pausedCount > 0 -> getString(R.string.workshop_paused)
+            else -> getString(R.string.workshop_idle)
         }
+        binding.totalSpeedText.text = speed.ifEmpty { getString(R.string.speed_zero) }
+        binding.statusDot.alpha = if (state.totalSpeedBps > 0L) 1f else 0.55f
         binding.pauseAllButton.setImageResource(
             if (state.hasRunning) R.drawable.ic_pause else R.drawable.ic_play
         )
@@ -479,12 +491,14 @@ class DownloadHomeFragment : Fragment() {
         val counts = state.categoryCounts
         binding.chipAll.text = getString(R.string.category_all_count, counts[DownloadCategory.ALL] ?: 0)
         binding.chipDownloading.text = getString(R.string.category_downloading_count, counts[DownloadCategory.DOWNLOADING] ?: 0)
+        binding.chipPaused.text = getString(R.string.category_paused_count, counts[DownloadCategory.PAUSED] ?: 0)
         binding.chipCompleted.text = getString(R.string.category_completed_count, counts[DownloadCategory.COMPLETED] ?: 0)
         binding.chipFailed.text = getString(R.string.category_failed_count, counts[DownloadCategory.FAILED] ?: 0)
 
         // 同步分类 Tab 选中态（旋转/重建后恢复）
         binding.chipAll.isChecked = state.category == DownloadCategory.ALL
         binding.chipDownloading.isChecked = state.category == DownloadCategory.DOWNLOADING
+        binding.chipPaused.isChecked = state.category == DownloadCategory.PAUSED
         binding.chipCompleted.isChecked = state.category == DownloadCategory.COMPLETED
         binding.chipFailed.isChecked = state.category == DownloadCategory.FAILED
 
@@ -502,12 +516,24 @@ class DownloadHomeFragment : Fragment() {
         binding.taskList.isVisible = !showEmpty
         if (showEmpty) {
             val searching = state.query.isNotBlank()
+            val noTasksYet = (state.categoryCounts[DownloadCategory.ALL] ?: 0) == 0
             binding.emptyTitleText.setText(
-                if (searching) R.string.search_empty else R.string.empty_tasks
+                when {
+                    searching -> R.string.search_empty
+                    noTasksYet && state.category == DownloadCategory.ALL -> R.string.empty_tasks
+                    else -> R.string.empty_category
+                }
             )
             binding.emptySubtitleText.setText(
-                if (searching) R.string.search_empty_hint else R.string.empty_tasks_hint
+                when {
+                    searching -> R.string.search_empty_hint
+                    noTasksYet && state.category == DownloadCategory.ALL -> R.string.empty_tasks_hint
+                    else -> R.string.empty_category_hint
+                }
             )
+            binding.emptyAddButton.isVisible = noTasksYet && !searching && state.category == DownloadCategory.ALL
+        } else {
+            binding.emptyAddButton.isVisible = false
         }
 
         binding.selectionBar.isVisible = state.selectionMode

@@ -11,7 +11,6 @@ import com.example.downloadmanager.domain.model.ChunkStatus
 import com.example.downloadmanager.domain.model.DownloadStatus
 import com.example.downloadmanager.domain.model.DownloadTask
 import com.example.downloadmanager.domain.model.EngineMode
-import com.example.downloadmanager.domain.model.TaskPriority
 import com.example.downloadmanager.domain.repository.DownloadRepository
 import com.example.downloadmanager.ui.common.ChunkRenderState
 import com.example.downloadmanager.ui.common.UiEvent
@@ -107,9 +106,6 @@ class DownloadDetailViewModel @Inject constructor(
         _events.tryEmit(UiEvent.ShowMessage("已删除"))
     }
 
-    fun setPriority(priority: TaskPriority) = runAction("设置优先级失败") { repository.setPriority(id(), priority) }
-    fun immediateDownload() = runAction("立即下载失败") { repository.immediateDownload(id()) }
-
     private suspend fun id(): Long = taskIdFlow.value ?: 0L
 
     private fun runAction(prefix: String, block: suspend () -> Unit) {
@@ -139,7 +135,10 @@ class DownloadDetailViewModel @Inject constructor(
                 endExclusive = c.endExclusive,
                 downloadedBytes = c.downloadedBytes,
                 status = c.status,
-                segmentIndex = segIndexById[c.segmentId] ?: 0
+                segmentIndex = segIndexById[c.segmentId] ?: 0,
+                chunkIndex = c.chunkIndex,
+                retryCount = c.retryCount,
+                lastErrorCode = c.lastErrorCode
             )
         }
         val segmentUi = segments.map { seg ->

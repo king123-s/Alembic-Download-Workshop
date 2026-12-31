@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fixed dark oak backdrop from the settings reference, independent of theme choice. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="#2A2119" android:centerColor="#1D1510" android:endColor="#110C09" />
+        </shape>
+    </item>
+    <item>
+        <bitmap android:alpha="0.38" android:src="@drawable/alchemy_oak_tile" android:tileMode="repeat" />
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:centerX="0.22" android:centerY="0" android:endColor="#00D7A65B" android:gradientRadius="460dp" android:startColor="#32D7A65B" android:type="radial" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="180dp">
+        <shape android:shape="rectangle">
+            <gradient android:angle="90" android:startColor="#00110C09" android:endColor="#77110C09" />
+        </shape>
+    </item>
+</layer-list>

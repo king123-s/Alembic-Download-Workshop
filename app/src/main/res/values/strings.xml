@@ -2,6 +2,13 @@
 <resources>
     <string name="app_name">炼金工坊</string>
     <string name="download_title">下载工坊</string>
+    <string name="workshop_brand_line">DOWNLOAD WORKSHOP · 下载工坊</string>
+    <string name="workshop_idle">工坊待命</string>
+    <string name="workshop_brewing_count">炼制中 %1$d 项</string>
+    <string name="workshop_queue_waiting">队列待发</string>
+    <string name="workshop_paused">阀门已闭 · 已暂停</string>
+    <string name="label_total_speed">总流速</string>
+    <string name="speed_zero">0 B/s</string>
 
     <!-- 底部导航 -->
     <string name="nav_home">下载</string>
@@ -31,6 +38,9 @@
     <!-- 列表 -->
     <string name="empty_tasks">暂无下载任务</string>
     <string name="empty_tasks_hint">工坊静默中，投入链接开始下载</string>
+    <string name="empty_category">此卷宗暂无记录</string>
+    <string name="empty_category_hint">试试其他分类，或添加一份新的下载任务</string>
+    <string name="action_add_first_download">开始炼制</string>
     <string name="search_empty">未找到匹配的文件</string>
     <string name="search_empty_hint">换个关键词试试，或清空搜索</string>
     <string name="hint_search">搜索文件名</string>
@@ -71,7 +81,7 @@
     <string name="action_deselect_all">取消全选</string>
     <string name="action_exit_selection">退出多选</string>
     <string name="label_download_link">下载链接</string>
-    <string name="label_sha256">SHA-256</string>
+    <string name="label_sha256">SHA-256 校验</string>
     <string name="copied_toast">已复制</string>
     <string name="file_not_found">文件不存在</string>
     <string name="no_app_open">没有可打开此文件的应用</string>
@@ -89,7 +99,8 @@
     <string name="category_waiting">等待中</string>
     <string name="category_all_count">全部 (%1$d)</string>
     <string name="category_active_count">下载中 (%1$d)</string>
-    <string name="category_downloading_count">进行中 (%1$d)</string>
+    <string name="category_downloading_count">下载中 (%1$d)</string>
+    <string name="category_paused_count">已暂停 (%1$d)</string>
     <string name="category_completed_count">已完成 (%1$d)</string>
     <string name="category_failed_count">失败 (%1$d)</string>
 
@@ -98,6 +109,7 @@
     <string name="sort_oldest">最早优先</string>
     <string name="sort_name_asc">名称 A→Z</string>
     <string name="sort_name_desc">名称 Z→A</string>
+    <string name="sort_type">按类型</string>
     <string name="sort_size_desc">大小从大到小</string>
     <string name="sort_size_asc">大小从小到大</string>
     <string name="sort_priority">优先级：高优先</string>
@@ -144,6 +156,50 @@
 
     <!-- 详情 -->
     <string name="detail_title">下载详情</string>
+    <string name="detail_metadata_title">文件与任务元数据</string>
+    <string name="detail_label_created">添加时间</string>
+    <string name="detail_label_started">开始时间</string>
+    <string name="detail_label_completed">完成时间</string>
+    <string name="detail_label_duration">实际耗时</string>
+    <string name="detail_label_path">存储路径</string>
+    <string name="detail_label_url">下载地址</string>
+    <string name="detail_file_meta_format">%1$s · %2$s</string>
+    <string name="detail_file_type_generic">文件</string>
+    <string name="action_pause_download">暂停下载</string>
+    <string name="action_resume_download">继续下载</string>
+    <string name="action_retry_download">重试下载</string>
+    <string name="action_open_file">打开文件</string>
+    <string name="action_cancel_waiting">取消等待</string>
+    <string name="action_copy_link_short">复制链接</string>
+    <string name="action_manage_short">目录/清理</string>
+    <string name="action_toggle_advanced">展开或收起高级信息</string>
+    <string name="action_open_file_manager">打开文件管理</string>
+    <string name="action_cancel_download">取消下载</string>
+    <string name="action_cleanup_task">删除任务及文件</string>
+    <string name="action_copy_diagnostic">复制诊断快照</string>
+    <string name="advanced_info_hint">排障、分片状态与校验信息</string>
+    <string name="segment_legend">● 已落盘　● 并行块　● 活跃区间　● 异常区间　● 待开始</string>
+    <string name="segment_summary_format">分片覆盖 · 已落盘 %1$d · 活跃 %2$d · 异常 %3$d</string>
+    <string name="detail_eta_remaining">预计剩余：%1$s</string>
+    <string name="detail_eta_paused">预计剩余：已暂停（分片已保留）</string>
+    <string name="detail_eta_completed">炼制完成</string>
+    <string name="detail_eta_failed">下载中断 · 可重试</string>
+    <string name="label_diagnostic_snapshot">下载诊断快照</string>
+    <string name="label_range_support">Range 断点支持</string>
+    <string name="label_retries">分片重试</string>
+    <string name="label_available_space">磁盘剩余</string>
+    <string name="label_etag">ETag / 缓存标识</string>
+    <string name="label_latest_error">最近一次异常摘要</string>
+    <string name="range_support_yes">支持 · bytes</string>
+    <string name="range_support_no">不支持分段</string>
+    <string name="value_not_provided">服务器未提供</string>
+    <string name="disk_space_system_managed">由系统管理</string>
+    <string name="disk_space_unavailable">暂不可用</string>
+    <string name="disk_space_available">可用 %1$s</string>
+    <string name="retry_count_format">重试 %1$d 次</string>
+    <string name="retry_count_unavailable">暂无分片记录</string>
+    <string name="chunk_error_format">Chunk #%1$d · %2$s</string>
+    <string name="no_chunk_error">暂无分片异常</string>
     <string name="current_speed">当前速度</string>
     <string name="average_speed">平均速度</string>
     <string name="peak_speed">峰值速度</string>
@@ -177,6 +233,7 @@
 
     <!-- 统计 -->
     <string name="stats_title">工坊账簿</string>
+    <string name="stats_subtitle">WORKSHOP LEDGER · 下载纪事</string>
     <string name="stats_today">今日下载</string>
     <string name="stats_total">累计下载</string>
     <string name="stats_average">平均速度</string>
@@ -192,10 +249,24 @@
     <string name="stats_range_90">近 90 天</string>
     <string name="stats_total_downloaded">累计成功下载</string>
     <string name="stats_daily_caption">点击柱体查看当日明细</string>
+    <string name="stats_no_download">无下载</string>
+    <string name="stats_speed_test">网络测速</string>
+    <string name="stats_speed_test_limit">最多使用约 200 MB 流量</string>
+    <string name="stats_speed_test_start">开始测速</string>
+    <string name="stats_speed_test_running">测速中…</string>
+    <string name="stats_speed_test_result">测速完成 · 平均 %.1f Mb/s</string>
+    <string name="stats_speed_test_failed">测速失败：%1$s</string>
+    <string name="stats_speed_compact">%.1f Mb/s</string>
+    <string name="stats_speed_empty">— Mb/s</string>
+    <string name="stats_latency_value">%1$d ms</string>
+    <string name="stats_last_speed_test">上次测速 · %1$s</string>
+    <string name="setting_stepper_decrease">减少</string>
+    <string name="setting_stepper_increase">增加</string>
     <string name="stats_type_breakdown">文件类型容量占比</string>
 
     <!-- 设置 -->
     <string name="settings_title">工坊设置</string>
+    <string name="settings_subtitle">WORKSHOP SETTINGS · 炼金引擎</string>
     <string name="section_download">下载引擎</string>
     <string name="section_storage">存储管理</string>
     <string name="section_network">网络设置</string>
@@ -231,6 +302,23 @@
     <string name="file_action_refresh">刷新</string>
     <string name="file_manager_entry">文件管理</string>
     <string name="file_empty">暂无文件</string>
+    <string name="file_manager_subtitle">FILE MANAGER</string>
+    <string name="file_stats_line">共 %1$d 个文件 · %2$s</string>
+    <string name="file_action_detail">查看详情</string>
+    <string name="file_action_move">移动</string>
+    <string name="file_action_copy">复制</string>
+    <string name="selection_count_title">已选 %1$d 项</string>
+    <string name="action_cancel_selection">取消选择</string>
+    <string name="file_bottom_select">多选</string>
+    <string name="file_bottom_sort">排序</string>
+    <string name="file_bottom_view">视图</string>
+    <string name="file_label_size">大小</string>
+    <string name="file_label_path">位置</string>
+    <string name="file_detail_title">文件详情</string>
+    <string name="file_detail_storage">所属存储</string>
+    <string name="file_storage_public">公共下载目录</string>
+    <string name="file_storage_saf">用户授权目录</string>
+    <string name="file_detail_modified">修改时间</string>
     <string name="file_category_all">全部</string>
     <string name="file_category_image">图片</string>
     <string name="file_category_video">视频</string>
@@ -246,6 +334,7 @@
     <string name="file_action_copy_path">复制路径 / Uri</string>
     <string name="file_rename_title">重命名</string>
     <string name="file_delete_confirm_title">删除文件</string>
+    <string name="file_delete_batch_confirm_message">将删除 %1$d 个文件，此操作不可恢复。</string>
     <string name="file_delete_confirm_message">将删除文件「%1$s」，此操作不可恢复。</string>
     <string name="file_properties_title">文件属性</string>
     <string name="file_prop_name">名称：%1$s</string>

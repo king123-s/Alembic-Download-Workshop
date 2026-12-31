@@ -104,6 +104,37 @@
         <item name="android:insetBottom">4dp</item>
     </style>
 
+    <!-- 详情页主操作：压印黄铜按钮，依靠高光描边、阴影与按压涟漪形成实体感。 -->
+    <style name="Widget.Alembic.Button.GoldCta" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/alchemy_brass_light</item>
+        <item name="strokeColor">@color/alchemy_rim_light</item>
+        <item name="strokeWidth">1.4dp</item>
+        <item name="android:textColor">@color/alchemy_ink</item>
+        <item name="iconTint">@color/alchemy_ink</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="elevation">4dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">42dp</item>
+        <item name="android:paddingStart">8dp</item>
+        <item name="android:paddingEnd">8dp</item>
+        <item name="android:textSize">12sp</item>
+    </style>
+
+    <!-- 详情页信息舱：深木底、黄铜细框与克制的投影。 -->
+    <style name="Widget.Alembic.DarkCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/alchemy_panel_dark</item>
+        <item name="cardCornerRadius">16dp</item>
+        <item name="cardElevation">5dp</item>
+        <item name="cardMaxElevation">7dp</item>
+        <item name="strokeColor">#66D4A857</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="rippleColor">#26F0D08A</item>
+    </style>
+
     <!-- 次要动作：羊皮纸 + 深黄铜描边 + 墨色文字 -->
     <style name="Widget.Alembic.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
         <item name="backgroundTint">@color/alchemy_btn_secondary</item>

@@ -11,8 +11,6 @@ import com.example.downloadmanager.util.FileNameUtils
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -20,7 +18,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
 data class AddUiState(
@@ -28,7 +25,7 @@ data class AddUiState(
     val probeResult: ProbeResult? = null
 )
 
-/** 一次 AddDownloadDialog 结束后的结果 */
+/** 一次 AddDownloadBottomSheet 结束后的结果 */
 sealed interface AddUiEvent {
     /** 任务创建成功（关闭弹窗） */
     data object Created : AddUiEvent
@@ -48,30 +45,19 @@ class AddDownloadViewModel @Inject constructor(
     val events: SharedFlow<AddUiEvent> = _events.asSharedFlow()
 
     private var isAdding = false
-    private var probeJob: Job? = null
 
-    /**
-     * 链接探测：带防抖与取消。输入过程中的旧请求会被取消，避免旧链接的结果覆盖新链接。
-     * delayMs = 0 表示立即探测（初次带入链接 / 粘贴）。
-     */
-    fun probe(url: String, delayMs: Long = 600) {
-        val u = url.trim()
-        probeJob?.cancel()
-        _uiState.value = AddUiState()
-        if (!u.startsWith("http://") && !u.startsWith("https://")) return
-        probeJob = viewModelScope.launch {
-            delay(delayMs)
-            _uiState.value = AddUiState(probing = true)
-            val result = withContext(Dispatchers.IO) {
-                try {
-                    prober.probe(u)
-                } catch (ce: CancellationException) {
-                    throw ce
-                } catch (t: Throwable) {
-                    ProbeResult(-1L, false, null)
-                }
+    /** URL 失去焦点或点击「探测」时调用 */
+    fun probe(url: String) {
+        val trimmed = url.trim()
+        if (trimmed.isEmpty() || (!trimmed.startsWith("http://") && !trimmed.startsWith("https://"))) return
+        viewModelScope.launch(Dispatchers.IO) {
+            _uiState.value = _uiState.value.copy(probing = true)
+            val result = try {
+                prober.probe(trimmed)
+            } catch (t: Throwable) {
+                ProbeResult(-1L, false, null)
             }
-            _uiState.value = AddUiState(probeResult = result)
+            _uiState.value = AddUiState(probing = false, probeResult = result)
         }
     }
 

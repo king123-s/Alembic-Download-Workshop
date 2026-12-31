@@ -66,19 +66,23 @@ class SettingsFragment : Fragment() {
             if (fromUser) viewModel.setMaxConnections(v)
         }
 
-        binding.minSplitMinus.setOnClickListener { viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB - 4) }
-        binding.minSplitPlus.setOnClickListener { viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB + 4) }
+        binding.minSplitStepper.setOnMinusClickListener {
+            viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB - 4)
+        }
+        binding.minSplitStepper.setOnPlusClickListener {
+            viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB + 4)
+        }
 
         binding.adaptiveSwitch.setOnCheckedChangeListener { _, checked -> viewModel.setAdaptiveScheduling(checked) }
 
         binding.radioAuto.setOnClickListener { viewModel.setForceSingleConnection(false) }
         binding.radioSingle.setOnClickListener { viewModel.setForceSingleConnection(true) }
 
-        binding.speedMinus.setOnClickListener {
+        binding.speedStepper.setOnMinusClickListener {
             val mb = viewModel.settings.value.maxDownloadSpeedBytesPerSecond / (1024L * 1024L)
             viewModel.setMaxDownloadSpeedBytesPerSecond((mb - 1).coerceAtLeast(0L) * 1024L * 1024L)
         }
-        binding.speedPlus.setOnClickListener {
+        binding.speedStepper.setOnPlusClickListener {
             val mb = viewModel.settings.value.maxDownloadSpeedBytesPerSecond / (1024L * 1024L)
             viewModel.setMaxDownloadSpeedBytesPerSecond((mb + 1).coerceAtMost(100L) * 1024L * 1024L)
         }
@@ -137,12 +141,12 @@ class SettingsFragment : Fragment() {
         binding.maxTasksValue.text = s.maxConcurrentTasks.toString()
         binding.maxConnValue.text = s.maxConnections.toString()
         if (binding.maxTasksSlider.value != s.maxConcurrentTasks.toFloat()) {
-            binding.maxTasksSlider.value = s.maxConcurrentTasks.toFloat()
+            binding.maxTasksSlider.setValue(s.maxConcurrentTasks.toFloat())
         }
         if (binding.maxConnSlider.value != s.maxConnections.toFloat()) {
-            binding.maxConnSlider.value = s.maxConnections.toFloat()
+            binding.maxConnSlider.setValue(s.maxConnections.toFloat())
         }
-        binding.minSplitValue.text = "${s.minSplitSizeMB} MiB"
+        binding.minSplitStepper.valueText = "${s.minSplitSizeMB} MiB"
         binding.adaptiveSwitch.isChecked = s.adaptiveScheduling
         binding.wifiSwitch.isChecked = s.wifiOnly
         binding.notifySwitch.isChecked = s.notifyOnComplete
@@ -153,7 +157,7 @@ class SettingsFragment : Fragment() {
         binding.radioSingle.isChecked = s.forceSingleConnection
 
         val mb = s.maxDownloadSpeedBytesPerSecond / (1024L * 1024L)
-        binding.speedValue.text = if (mb <= 0L) getString(R.string.speed_unlimited) else "$mb MB/s"
+        binding.speedStepper.valueText = if (mb <= 0L) getString(R.string.speed_unlimited) else "$mb MB/s"
 
         when (s.themeMode) {
             ThemeMode.SYSTEM -> binding.radioSystem.isChecked = true

@@ -21,7 +21,11 @@ data class FileEntry(
     val size: Long,
     val lastModified: Long,
     val mimeType: String?,
-    val isDirectory: Boolean = false
+    val isDirectory: Boolean = false,
+    /** 相对当前存储根目录的路径（目录导航用，根目录为 ""） */
+    val relPath: String = "",
+    /** 目录内的子项数量（仅文件夹，用于列表展示） */
+    val childCount: Int = 0
 ) {
     /** 展示用的稳定标识（用于 DiffUtil） */
     val key: String get() = file?.absolutePath ?: uri?.toString() ?: name

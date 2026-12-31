@@ -1,9 +1,11 @@
 package com.example.downloadmanager.ui.files
 
+import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.isVisible
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.ListAdapter
 import androidx.recyclerview.widget.RecyclerView
@@ -18,12 +20,26 @@ import java.util.Date
 import java.util.Locale
 
 /**
- * 文件管理列表适配器：展示真实磁盘文件的图标、名称、大小、修改时间。
+ * 文件管理列表适配器：类型色徽章、名称、大小·时间单行信息；
+ * 单击 = 多选模式下切换选择 / 普通模式交给外部（打开文件）；
+ * 长按 = 进入多选；右侧更多 = 单个文件操作菜单。
  */
 class FileAdapter(
     private val onClick: (FileEntry) -> Unit,
+    private val onLongClick: (FileEntry) -> Unit,
+    private val onToggleSelection: (FileEntry) -> Unit,
     private val onMore: (FileEntry, View) -> Unit
 ) : ListAdapter<FileEntry, FileAdapter.ViewHolder>(DIFF) {
+
+    private var selectionMode = false
+    private var selectedKeys: Set<String> = emptySet()
+
+    fun updateSelection(mode: Boolean, keys: Set<String>) {
+        val changed = mode != selectionMode || keys != selectedKeys
+        selectionMode = mode
+        selectedKeys = keys
+        if (changed) notifyItemRangeChanged(0, itemCount.coerceAtLeast(1))
+    }
 
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder {
         val binding = ItemFileBinding.inflate(LayoutInflater.from(parent.context), parent, false)
@@ -31,22 +47,50 @@ class FileAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position))
+        holder.bind(getItem(position), selectionMode, selectedKeys)
     }
 
     inner class ViewHolder(private val binding: ItemFileBinding) : RecyclerView.ViewHolder(binding.root) {
 
-        fun bind(entry: FileEntry) {
+        fun bind(entry: FileEntry, selectionMode: Boolean, selectedKeys: Set<String>) {
             val context = binding.root.context
             val type = fileType(entry)
-            binding.fileIcon.setImageResource(TaskUi.fileTypeIconRes(type))
-            binding.fileIcon.setColorFilter(ContextCompat.getColor(context, TaskUi.fileTypeColorRes(type)))
-            binding.fileNameText.text = entry.name
-            binding.sizeText.text = FileNameUtils.formatBytes(entry.size)
-            binding.timeText.text = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.getDefault())
-                .format(Date(entry.lastModified))
+            val typeColor = ContextCompat.getColor(context, TaskUi.fileTypeColorRes(type))
 
-            binding.root.setOnClickListener { onClick(entry) }
+            // 类型色徽章：圆角方块染类型色，图标用纸色
+            binding.typeBadge.backgroundTintList = ColorStateList.valueOf(typeColor)
+            binding.fileIcon.setImageResource(TaskUi.fileTypeIconRes(type))
+            binding.fileIcon.imageTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(context, R.color.alchemy_parchment_cream)
+            )
+
+            binding.fileNameText.text = entry.name
+            binding.metaText.text = buildString {
+                append(FileNameUtils.formatBytes(entry.size))
+                append(" · ")
+                append(SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(entry.lastModified)))
+            }
+
+            // 多选
+            binding.selectionCheck.isVisible = selectionMode
+            binding.selectionCheck.isChecked = entry.key in selectedKeys
+            binding.moreButton.isVisible = !selectionMode
+            if (entry.key in selectedKeys) {
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
+                binding.root.setStrokeWidth(dp(context, 2.5f))
+            } else {
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))
+                binding.root.setStrokeWidth(dp(context, 1.5f))
+            }
+
+            binding.root.setOnClickListener {
+                if (selectionMode) onToggleSelection(entry) else onClick(entry)
+            }
+            binding.root.setOnLongClickListener {
+                onLongClick(entry)
+                true
+            }
+            binding.selectionCheck.setOnClickListener { onToggleSelection(entry) }
             binding.moreButton.setOnClickListener { onMore(entry, binding.moreButton) }
         }
     }
@@ -63,6 +107,9 @@ class FileAdapter(
                 entry.mimeType.contains("archive") || entry.mimeType.contains("tar") -> FileType.ARCHIVE
             else -> FileType.GENERIC
         }
+
+    private fun dp(context: android.content.Context, value: Float): Int =
+        (value * context.resources.displayMetrics.density).toInt()
 
     companion object {
         private val DIFF = object : DiffUtil.ItemCallback<FileEntry>() {
