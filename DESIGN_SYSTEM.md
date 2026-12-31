@@ -64,6 +64,7 @@ Status colors are paired: status_* is intended for parchment, while status_*_bri
 ### Light
 
 - drawable/bg_page.xml uses a vertical gradient from #EFE2C6 through #E6D3AE to #DBC295, parchment texture at alpha 0.30, and a warm radial highlight.
+- Settings' light panel uses parchment fiber at alpha 0.28 plus a low-contrast warm wash; theme cards use 0.29 unselected and 0.24 selected parchment overlays to preserve the frosted paper finish across states.
 - bg_parchment_surface.xml is a stretchable parchment panel image.
 - Widget.Alembic.ParchmentCard currently supplies a 6dp radius, 1.5dp brass stroke, 6dp elevation and 8dp maximum elevation.
 - The File Management screenshot adds decorative corners and a visibly aged paper face. Exact image-to-layout scaling and screenshot shadow strength are **Confirm**.
@@ -72,8 +73,9 @@ Status colors are paired: status_* is intended for parchment, while status_*_bri
 
 - drawable-night/bg_page.xml uses theme surface/background values, oak texture at alpha 0.38, warm radial light and a bottom vignette.
 - Night theme source values include alchemy_bg #1E1815, alchemy_bg_deep #130E0C, and #2A211C for colorSurfaceContainerHigh.
-- bg_settings_panel.xml is a source-backed dark forged surface: #34271B → #281D15 → #1B130F, 1.5dp brass stroke, 4dp corners, oak texture at alpha 0.16, 0.7dp inset line, 28dp corner armor and 8dp rivets.
-- Those Settings panel dimensions describe that drawable only. The dark File Management screenshot shows matching oak/brass language, but the exact matching card drawable and glow strength are **Confirm**.
+- bg_settings_panel_dark.xml is the source-backed dark forged surface: #34271B → #281D15 → #1B130F, 1.5dp brass stroke, 4dp corners, oak texture at alpha 0.16, 0.7dp inset line and 28dp corner armor.
+- Settings resolves its background and panel through settings_drawables.xml and values-night/settings_drawables.xml. LIGHT uses bg_page and bg_settings_panel_light; DARK uses the oak page and bg_settings_panel_dark. The File Management reference remains the app-wide style benchmark.
+- Those Settings panel dimensions describe that drawable only. The exact glow strength outside the observed selection treatment is **Confirm**.
 
 ## Typography
 

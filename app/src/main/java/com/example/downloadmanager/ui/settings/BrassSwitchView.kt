@@ -1,6 +1,9 @@
 package com.example.downloadmanager.ui.settings
 
 import android.content.Context
+import android.content.res.Configuration
+import android.graphics.BitmapFactory
+import android.graphics.BitmapShader
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.LinearGradient
@@ -12,6 +15,7 @@ import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
+import com.example.downloadmanager.R
 
 /** Small mechanical toggle: brass capsule rail and a luminous metal ball. */
 class BrassSwitchView @JvmOverloads constructor(
@@ -20,8 +24,18 @@ class BrassSwitchView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val density = resources.displayMetrics.density
+    private val showParchmentGrain =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) != Configuration.UI_MODE_NIGHT_YES
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val insetPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val grainPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { alpha = 38 }
+    private val grainShader by lazy {
+        BitmapShader(
+            BitmapFactory.decodeResource(resources, R.drawable.alchemy_oak_tile),
+            Shader.TileMode.REPEAT,
+            Shader.TileMode.REPEAT
+        )
+    }
     private val knobPaint = Paint(Paint.ANTI_ALIAS_FLAG)
     private val ringPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -78,6 +92,10 @@ class BrassSwitchView @JvmOverloads constructor(
             null, Shader.TileMode.CLAMP
         )
         canvas.drawRoundRect(inner, inner.height() / 2f, inner.height() / 2f, insetPaint)
+        if (showParchmentGrain) {
+            grainPaint.shader = grainShader
+            canvas.drawRoundRect(inner, inner.height() / 2f, inner.height() / 2f, grainPaint)
+        }
 
         val centerY = height / 2f
         val knobX = if (isChecked) track.right - dp(15f) else track.left + dp(15f)

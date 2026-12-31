@@ -6,13 +6,11 @@ import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.text.Editable
 import android.text.SpannableString
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
-import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -54,7 +52,6 @@ class LedgerHistoryActivity : AppCompatActivity() {
     private var allTab = TAB_DOWNLOADS
     private var rangeDays: Int? = null
     private var statusFilter = STATUS_ALL
-    private var query = ""
     private var tasks: List<DownloadTask> = emptyList()
     private var speedRecords: List<SpeedTestRecord> = emptyList()
     private val collapsedMonths = mutableSetOf<String>()
@@ -80,19 +77,19 @@ class LedgerHistoryActivity : AppCompatActivity() {
             savedInstanceState.getInt(STATE_RANGE).takeIf { it > 0 }
         } else 90
         statusFilter = savedInstanceState?.getString(STATE_STATUS) ?: STATUS_ALL
-        query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
-        binding.historySearch.setText(query)
         binding.historyBack.setOnClickListener { finish() }
+        // 右上角按钮：测速 Tab 提供清空测速历史
         binding.historyAction.setOnClickListener {
-            binding.historySearch.requestFocus()
-            val input = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
-            input.showSoftInput(binding.historySearch, InputMethodManager.SHOW_IMPLICIT)
+            if (isSpeedScreen()) {
+                MaterialAlertDialogBuilder(this)
+                    .setTitle("清空测速历史")
+                    .setMessage("清空后将移除本机保存的测速记录。")
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("清空") { _, _ -> speedHistory.clear() }
+                    .show()
+            }
         }
         binding.historyTrendDetail.setOnClickListener { showTrendDetails() }
-        binding.historySearch.doAfterTextChanged { editable: Editable? ->
-            query = editable?.toString()?.trim().orEmpty()
-            renderResults()
-        }
         lifecycleScope.launch {
             repository.observeTasks().collect {
                 tasks = it
@@ -113,18 +110,15 @@ class LedgerHistoryActivity : AppCompatActivity() {
         outState.putString(STATE_TAB, allTab)
         outState.putInt(STATE_RANGE, rangeDays ?: -1)
         outState.putString(STATE_STATUS, statusFilter)
-        outState.putString(STATE_QUERY, query)
         super.onSaveInstanceState(outState)
     }
 
     private fun renderShell() {
         val speedScreen = isSpeedScreen()
-        binding.historyAction.isVisible = true
-        binding.historyAction.setImageResource(R.drawable.ic_search)
-        binding.historyAction.contentDescription = "搜索历史"
+        binding.historyAction.isVisible = speedScreen
+        binding.historyAction.setImageResource(R.drawable.ic_delete)
+        binding.historyAction.contentDescription = "清空测速历史"
         binding.historyTabs.isVisible = true
-        binding.historySearch.isVisible = true
-        binding.historySearch.hint = if (allTab == TAB_SPEED) "搜索测速记录…" else "搜索文件名…"
         binding.historySummary.isVisible = true
         binding.historyLatestSpeedCard.isVisible = speedScreen
         binding.historyTrendCard.isVisible = speedScreen
@@ -132,10 +126,6 @@ class LedgerHistoryActivity : AppCompatActivity() {
         binding.historyFilterRow.isVisible = true
         binding.historySectionTitle.isVisible = true
         binding.historyControls.orientation = if (speedScreen) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
-        binding.historySearch.layoutParams = (binding.historySearch.layoutParams as LinearLayout.LayoutParams).apply {
-            width = if (speedScreen) LinearLayout.LayoutParams.MATCH_PARENT else 0
-            weight = if (speedScreen) 0f else 1f
-        }
         binding.historyFilterRow.layoutParams = (binding.historyFilterRow.layoutParams as LinearLayout.LayoutParams).apply {
             width = LinearLayout.LayoutParams.WRAP_CONTENT
             height = LinearLayout.LayoutParams.WRAP_CONTENT
@@ -154,7 +144,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
         if (!::binding.isInitialized) return
         renderShell()
         if (isSpeedScreen()) {
-            val filtered = speedRecords.filter { withinRange(it.timestamp) && (query.isBlank() || speedSearchText(it).contains(query, true)) }
+            val filtered = speedRecords.filter { withinRange(it.timestamp) }
             val recent = filtered.firstOrNull()
             binding.historyLatestSpeedCard.isVisible = recent != null
             binding.historyTrendCard.isVisible = filtered.size > 1
@@ -186,8 +176,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
         val scoped = tasks.asSequence()
             .filter { withinRange(it.createdAt) }
-            .filter { query.isBlank() || it.fileName.contains(query, true) }
-            .sortedByDescending { it.createdAt }
+                        .sortedByDescending { it.createdAt }
             .toList()
         val filtered = scoped.filter { matchesStatus(it.status) }
         val completedBytes = scoped.filter { it.status == DownloadStatus.COMPLETED }.sumOf { it.downloadedBytes.coerceAtLeast(0L) }
@@ -303,7 +292,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
         binding.historyList.removeAllViews()
         binding.historyList.isVisible = filtered.isNotEmpty()
         binding.historyEmpty.isVisible = filtered.isEmpty()
-        binding.historyEmpty.text = if (query.isNotBlank()) "没有匹配的下载记录" else "暂无下载记录"
+        binding.historyEmpty.text = "暂无下载记录"
         if (filtered.isEmpty()) return
 
         val monthFormat = SimpleDateFormat("yyyy年 M月", Locale.CHINA)
@@ -327,7 +316,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
         binding.historyList.removeAllViews()
         binding.historyList.isVisible = filtered.isNotEmpty()
         binding.historyEmpty.isVisible = filtered.isEmpty()
-        binding.historyEmpty.text = if (query.isNotBlank()) "没有匹配的测速记录" else "还没有测速记录"
+        binding.historyEmpty.text = "还没有测速记录"
         filtered.forEachIndexed { index, record ->
             binding.historyList.addView(speedRow(record))
             if (index != filtered.lastIndex) binding.historyList.addView(divider())
@@ -489,7 +478,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
     private fun showTrendDetails() {
         val records = speedRecords
-            .filter { withinRange(it.timestamp) && (query.isBlank() || speedSearchText(it).contains(query, true)) }
+            .filter { withinRange(it.timestamp) }
             .take(7)
             .asReversed()
         if (records.size < 2) return
@@ -651,7 +640,6 @@ class LedgerHistoryActivity : AppCompatActivity() {
         private const val STATE_TAB = "ledger_tab"
         private const val STATE_RANGE = "ledger_range"
         private const val STATE_STATUS = "ledger_status"
-        private const val STATE_QUERY = "ledger_query"
         const val TAB_DOWNLOADS = "downloads"
         const val TAB_SPEED = "speed"
         private const val STATUS_ALL = "all"

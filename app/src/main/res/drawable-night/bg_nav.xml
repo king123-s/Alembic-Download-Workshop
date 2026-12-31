@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 底部导航橡木台：深木纹 + 顶部黄铜镶边高光 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <solid android:color="@color/alchemy_nav_bg" />
+        </shape>
+    </item>
+    <item android:top="2dp">
+        <bitmap
+            android:alpha="0.45"
+            android:src="@drawable/alchemy_oak_tile"
+            android:tileMode="repeat" />
+    </item>
+    <item android:gravity="top" android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="#99B68B4C" />
+        </shape>
+    </item>
+    <item android:gravity="top" android:height="2dp" android:top="1dp" android:left="24dp" android:right="24dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="0"
+                android:endColor="#00B68B4C"
+                android:centerColor="#66E4C27D"
+                android:startColor="#00B68B4C" />
+        </shape>
+    </item>
+</layer-list>

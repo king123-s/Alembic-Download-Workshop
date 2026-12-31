@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 底部导航选中项的黄铜胶囊高亮 -->
+<!-- 底部导航/格子选中胶囊（浅色）：淡黄铜底 + 深黄铜描边 -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <solid android:color="#38B68B4C" />
+    <solid android:color="#4DE4C27D" />
     <stroke
-        android:width="0.8dp"
-        android:color="#66E4C27D" />
+        android:width="1dp"
+        android:color="#99694B20" />
     <corners android:radius="14dp" />
 </shape>

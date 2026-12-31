@@ -7,6 +7,11 @@
     android:layout_height="wrap_content"
     android:background="@drawable/bg_dialog">
 
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:overScrollMode="ifContentScrolls">
+
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -35,6 +40,8 @@
                 android:id="@+id/closeButton"
                 android:layout_width="30dp"
                 android:layout_height="30dp"
+                android:layout_marginTop="4dp"
+                android:layout_marginEnd="4dp"
                 android:layout_gravity="end|center_vertical"
                 android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="@string/action_close"
@@ -264,6 +271,7 @@
                 android:text="@string/action_start" />
         </LinearLayout>
     </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <!-- 四角黄铜铆钉 -->
     <com.example.downloadmanager.ui.common.RivetView

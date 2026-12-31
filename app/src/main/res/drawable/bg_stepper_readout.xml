@@ -8,6 +8,9 @@
         </shape>
     </item>
     <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <bitmap android:alpha="0.24" android:src="@drawable/alchemy_parchment_tile" android:tileMode="repeat" />
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
         <shape android:shape="rectangle">
             <solid android:color="#08FFFFFF" />
             <stroke android:width="0.6dp" android:color="#A8FFF5DD" />

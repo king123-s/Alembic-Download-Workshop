@@ -1,6 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/bg_panel" />
+    <item>
+        <shape android:shape="rectangle">
+            <gradient android:angle="270" android:startColor="@color/alchemy_parchment_light" android:endColor="@color/alchemy_parchment_dark" />
+            <stroke android:width="1dp" android:color="?attr/albPanelStroke" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:left="2dp" android:top="2dp" android:right="2dp" android:bottom="2dp">
+        <bitmap android:alpha="0.29" android:src="@drawable/alchemy_parchment_tile" android:tileMode="repeat" />
+    </item>
     <item android:inset="2dp">
         <shape android:shape="rectangle">
             <solid android:color="#00FFFFFF" />

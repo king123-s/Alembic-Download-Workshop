@@ -565,7 +565,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/section_appearance"
-                android:textColor="?attr/albIconTint"
+                android:textColor="?attr/albSectionHeaderColor"
                 android:textAppearance="@style/TextAppearance.Alembic.SectionHeader" />
 
             <ImageView
@@ -591,42 +591,116 @@
             android:orientation="vertical"
             android:padding="15dp">
 
-            <RadioGroup
+            <LinearLayout
                 android:id="@+id/themeGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="horizontal">
 
-                <RadioButton
-                    android:id="@+id/radioSystem"
+                <FrameLayout
+                    android:id="@+id/themeSystemCard"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="142dp"
                     android:layout_weight="1"
-                    android:button="@drawable/selector_brass_radio"
-                    android:buttonTint="@null"
-                    android:textColor="?attr/albPageTitle"
-                    android:text="@string/theme_system" />
+                    android:background="@drawable/bg_theme_choice"
+                    android:clickable="true"
+                    android:contentDescription="@string/theme_system_accessibility"
+                    android:focusable="true"
+                    android:padding="9dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingBottom="28dp">
+                        <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_theme_emblem">
+                            <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_theme_system" android:tint="?attr/albIconTint" />
+                        </FrameLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_system" android:textColor="?attr/albPageTitle" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_system_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
+                    </LinearLayout>
+                    <ImageView android:id="@+id/themeSystemStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
+                    <RadioButton
+                        android:id="@+id/radioSystem"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="bottom|end"
+                        android:button="@drawable/selector_brass_radio"
+                        android:buttonTint="@null"
+                        android:contentDescription="@string/theme_system_accessibility"
+                        android:focusable="false"
+                        android:importantForAccessibility="no"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="" />
+                </FrameLayout>
 
-                <RadioButton
-                    android:id="@+id/radioLight"
+                <FrameLayout
+                    android:id="@+id/themeLightCard"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="142dp"
+                    android:layout_marginStart="7dp"
                     android:layout_weight="1"
-                    android:button="@drawable/selector_brass_radio"
-                    android:buttonTint="@null"
-                    android:textColor="?attr/albPageTitle"
-                    android:text="@string/theme_light" />
+                    android:background="@drawable/bg_theme_choice"
+                    android:clickable="true"
+                    android:contentDescription="@string/theme_light_accessibility"
+                    android:focusable="true"
+                    android:padding="9dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingBottom="28dp">
+                        <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_theme_emblem">
+                            <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_theme_sun" android:tint="?attr/albIconTint" />
+                        </FrameLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_light" android:textColor="?attr/albPageTitle" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_light_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
+                    </LinearLayout>
+                    <ImageView android:id="@+id/themeLightStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
+                    <RadioButton
+                        android:id="@+id/radioLight"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="bottom|end"
+                        android:button="@drawable/selector_brass_radio"
+                        android:buttonTint="@null"
+                        android:contentDescription="@string/theme_light_accessibility"
+                        android:focusable="false"
+                        android:importantForAccessibility="no"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="" />
+                </FrameLayout>
 
-                <RadioButton
-                    android:id="@+id/radioDark"
+                <FrameLayout
+                    android:id="@+id/themeDarkCard"
                     android:layout_width="0dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="142dp"
+                    android:layout_marginStart="7dp"
                     android:layout_weight="1"
-                    android:button="@drawable/selector_brass_radio"
-                    android:buttonTint="@null"
-                    android:textColor="?attr/albPageTitle"
-                    android:text="@string/theme_dark" />
-            </RadioGroup>
+                    android:background="@drawable/bg_theme_choice"
+                    android:clickable="true"
+                    android:contentDescription="@string/theme_dark_accessibility"
+                    android:focusable="true"
+                    android:padding="9dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:paddingBottom="28dp">
+                        <FrameLayout android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/bg_theme_emblem">
+                            <ImageView android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="center" android:importantForAccessibility="no" android:src="@drawable/ic_theme_moon" android:tint="?attr/albIconTint" />
+                        </FrameLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="7dp" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_dark" android:textColor="?attr/albPageTitle" android:textSize="15sp" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_dark_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
+                    </LinearLayout>
+                    <ImageView android:id="@+id/themeDarkStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
+                    <RadioButton
+                        android:id="@+id/radioDark"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:layout_gravity="bottom|end"
+                        android:button="@drawable/selector_brass_radio"
+                        android:buttonTint="@null"
+                        android:contentDescription="@string/theme_dark_accessibility"
+                        android:focusable="false"
+                        android:importantForAccessibility="no"
+                        android:minWidth="0dp"
+                        android:minHeight="0dp"
+                        android:padding="0dp"
+                        android:text="" />
+                </FrameLayout>
+            </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 </androidx.core.widget.NestedScrollView>

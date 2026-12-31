@@ -1,4 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <item name="bg_history_frame" type="drawable">@drawable/bg_panel</item>
+    <item name="bg_history_frame" type="drawable">@drawable/bg_settings_panel_light</item>
 </resources>

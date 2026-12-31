@@ -5,9 +5,9 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import com.example.downloadmanager.ui.common.notice
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.viewModels
 import androidx.lifecycle.Lifecycle
@@ -18,6 +18,7 @@ import com.example.downloadmanager.data.settings.Settings
 import com.example.downloadmanager.data.settings.ThemeMode
 import com.example.downloadmanager.data.storage.DownloadStorageManager
 import com.example.downloadmanager.databinding.FragmentSettingsBinding
+import com.example.downloadmanager.ui.common.notice
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
 import javax.inject.Inject
@@ -108,6 +109,9 @@ class SettingsFragment : Fragment() {
         binding.radioSystem.setOnClickListener { chooseTheme(ThemeMode.SYSTEM) }
         binding.radioLight.setOnClickListener { chooseTheme(ThemeMode.LIGHT) }
         binding.radioDark.setOnClickListener { chooseTheme(ThemeMode.DARK) }
+        binding.themeSystemCard.setOnClickListener { binding.radioSystem.performClick() }
+        binding.themeLightCard.setOnClickListener { binding.radioLight.performClick() }
+        binding.themeDarkCard.setOnClickListener { binding.radioDark.performClick() }
     }
 
     private fun persistSafUri(uri: Uri) {
@@ -125,6 +129,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun chooseTheme(mode: ThemeMode) {
+        renderThemeSelection(mode)
         viewModel.setThemeMode(mode)
         AppCompatDelegate.setDefaultNightMode(mode.delegateMode)
     }
@@ -159,11 +164,27 @@ class SettingsFragment : Fragment() {
         val mb = s.maxDownloadSpeedBytesPerSecond / (1024L * 1024L)
         binding.speedStepper.valueText = if (mb <= 0L) getString(R.string.speed_unlimited) else "$mb MB/s"
 
-        when (s.themeMode) {
-            ThemeMode.SYSTEM -> binding.radioSystem.isChecked = true
-            ThemeMode.LIGHT -> binding.radioLight.isChecked = true
-            ThemeMode.DARK -> binding.radioDark.isChecked = true
-        }
+        renderThemeSelection(s.themeMode)
+    }
+
+    private fun renderThemeSelection(mode: ThemeMode) {
+        val useSystem = mode == ThemeMode.SYSTEM
+        val useLight = mode == ThemeMode.LIGHT
+        val useDark = mode == ThemeMode.DARK
+        binding.radioSystem.isChecked = useSystem
+        binding.radioLight.isChecked = useLight
+        binding.radioDark.isChecked = useDark
+        renderThemeChoice(binding.themeSystemCard, binding.themeSystemStamp, useSystem)
+        renderThemeChoice(binding.themeLightCard, binding.themeLightStamp, useLight)
+        renderThemeChoice(binding.themeDarkCard, binding.themeDarkStamp, useDark)
+    }
+
+    private fun renderThemeChoice(card: View, selectedSeal: View, selected: Boolean) {
+        card.setBackgroundResource(
+            if (selected) R.drawable.bg_theme_choice_selected else R.drawable.bg_theme_choice
+        )
+        card.isSelected = selected
+        selectedSeal.isVisible = selected
     }
 
     private fun toast(resId: Int) {

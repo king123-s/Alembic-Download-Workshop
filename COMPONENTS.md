@@ -20,7 +20,7 @@
 
 Use a clear material face, an outer brass edge and (where the reference shows it) a finer inner line or corner engraving. Light mode uses worn gold over parchment; dark mode uses brighter brass over oak. Do not apply one corner radius across all families.
 
-**Source evidence:** bg_parchment_surface.xml, fg_card_inset.xml, bg_settings_panel.xml, bg_panel_forged.xml, Widget.Alembic.ParchmentCard.
+**Source evidence:** bg_parchment_surface.xml, fg_card_inset.xml, bg_settings_panel_light.xml, bg_settings_panel_dark.xml, bg_panel_forged.xml, Widget.Alembic.ParchmentCard.
 
 ## File Management reference components
 
@@ -104,21 +104,32 @@ Use a clear material face, an outer brass edge and (where the reference shows it
 ### Settings forged panel
 
 - Dark mode: oak gradient, subtle grain, brass outer stroke, inset hairline, four corner armor pieces and rivets.
-- Source dimensions: 4dp corners, 1.5dp outer stroke, 0.7dp inset, 28dp corner armor and 8dp rivets. It declares no elevation.
-- This is the established dark Settings panel. It is not a light-mode card. Light screens should use the parchment family.
+- Light mode: parchment gradient with a stronger paper-fiber overlay (0.28 alpha) and a faint warm frosted wash, brass frame, inset hairline, corner armor and rivets.
+- Both variants use 4dp corners, a 1.5dp outer stroke, a 0.7dp inset, 28dp corner armor and 8dp rivets. Neither drawable declares elevation.
+- `bg_settings_panel` resolves to the parchment variant in LIGHT and the forged oak variant in DARK. `bg_settings_page` follows the same mode mapping.
 
-**Evidence:** bg_settings_panel.xml, bg_panel_corner_rivet.xml, fragment_settings.xml.
+**Evidence:** bg_settings_panel_light.xml, bg_settings_panel_dark.xml, settings_drawables.xml, values-night/settings_drawables.xml, bg_panel_corner_rivet.xml and fragment_settings.xml.
+
+### Appearance choice card
+
+- Settings presents System, Light and Dark as three equal-width cards, each 142dp tall, with a 7dp gap and 9dp internal padding.
+- Each card has a 48dp theme emblem, title and subtitle. The selected card receives the selected frame and a red wax-seal check; its radio state also shows the cyan glass cabochon.
+- The card layout stays fixed while its face, emblem and selection frame switch between parchment/brass and oak/brass variants.
+- Light cards use a 0.29-alpha parchment tile when unselected and 0.24 on the selected gold face. The stepper's wood housing/buttons and parchment readout also receive subtle tile overlays.
+
+**Evidence:** fragment_settings.xml, SettingsFragment.kt, bg_theme_choice.xml, bg_theme_choice_selected.xml and their drawable-night variants.
 
 ### Brass controls
 
 - Slider: recessed brass rail, engraved ticks and coin-like thumb. BrassSliderView prefers 260dp × 48dp; rail 18dp high and thumb radius 15dp.
 - Stepper: joined minus/readout/plus housing; button 30dp, value plate 58dp, 2dp gaps, 38dp total height.
 - Switch: 68dp × 44dp control, 56dp × 28dp track and 10.5dp thumb radius.
-- Radio: circular metal well with lit gold checked center and inset unchecked state.
+- Radio: 32dp checked cyan glass cabochon in a brass bezel; 28dp unchecked brass ring with a theme-surface center. The selector is shared by Download Strategy and the appearance cards.
+- Slider and switch tracks keep their brass gradients and receive a restrained oak-grain overlay (38/255 paint alpha). Stepper housing/buttons use oak tile; the value plate uses parchment fiber.
 
-These are Settings-specific control shapes. Keep their state semantics/accessibility; do not flatten them into generic Material controls.
+These are Settings-specific control shapes. Preserve the mode and connection strategy choices, card-wide touch target, and accessible labels; do not flatten them into generic Material controls.
 
-**Evidence:** BrassSliderView.kt, BrassStepperView.kt, BrassSwitchView.kt, selector_brass_radio.xml and fragment_settings.xml.
+**Evidence:** BrassSliderView.kt, BrassStepperView.kt, BrassSwitchView.kt, bg_radio_checked.xml, bg_radio_unchecked.xml, selector_brass_radio.xml and fragment_settings.xml.
 
 ### Ledger history panels
 

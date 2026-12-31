@@ -70,24 +70,6 @@
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
                 android:orientation="horizontal">
-                <EditText
-                    android:id="@+id/historySearch"
-                    android:layout_width="0dp"
-                    android:layout_height="42dp"
-                    android:layout_weight="1"
-                    android:background="@drawable/bg_search_field"
-                    android:drawableStart="@drawable/ic_search"
-                    android:drawablePadding="9dp"
-                    android:drawableTint="?attr/albIconTint"
-                    android:hint="搜索文件名或记录"
-                    android:imeOptions="actionSearch"
-                    android:inputType="text"
-                    android:paddingStart="12dp"
-                    android:paddingEnd="12dp"
-                    android:singleLine="true"
-                    android:textColor="?attr/albPageTitle"
-                    android:textColorHint="?attr/albPageSubtitle"
-                    android:textSize="13sp" />
 
                 <LinearLayout
                     android:id="@+id/historyFilterRow"

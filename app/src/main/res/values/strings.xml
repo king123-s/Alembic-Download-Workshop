@@ -303,6 +303,12 @@
     <string name="theme_system">跟随系统</string>
     <string name="theme_light">浅色</string>
     <string name="theme_dark">深色</string>
+    <string name="theme_system_subtitle">自动切换</string>
+    <string name="theme_light_subtitle">浅色纸张</string>
+    <string name="theme_dark_subtitle">深色木纹</string>
+    <string name="theme_system_accessibility">跟随系统，自动切换主题</string>
+    <string name="theme_light_accessibility">浅色主题，羊皮纸风格</string>
+    <string name="theme_dark_accessibility">深色主题，橡木风格</string>
 
     <!-- 文件管理 -->
     <string name="file_manager_title">文件管理</string>
