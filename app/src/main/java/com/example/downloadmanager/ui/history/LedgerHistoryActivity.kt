@@ -2,12 +2,17 @@ package com.example.downloadmanager.ui.history
 
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.text.Editable
+import android.text.SpannableString
+import android.text.style.ForegroundColorSpan
+import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
+import android.view.inputmethod.InputMethodManager
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -50,7 +55,6 @@ class LedgerHistoryActivity : AppCompatActivity() {
     private var rangeDays: Int? = null
     private var statusFilter = STATUS_ALL
     private var query = ""
-    private var searchExpanded = false
     private var tasks: List<DownloadTask> = emptyList()
     private var speedRecords: List<SpeedTestRecord> = emptyList()
     private val collapsedMonths = mutableSetOf<String>()
@@ -79,8 +83,12 @@ class LedgerHistoryActivity : AppCompatActivity() {
         query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
         binding.historySearch.setText(query)
         binding.historyBack.setOnClickListener { finish() }
-        binding.historyAction.setOnClickListener { onHeaderAction() }
-        binding.historyTrendDetail.setOnClickListener { chooseRange() }
+        binding.historyAction.setOnClickListener {
+            binding.historySearch.requestFocus()
+            val input = getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+            input.showSoftInput(binding.historySearch, InputMethodManager.SHOW_IMPLICIT)
+        }
+        binding.historyTrendDetail.setOnClickListener { showTrendDetails() }
         binding.historySearch.doAfterTextChanged { editable: Editable? ->
             query = editable?.toString()?.trim().orEmpty()
             renderResults()
@@ -110,13 +118,10 @@ class LedgerHistoryActivity : AppCompatActivity() {
     }
 
     private fun renderShell() {
-        binding.historyTitle.text = "历史档案"
         val speedScreen = isSpeedScreen()
-        // 右上角按钮：测速 Tab 提供清空入口，下载 Tab 隐藏
-        binding.historyAction.isVisible = speedScreen
-        binding.historyAction.setImageResource(R.drawable.ic_delete)
-        binding.historyAction.contentDescription = "清空测速历史"
-        // 双 Tab 常驻；搜索框常驻；日期范围常驻
+        binding.historyAction.isVisible = true
+        binding.historyAction.setImageResource(R.drawable.ic_search)
+        binding.historyAction.contentDescription = "搜索历史"
         binding.historyTabs.isVisible = true
         binding.historySearch.isVisible = true
         binding.historySearch.hint = if (allTab == TAB_SPEED) "搜索测速记录…" else "搜索文件名…"
@@ -126,6 +131,20 @@ class LedgerHistoryActivity : AppCompatActivity() {
         binding.historyStatusChips.isVisible = !speedScreen
         binding.historyFilterRow.isVisible = true
         binding.historySectionTitle.isVisible = true
+        binding.historyControls.orientation = if (speedScreen) LinearLayout.VERTICAL else LinearLayout.HORIZONTAL
+        binding.historySearch.layoutParams = (binding.historySearch.layoutParams as LinearLayout.LayoutParams).apply {
+            width = if (speedScreen) LinearLayout.LayoutParams.MATCH_PARENT else 0
+            weight = if (speedScreen) 0f else 1f
+        }
+        binding.historyFilterRow.layoutParams = (binding.historyFilterRow.layoutParams as LinearLayout.LayoutParams).apply {
+            width = LinearLayout.LayoutParams.WRAP_CONTENT
+            height = LinearLayout.LayoutParams.WRAP_CONTENT
+            topMargin = if (speedScreen) dp(10) else 0
+            marginStart = if (speedScreen) 0 else dp(10)
+        }
+        binding.historySectionFlourish.isVisible = speedScreen
+        binding.historySectionRule.isVisible = speedScreen
+        binding.historySpeedChart.setHistoryStyle(isNightMode())
         renderTabs()
         renderRangeButton()
         renderStatusChips()
@@ -141,10 +160,10 @@ class LedgerHistoryActivity : AppCompatActivity() {
             binding.historyTrendCard.isVisible = filtered.size > 1
             recent?.let {
                 binding.historyLatestValue.text = getString(R.string.stats_speed_compact, it.downloadMbps)
-                binding.historyLatestLatency.text = if (it.latencyMs > 0L) "延迟  ${it.latencyMs} ms" else "延迟  —"
-                binding.historyLatestDownloaded.text = "下载  ${String.format(Locale.getDefault(), "%.1f Mb/s", it.downloadMbps)}"
-                binding.historyLatestTime.text = formatDateTime(it.timestamp)
-                binding.historyLatestUpload.text = "上传  —"
+                binding.historyLatestLatency.text = latestMetric("延迟", if (it.latencyMs > 0L) "${it.latencyMs} ms" else "—")
+                binding.historyLatestDownloaded.text = latestMetric("下载", String.format(Locale.getDefault(), "%.1f Mb/s", it.downloadMbps))
+                binding.historyLatestTime.text = "◷  ${formatDateTime(it.timestamp)}"
+                binding.historyLatestUpload.text = latestMetric("上传", "—")
             }
             val trend = filtered.take(7).asReversed()
             binding.historySpeedChart.setData(trend.map { it.downloadMbps })
@@ -194,7 +213,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
                 gravity = Gravity.CENTER
                 textSize = 12f
                 typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-                setTextColor(color(if (selected) R.color.alchemy_ink else R.color.alchemy_text_muted))
+                setTextColor(if (selected) color(R.color.alchemy_ink) else pageSubtitleColor())
                 background = if (selected) ContextCompat.getDrawable(context, R.drawable.bg_value_plate) else null
                 isClickable = true
                 isFocusable = true
@@ -217,7 +236,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
             90 -> "近 90 天"
             else -> "全部时间"
         }
-        val button = makeChip("日期范围  ·  $label  ▾", selected = false).apply {
+        val button = makeChip("日期范围 · $label  ▾", selected = true).apply {
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, dp(36))
             setOnClickListener { chooseRange() }
         }
@@ -245,7 +264,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
     private fun renderSummary(metrics: List<Pair<String, String>>) {
         binding.historySummary.removeAllViews()
-        binding.historySummary.background = ContextCompat.getDrawable(this, R.drawable.bg_panel_forged)
+        binding.historySummary.background = ContextCompat.getDrawable(this, R.drawable.bg_history_frame)
         metrics.forEachIndexed { index, (value, caption) ->
             if (index > 0) {
                 binding.historySummary.addView(View(this).apply {
@@ -256,12 +275,12 @@ class LedgerHistoryActivity : AppCompatActivity() {
             val column = LinearLayout(this).apply {
                 orientation = LinearLayout.VERTICAL
                 gravity = Gravity.CENTER
-                layoutParams = LinearLayout.LayoutParams(0, dp(66), 1f)
+                layoutParams = LinearLayout.LayoutParams(0, dp(62), 1f)
             }
             val valueText = TextView(this).apply {
                 text = value
                 gravity = Gravity.CENTER
-                setTextColor(color(R.color.alchemy_text_title))
+                setTextColor(pageTitleColor())
                 textSize = 14f
                 typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
                 maxLines = 1
@@ -270,7 +289,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
             column.addView(TextView(this).apply {
                 text = caption
                 gravity = Gravity.CENTER
-                setTextColor(color(R.color.alchemy_text_muted))
+                setTextColor(pageSubtitleColor())
                 textSize = 10f
                 layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                     topMargin = dp(3)
@@ -324,15 +343,24 @@ class LedgerHistoryActivity : AppCompatActivity() {
             isFocusable = true
             addView(TextView(context).apply {
                 text = "$month  ($count)"
-                setTextColor(color(R.color.alchemy_brass_pale))
+                setTextColor(pageTitleColor())
                 textSize = 12f
                 typeface = Typeface.DEFAULT_BOLD
-                layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT)
+            })
+            addView(ImageView(context).apply {
+                setImageResource(R.drawable.bg_section_flourish)
+                layoutParams = LinearLayout.LayoutParams(dp(14), dp(10)).apply { marginStart = dp(6) }
+            })
+            addView(View(context).apply {
+                background = ContextCompat.getDrawable(context, R.drawable.bg_section_rule)
+                layoutParams = LinearLayout.LayoutParams(0, dp(1), 1f).apply { marginStart = dp(8) }
             })
             addView(TextView(context).apply {
                 text = if (collapsed) "›" else "⌃"
-                setTextColor(color(R.color.alchemy_text_muted))
+                setTextColor(pageSubtitleColor())
                 textSize = 18f
+                setPadding(dp(6), 0, 0, 0)
             })
             setOnClickListener {
                 if (collapsed) collapsedMonths.remove(month) else collapsedMonths.add(month)
@@ -352,13 +380,13 @@ class LedgerHistoryActivity : AppCompatActivity() {
         }
         val iconWell = LinearLayout(this).apply {
             gravity = Gravity.CENTER
-            background = roundedDrawable(color(TaskUi.fileTypeColorRes(TaskUi.fileTypeOf(task.fileName)), 90), 10)
-            layoutParams = LinearLayout.LayoutParams(dp(39), dp(39))
+            background = ContextCompat.getDrawable(context, R.drawable.bg_history_file_well)
+            layoutParams = LinearLayout.LayoutParams(dp(40), dp(40))
         }
         iconWell.addView(ImageView(this).apply {
             setImageResource(TaskUi.fileTypeIconRes(TaskUi.fileTypeOf(task.fileName)))
-            imageTintList = null
-            layoutParams = LinearLayout.LayoutParams(dp(25), dp(25))
+            imageTintList = android.content.res.ColorStateList.valueOf(attrColor(R.attr.albIconTint))
+            layoutParams = LinearLayout.LayoutParams(dp(23), dp(23))
             contentDescription = null
         })
         row.addView(iconWell)
@@ -368,15 +396,16 @@ class LedgerHistoryActivity : AppCompatActivity() {
         }
         textColumn.addView(TextView(this).apply {
             text = task.fileName
-            setTextColor(color(R.color.alchemy_text_title))
+            setTextColor(pageTitleColor())
             textSize = 13f
+            typeface = Typeface.DEFAULT_BOLD
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         })
         val bytes = task.downloadedBytes.coerceAtLeast(0L).takeIf { it > 0L } ?: task.totalBytes.coerceAtLeast(0L)
         textColumn.addView(TextView(this).apply {
             text = "${FileNameUtils.formatBytes(bytes)}  ·  ${formatDownloadTime(task.completedAt ?: task.createdAt)}"
-            setTextColor(color(R.color.alchemy_text_muted))
+            setTextColor(pageSubtitleColor())
             textSize = 10f
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) }
         })
@@ -387,12 +416,13 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
     private fun statusPill(task: DownloadTask): TextView {
         val label = getString(TaskUi.statusLabelRes(task.status))
+        val statusColor = statusDisplayColor(task.status)
         return TextView(this).apply {
             text = label
             gravity = Gravity.CENTER
-            setTextColor(color(TaskUi.statusColorBrightRes(task.status)))
+            setTextColor(statusColor)
             textSize = 10f
-            background = roundedDrawable(color(TaskUi.statusColorRes(task.status), 225), 18)
+            background = roundedDrawable(withAlpha(statusColor, 30), 18, withAlpha(statusColor, 210))
             setPadding(dp(9), dp(4), dp(9), dp(4))
         }
     }
@@ -401,12 +431,16 @@ class LedgerHistoryActivity : AppCompatActivity() {
         val row = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(3), dp(9), dp(3), dp(9))
+            setPadding(dp(3), dp(10), dp(3), dp(10))
+            isClickable = true
+            isFocusable = true
+            contentDescription = "测速记录 ${formatDateTime(record.timestamp)}，下载 ${String.format(Locale.getDefault(), "%.1f Mb/s", record.downloadMbps)}"
+            setOnClickListener { showSpeedRecord(record) }
         }
-        row.addView(TextView(this).apply {
-            text = "▮▮▮"
-            setTextColor(color(R.color.alchemy_brass_pale))
-            textSize = 14f
+        row.addView(ImageView(this).apply {
+            setImageResource(R.drawable.ic_speed_gauge)
+            layoutParams = LinearLayout.LayoutParams(dp(30), dp(30))
+            contentDescription = null
         })
         val details = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -414,24 +448,73 @@ class LedgerHistoryActivity : AppCompatActivity() {
         }
         details.addView(TextView(this).apply {
             text = "下载  ${String.format(Locale.getDefault(), "%.1f Mb/s", record.downloadMbps)}"
-            setTextColor(color(R.color.alchemy_text_title))
+            setTextColor(pageTitleColor())
             textSize = 13f
             typeface = Typeface.DEFAULT_BOLD
         })
         details.addView(TextView(this).apply {
             text = "${formatDateTime(record.timestamp)}  ·  延迟 ${if (record.latencyMs > 0L) "${record.latencyMs} ms" else "—"}  ·  上传 —"
-            setTextColor(color(R.color.alchemy_text_muted))
+            setTextColor(pageSubtitleColor())
             textSize = 10f
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) }
         })
         row.addView(details)
         row.addView(TextView(this).apply {
             text = "›"
-            setTextColor(color(R.color.alchemy_brass_pale))
+            setTextColor(attrColor(R.attr.albIconTint))
             textSize = 22f
             setPadding(dp(8), 0, dp(3), 0)
         })
         return row
+    }
+
+    private fun latestMetric(label: String, value: String): CharSequence {
+        val text = SpannableString("$label\n$value")
+        val breakAt = label.length + 1
+        text.setSpan(RelativeSizeSpan(0.82f), 0, label.length, 0)
+        text.setSpan(ForegroundColorSpan(pageSubtitleColor()), 0, label.length, 0)
+        text.setSpan(RelativeSizeSpan(1.08f), breakAt, text.length, 0)
+        return text
+    }
+
+    private fun showSpeedRecord(record: SpeedTestRecord) {
+        val speed = String.format(Locale.getDefault(), "%.1f Mb/s", record.downloadMbps)
+        val latency = if (record.latencyMs > 0L) "${record.latencyMs} ms" else "—"
+        MaterialAlertDialogBuilder(this)
+            .setTitle("测速记录")
+            .setMessage("${formatDateTime(record.timestamp)}\n\n下载速度  $speed\n延迟  $latency\n上传速度  —")
+            .setPositiveButton("关闭", null)
+            .show()
+    }
+
+    private fun showTrendDetails() {
+        val records = speedRecords
+            .filter { withinRange(it.timestamp) && (query.isBlank() || speedSearchText(it).contains(query, true)) }
+            .take(7)
+            .asReversed()
+        if (records.size < 2) return
+        val chart = com.example.downloadmanager.ui.detail.SpeedChartView(this).apply {
+            layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(150))
+            setHistoryStyle(isNightMode())
+            setData(records.map { it.downloadMbps })
+        }
+        val average = records.map { it.downloadMbps }.average()
+        val message = TextView(this).apply {
+            text = "最近 ${records.size} 次   ·   平均 ${String.format(Locale.getDefault(), "%.1f Mb/s", average)}\n最高 ${String.format(Locale.getDefault(), "%.1f Mb/s", records.maxOf { it.downloadMbps })}"
+            setTextColor(pageSubtitleColor())
+            textSize = 12f
+            setPadding(dp(4), dp(10), dp(4), 0)
+        }
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            addView(chart)
+            addView(message)
+        }
+        MaterialAlertDialogBuilder(this)
+            .setTitle("测速趋势")
+            .setView(content)
+            .setPositiveButton("关闭", null)
+            .show()
     }
 
     private fun divider(): View = View(this).apply {
@@ -444,8 +527,8 @@ class LedgerHistoryActivity : AppCompatActivity() {
         gravity = Gravity.CENTER
         textSize = 11f
         typeface = if (selected) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
-        setTextColor(color(if (selected) R.color.alchemy_ink else R.color.alchemy_text_title))
-        background = ContextCompat.getDrawable(context, if (selected) R.drawable.bg_value_plate else R.drawable.bg_settings_panel)
+        setTextColor(if (selected) color(R.color.alchemy_ink) else pageTitleColor())
+        background = ContextCompat.getDrawable(context, if (selected) R.drawable.bg_value_plate else R.drawable.bg_search_field)
         setPadding(dp(11), 0, dp(11), 0)
         isClickable = true
         isFocusable = true
@@ -517,24 +600,41 @@ class LedgerHistoryActivity : AppCompatActivity() {
         body.addView(binding.historyTrendCard)
     }
 
-    private fun onHeaderAction() {
-        // 右上角按钮仅在测速 Tab 显示：清空测速历史
-        if (isSpeedScreen()) {
-            MaterialAlertDialogBuilder(this)
-                .setTitle("清空测速历史")
-                .setMessage("清空后将移除本机保存的测速记录。")
-                .setNegativeButton("取消", null)
-                .setPositiveButton("清空") { _, _ -> speedHistory.clear() }
-                .show()
-        }
-    }
-
-    private fun roundedDrawable(fill: Int, radiusDp: Int): GradientDrawable = GradientDrawable().apply {
+    private fun roundedDrawable(fill: Int, radiusDp: Int, stroke: Int = 0x557D5C3B): GradientDrawable = GradientDrawable().apply {
         shape = GradientDrawable.RECTANGLE
         cornerRadius = dp(radiusDp).toFloat()
         setColor(fill)
-        setStroke(dp(1), 0x557D5C3B)
+        setStroke(dp(1), stroke)
     }
+
+    private fun statusDisplayColor(status: DownloadStatus): Int = when (status) {
+        DownloadStatus.COMPLETED -> com.google.android.material.color.MaterialColors.getColor(
+            window.decorView, com.google.android.material.R.attr.colorSecondary
+        )
+        DownloadStatus.FAILED -> color(if (isNightMode()) R.color.status_failed_bright else R.color.status_failed)
+        DownloadStatus.CANCELLED -> color(if (isNightMode()) R.color.status_cancelled_bright else R.color.status_cancelled)
+        else -> color(if (isNightMode()) TaskUi.statusColorBrightRes(status) else TaskUi.statusColorRes(status))
+    }
+
+    private fun pageTitleColor(): Int = attrColor(R.attr.albPageTitle)
+
+    private fun pageSubtitleColor(): Int = attrColor(R.attr.albPageSubtitle)
+
+    private fun attrColor(attribute: Int): Int {
+        val typedValue = android.util.TypedValue()
+        theme.resolveAttribute(attribute, typedValue, true)
+        return if (typedValue.resourceId != 0) color(typedValue.resourceId) else typedValue.data
+    }
+
+    private fun isNightMode(): Boolean =
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+
+    private fun withAlpha(color: Int, alpha: Int): Int = android.graphics.Color.argb(
+        alpha.coerceIn(0, 255),
+        android.graphics.Color.red(color),
+        android.graphics.Color.green(color),
+        android.graphics.Color.blue(color)
+    )
 
     private fun color(res: Int, alpha: Int = 255): Int = ContextCompat.getColor(this, res).let { base ->
         if (alpha == 255) base else android.graphics.Color.argb(alpha, android.graphics.Color.red(base), android.graphics.Color.green(base), android.graphics.Color.blue(base))

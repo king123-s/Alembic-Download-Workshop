@@ -90,6 +90,16 @@ This inventory describes component shapes and behaviors already supported by the
 
 **Evidence:** `TaskUi.kt`, `colors.xml`, `bg_speed_pill.xml`, `bg_file_type_badge.xml`, `DownloadAdapter.kt`, `FileAdapter.kt`.
 
+### History archive surfaces
+
+- `bg_history_frame` selects the parchment `bg_panel` in LIGHT and the Settings-style armored `bg_settings_panel` in DARK. Use it for the tab shell, summary, latest-speed card, history list and trend card.
+- The archive toolbar keeps circular brass back/search actions at `38dp`; the search field has a leading magnifier and a `42dp` height. Downloads place date range beside search; speed history stacks date range below search.
+- The summary frame is at least `122dp` high. Three equal metric columns use narrow vertical brass dividers and align near the top, leaving quiet space beneath.
+- Download history uses a `40dp` brass file well, a bold filename, muted size/date metadata and a thin outlined status capsule. Month headers include the date/count, a small brass flourish, a rule and a collapse chevron.
+- Speed history keeps the large latest result, three two-line metric columns, a centered timestamp, gauge-and-bars row icons, and a grid chart with teal points. The `查看详情` action opens the trend summary.
+
+**Evidence:** `activity_ledger_history.xml`, `LedgerHistoryActivity.kt`, `bg_history_frame` aliases in `values/history_drawables.xml` and `values-night/history_drawables.xml`, `bg_history_file_well.xml`, `ic_speed_gauge.xml`, `SpeedChartView.kt`, and the two user-provided history prototypes.
+
 ### Parchment task card
 
 **Visual standard:** Material card with warm parchment body, brass outline and a second inset brass line. The download row places a type potion at left, filename/priority/progress/meta in the center, and a wax-seal primary action at right. This composition is specific to a download task and should remain so.

@@ -20,17 +20,14 @@
             android:contentDescription="返回账簿"
             android:padding="9dp"
             android:src="@drawable/ic_back"
-            android:tint="@color/alchemy_brass_pale" />
+            android:tint="?attr/albIconTint" />
         <TextView
             android:id="@+id/historyTitle"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:layout_weight="1"
-            android:fontFamily="serif"
-            android:textColor="@color/alchemy_text_title"
-            android:textSize="19sp"
-            android:textStyle="bold" />
+            android:visibility="invisible" />
         <ImageButton
             android:id="@+id/historyAction"
             android:layout_width="38dp"
@@ -39,7 +36,7 @@
             android:contentDescription="搜索历史"
             android:padding="9dp"
             android:src="@drawable/ic_search"
-            android:tint="@color/alchemy_brass_pale" />
+            android:tint="?attr/albIconTint" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -62,66 +59,77 @@
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_settings_panel"
+                android:background="@drawable/bg_history_frame"
                 android:orientation="horizontal"
                 android:padding="3dp" />
 
-            <EditText
-                android:id="@+id/historySearch"
-                android:layout_width="match_parent"
-                android:layout_height="42dp"
-                android:layout_marginTop="8dp"
-                android:background="@drawable/bg_search_field"
-                android:hint="搜索文件名或记录"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:paddingStart="13dp"
-                android:paddingEnd="13dp"
-                android:singleLine="true"
-                android:textColor="@color/alchemy_text_title"
-                android:textColorHint="@color/alchemy_text_muted"
-                android:textSize="13sp" />
-
             <LinearLayout
-                android:id="@+id/historyFilterRow"
+                android:id="@+id/historyControls"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
                 android:gravity="center_vertical"
-                android:orientation="horizontal" />
+                android:orientation="horizontal">
+                <EditText
+                    android:id="@+id/historySearch"
+                    android:layout_width="0dp"
+                    android:layout_height="42dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_search_field"
+                    android:drawableStart="@drawable/ic_search"
+                    android:drawablePadding="9dp"
+                    android:drawableTint="?attr/albIconTint"
+                    android:hint="搜索文件名或记录"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:singleLine="true"
+                    android:textColor="?attr/albPageTitle"
+                    android:textColorHint="?attr/albPageSubtitle"
+                    android:textSize="13sp" />
+
+                <LinearLayout
+                    android:id="@+id/historyFilterRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/historySummary"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
-                android:background="@drawable/bg_panel_forged"
+                android:background="@drawable/bg_history_frame"
+                android:minHeight="122dp"
                 android:orientation="horizontal"
-                android:paddingStart="8dp"
-                android:paddingTop="11dp"
-                android:paddingEnd="8dp"
-                android:paddingBottom="11dp" />
+                android:paddingStart="10dp"
+                android:paddingTop="18dp"
+                android:paddingEnd="10dp"
+                android:paddingBottom="34dp" />
 
             <LinearLayout
                 android:id="@+id/historyLatestSpeedCard"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="10dp"
-                android:background="@drawable/bg_panel_forged"
+                android:background="@drawable/bg_history_frame"
                 android:orientation="vertical"
                 android:padding="14dp"
                 android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="最近一次" android:textColor="@color/alchemy_text_title" android:textSize="14sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/historyLatestState" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_speed_pill" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="4dp" android:text="已完成" android:textColor="@color/alchemy_potion" android:textSize="10sp" />
+                    <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="最近一次" android:textColor="?attr/albPageTitle" android:textSize="14sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/historyLatestState" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/bg_speed_pill" android:paddingStart="10dp" android:paddingTop="4dp" android:paddingEnd="10dp" android:paddingBottom="4dp" android:text="已完成" android:textColor="?attr/colorSecondary" android:textSize="10sp" />
                 </LinearLayout>
-                <TextView android:id="@+id/historyLatestValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="serif" android:textColor="@color/status_downloading_bright" android:textSize="34sp" android:textStyle="bold" />
+                <TextView android:id="@+id/historyLatestValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="serif" android:textColor="?attr/colorSecondary" android:textSize="34sp" android:textStyle="bold" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:orientation="horizontal">
-                    <TextView android:id="@+id/historyLatestLatency" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/alchemy_text" android:textSize="12sp" />
-                    <TextView android:id="@+id/historyLatestDownloaded" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/alchemy_text" android:textSize="12sp" />
-                    <TextView android:id="@+id/historyLatestUpload" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="上传 —" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/historyLatestLatency" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="?attr/albPageTitle" android:textSize="12sp" />
+                    <TextView android:id="@+id/historyLatestDownloaded" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="?attr/albPageTitle" android:textSize="12sp" />
+                    <TextView android:id="@+id/historyLatestUpload" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="上传 —" android:gravity="center" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
                 </LinearLayout>
-                <TextView android:id="@+id/historyLatestTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                <TextView android:id="@+id/historyLatestTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textColor="?attr/albPageSubtitle" android:textSize="10sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -129,13 +137,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="9dp"
-                android:background="@drawable/bg_panel_forged"
+                android:background="@drawable/bg_history_frame"
                 android:orientation="vertical"
                 android:padding="12dp"
                 android:visibility="gone">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
-                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="测速趋势" android:textColor="@color/alchemy_text_title" android:textSize="13sp" android:textStyle="bold" />
-                    <TextView android:id="@+id/historyTrendMetric" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:singleLine="true" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="测速趋势" android:textColor="?attr/albPageTitle" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/historyTrendMetric" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:singleLine="true" android:textColor="?attr/albPageSubtitle" android:textSize="10sp" />
                     <TextView android:id="@+id/historyTrendDetail" android:layout_width="wrap_content" android:layout_height="32dp" android:background="@drawable/bg_value_plate" android:clickable="true" android:focusable="true" android:gravity="center" android:paddingStart="9dp" android:paddingEnd="9dp" android:text="查看详情" android:textColor="@color/alchemy_ink" android:textSize="10sp" android:textStyle="bold" />
                 </LinearLayout>
                 <com.example.downloadmanager.ui.detail.SpeedChartView android:id="@+id/historySpeedChart" android:layout_width="match_parent" android:layout_height="96dp" android:layout_marginTop="5dp" />
@@ -157,12 +165,26 @@
                 android:orientation="horizontal">
                 <TextView
                     android:id="@+id/historySectionLabel"
-                    android:layout_width="0dp"
+                    android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:textColor="@color/alchemy_brass_pale"
+                    android:textColor="?attr/albPageTitle"
                     android:textSize="13sp"
                     android:textStyle="bold" />
+                <ImageView
+                    android:id="@+id/historySectionFlourish"
+                    android:layout_width="18dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/bg_section_flourish"
+                    android:visibility="gone" />
+                <View
+                    android:id="@+id/historySectionRule"
+                    android:layout_width="0dp"
+                    android:layout_height="1dp"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/bg_section_rule"
+                    android:visibility="gone" />
             </LinearLayout>
 
             <LinearLayout
@@ -170,7 +192,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
-                android:background="@drawable/bg_panel_forged"
+                android:background="@drawable/bg_history_frame"
                 android:orientation="vertical"
                 android:paddingStart="9dp"
                 android:paddingEnd="9dp" />
@@ -182,7 +204,7 @@
                 android:gravity="center"
                 android:padding="30dp"
                 android:text="暂无历史记录"
-                android:textColor="@color/alchemy_text_muted"
+                android:textColor="?attr/albPageSubtitle"
                 android:textSize="13sp"
                 android:visibility="gone" />
         </LinearLayout>
