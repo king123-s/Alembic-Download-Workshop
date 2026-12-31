@@ -5,16 +5,18 @@
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground">
+    android:background="@drawable/bg_page">
 
+    <!-- 顶栏：徽章 + 标题 + 圆形图标按钮 + 总流速铜牌 -->
     <LinearLayout
         android:id="@+id/header"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="16dp"
-        android:paddingTop="12dp"
-        android:paddingEnd="16dp"
+        android:paddingTop="10dp"
+        android:paddingEnd="12dp"
+        android:paddingBottom="10dp"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
@@ -23,126 +25,195 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:gravity="center_vertical"
+            android:minHeight="40dp"
             android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/titleText"
+            <!-- 工坊标题组（搜索展开时整组隐藏，搜索框在原行原位展开） -->
+            <LinearLayout
+                android:id="@+id/titleGroup"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:text="@string/download_title"
-                android:textSize="22sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
-            <com.google.android.material.button.MaterialButton
+                <FrameLayout
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:background="@drawable/bg_emblem"
+                    android:importantForAccessibility="no">
+
+                    <ImageView
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
+                        android:layout_gravity="center"
+                        android:importantForAccessibility="no"
+                        android:src="@drawable/ic_download"
+                        app:tint="@color/alchemy_brass_pale" />
+                </FrameLayout>
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/titleText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/download_title"
+                        android:textAppearance="@style/TextAppearance.Alembic.PageTitle"
+                        android:textSize="17sp" />
+
+                    <TextView
+                        android:id="@+id/headerStatusText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+                        tools:text="0 项炼制中 · 0 KB/s" />
+
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 搜索框：在原标题行内展开，左端箭头点击恢复标题并取消搜索 -->
+            <LinearLayout
+                android:id="@+id/searchBar"
+                android:layout_width="0dp"
+                android:layout_height="40dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:background="@drawable/bg_search_field"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone"
+                tools:visibility="gone">
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/searchBackButton"
+                    android:layout_width="36dp"
+                    android:layout_height="36dp"
+                    android:layout_marginStart="2dp"
+                    android:background="@drawable/bg_icon_circle_dark"
+                    android:contentDescription="@string/action_exit_search"
+                    android:padding="8dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_back"
+                    app:tint="?attr/albIconTint" />
+
+                <EditText
+                    android:id="@+id/searchInput"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@android:color/transparent"
+                    android:hint="@string/hint_search"
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
+                    android:maxLines="1"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="6dp"
+                    android:paddingTop="8dp"
+                    android:paddingBottom="8dp"
+                    android:textColor="?attr/colorOnSurface"
+                    android:textColorHint="?attr/colorOnSurfaceVariant"
+                    android:textSize="14sp" />
+
+                <androidx.appcompat.widget.AppCompatImageButton
+                    android:id="@+id/clearSearchButton"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_marginEnd="4dp"
+                    android:background="@android:color/transparent"
+                    android:contentDescription="@string/action_clear_search"
+                    android:padding="7dp"
+                    android:scaleType="centerInside"
+                    android:src="@drawable/ic_close"
+                    android:visibility="gone"
+                    app:tint="?attr/albIconTint"
+                    tools:visibility="visible" />
+            </LinearLayout>
+
+            <!-- 暂停/继续全部切换：有任务在跑时显示暂停，否则显示继续 -->
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/pauseAllButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_pause_all"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                app:tint="?attr/albIconTint" />
+
+            <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/searchButton"
-                style="@style/Widget.Material3.Button.TextButton.Icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="@string/action_search"
-                android:minWidth="0dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                app:icon="@drawable/ic_search" />
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_search"
+                app:tint="?attr/albIconTint" />
 
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/sortButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/action_sort"
-                app:icon="@drawable/ic_sort" />
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_sort"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_sort"
+                app:tint="?attr/albIconTint" />
 
-            <com.google.android.material.button.MaterialButton
+            <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/moreButton"
-                style="@style/Widget.Material3.Button.TextButton.Icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="@string/action_more"
-                android:minWidth="0dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                app:icon="@drawable/ic_more" />
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_more"
+                app:tint="?attr/albIconTint" />
         </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
-
-            <TextView
-                android:id="@+id/totalSpeedText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="14sp"
-                tools:text="1.20 MB/s" />
-
-            <TextView
-                android:id="@+id/downloadingCountText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="16dp"
-                android:textSize="14sp"
-                tools:text="2 个正在下载" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/searchBar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <EditText
-                android:id="@+id/searchInput"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:hint="@string/hint_search"
-                android:imeOptions="actionSearch"
-                android:inputType="text"
-                android:maxLines="1"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
-                android:paddingTop="8dp"
-                android:paddingBottom="8dp"
-                android:textSize="14sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/clearSearchButton"
-                style="@style/Widget.Material3.Button.TextButton.Icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/action_clear_search"
-                android:minWidth="0dp"
-                android:paddingStart="8dp"
-                android:paddingEnd="8dp"
-                app:icon="@drawable/ic_close" />
-        </LinearLayout>
     </LinearLayout>
+
+    <!-- 书签式筛选 Tab：横向可滚动，避免分类在窄屏被截断 -->
+    <HorizontalScrollView
+        android:id="@+id/chipScroll"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="2dp"
+        android:clipToPadding="false"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingBottom="4dp"
+        android:scrollbars="none"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/header">
 
     <com.google.android.material.chip.ChipGroup
         android:id="@+id/chipGroup"
-        android:layout_width="0dp"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginEnd="12dp"
         app:chipSpacingHorizontal="6dp"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/header"
         app:selectionRequired="true"
+        app:singleLine="true"
         app:singleSelection="true">
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipAll"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.Alembic.BookmarkTab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="true"
@@ -150,143 +221,206 @@
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipDownloading"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.Alembic.BookmarkTab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/category_active" />
 
         <com.google.android.material.chip.Chip
             android:id="@+id/chipCompleted"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.Alembic.BookmarkTab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/category_completed" />
 
         <com.google.android.material.chip.Chip
-            android:id="@+id/chipPaused"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/category_paused" />
-
-        <com.google.android.material.chip.Chip
             android:id="@+id/chipFailed"
-            style="@style/Widget.Material3.Chip.Filter"
+            style="@style/Widget.Alembic.BookmarkTab"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/category_failed" />
-
-        <com.google.android.material.chip.Chip
-            android:id="@+id/chipWaiting"
-            style="@style/Widget.Material3.Chip.Filter"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/category_waiting" />
     </com.google.android.material.chip.ChipGroup>
+    </HorizontalScrollView>
 
-    <TextView
+    <!-- 空状态：衬线标题 + 风味副文案 -->
+    <LinearLayout
         android:id="@+id/emptyView"
         android:layout_width="0dp"
         android:layout_height="0dp"
         android:gravity="center"
+        android:orientation="vertical"
         android:padding="24dp"
-        android:text="@string/empty_tasks"
-        android:textSize="14sp"
         android:visibility="gone"
         app:layout_constraintBottom_toTopOf="@id/selectionBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/chipGroup"
-        tools:visibility="visible" />
+        app:layout_constraintTop_toBottomOf="@id/chipScroll"
+        tools:visibility="visible">
+
+        <ImageView
+            android:layout_width="160dp"
+            android:layout_height="140dp"
+            android:layout_marginBottom="8dp"
+            android:contentDescription="@null"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ill_workshop_desk" />
+
+        <TextView
+            android:id="@+id/emptyTitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:text="@string/empty_tasks"
+            android:textColor="?attr/albPageTitle"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/emptySubtitleText"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:text="@string/empty_tasks_hint"
+            android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+            android:textSize="12sp" />
+    </LinearLayout>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/taskList"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="8dp"
-        android:layout_marginEnd="16dp"
+        android:layout_marginStart="14dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginEnd="14dp"
         android:clipToPadding="false"
         android:paddingBottom="88dp"
         app:layout_constraintBottom_toTopOf="@id/selectionBar"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/chipGroup"
+        app:layout_constraintTop_toBottomOf="@id/chipScroll"
         tools:listitem="@layout/item_download" />
 
+    <!-- 多选操作栏：第一行选择信息，第二行批量操作（均分宽度，窄屏不溢出） -->
     <LinearLayout
         android:id="@+id/selectionBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="?attr/colorSurfaceContainer"
+        android:background="@drawable/bg_selection_bar"
         android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        android:padding="4dp"
+        android:orientation="vertical"
+        android:paddingStart="4dp"
+        android:paddingTop="4dp"
+        android:paddingEnd="4dp"
+        android:paddingBottom="4dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         tools:visibility="visible">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/selectionCloseButton"
-            style="@style/Widget.Material3.Button.TextButton.Icon"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/action_exit_selection"
-            android:minWidth="0dp"
-            app:icon="@drawable/ic_close" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
 
-        <TextView
-            android:id="@+id/selectionCountText"
-            android:layout_width="wrap_content"
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/selectionCloseButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_exit_selection"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_close"
+                app:tint="?attr/albIconTint" />
+
+            <TextView
+                android:id="@+id/selectionCountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/colorOnSurface"
+                android:textSize="14sp"
+                android:textStyle="bold"
+                tools:text="已选 2 项" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectAllButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/action_select_all" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginStart="4dp"
-            android:textSize="14sp"
-            tools:text="已选 2 项" />
+            android:orientation="horizontal">
 
-        <View
-            android:layout_width="0dp"
-            android:layout_height="1dp"
-            android:layout_weight="1" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/batchPauseButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/action_pause" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/batchPauseButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_pause" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/batchResumeButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/action_resume" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/batchResumeButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_resume" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/batchRetryButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/action_retry" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/batchRetryButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_retry" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/selectionMoreButton"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/action_more"
+                android:visibility="gone"
+                tools:visibility="visible" />
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/batchDeleteButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_delete" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/selectAllButton"
-            style="@style/Widget.Material3.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/action_select_all" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/batchDeleteButton"
+                style="@style/Widget.Alembic.Button.Danger"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:maxLines="1"
+                android:paddingStart="0dp"
+                android:paddingEnd="0dp"
+                android:text="@string/action_delete" />
+        </LinearLayout>
     </LinearLayout>
 
+    <!-- 黄铜齿轮 FAB（原型 .fab-brass） -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
@@ -294,7 +428,12 @@
         android:layout_margin="16dp"
         android:contentDescription="@string/action_add"
         android:src="@drawable/ic_add"
+        app:backgroundTint="@color/alchemy_brass_light"
+        app:elevation="8dp"
         app:layout_constraintBottom_toTopOf="@id/selectionBar"
-        app:layout_constraintEnd_toEndOf="parent" />
-
+        app:layout_constraintEnd_toEndOf="parent"
+        app:maxImageSize="26dp"
+        app:pressedTranslationZ="2dp"
+        app:rippleColor="#33FFFFFF"
+        app:tint="@color/alchemy_ink" />
 </androidx.constraintlayout.widget.ConstraintLayout>

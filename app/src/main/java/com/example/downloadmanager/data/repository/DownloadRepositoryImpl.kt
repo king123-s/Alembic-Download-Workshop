@@ -56,6 +56,13 @@ class DownloadRepositoryImpl @Inject constructor(
     override fun observeTasks(): Flow<List<DownloadTask>> =
         dao.observeAll().map { list -> list.map { it.toDomain() } }
 
+    override fun observeHistory(
+        statuses: List<DownloadStatus>?,
+        startMs: Long?,
+        endMs: Long?
+    ): Flow<List<DownloadTask>> =
+        dao.observeHistory(statuses, startMs, endMs).map { list -> list.map { it.toDomain() } }
+
     // ---------------------------------------------------------------------------------------------
     // 创建
     // ---------------------------------------------------------------------------------------------

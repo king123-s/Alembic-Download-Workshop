@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色黄铜描边圆形图标按钮背景（配 AppCompatImageButton 保证图标严格居中） -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="#33E4C27D">
+    <item android:id="@android:id/mask">
+        <shape android:shape="oval">
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="?attr/albChipBg" />
+            <stroke
+                android:width="1dp"
+                android:color="?attr/albChipStroke" />
+        </shape>
+    </item>
+</ripple>

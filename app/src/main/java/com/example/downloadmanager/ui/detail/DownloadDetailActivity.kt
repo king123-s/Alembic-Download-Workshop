@@ -9,8 +9,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
+import com.example.downloadmanager.ui.common.notice
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -28,6 +27,7 @@ import com.example.downloadmanager.domain.model.SchedulerMode
 import com.example.downloadmanager.domain.model.TaskPriority
 import com.example.downloadmanager.ui.common.TaskUi
 import com.example.downloadmanager.ui.common.UiEvent
+import com.example.downloadmanager.ui.common.enableWorkshopEdgeToEdge
 import com.example.downloadmanager.util.FileNameUtils
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
@@ -46,7 +46,7 @@ class DownloadDetailActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableWorkshopEdgeToEdge()
         binding = ActivityDownloadDetailBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyWindowInsets()
@@ -78,13 +78,21 @@ class DownloadDetailActivity : AppCompatActivity() {
             viewModel.delete()
             finish()
         }
-        binding.priorityHighButton.setOnClickListener { viewModel.setPriority(TaskPriority.HIGH) }
-        binding.priorityNormalButton.setOnClickListener { viewModel.setPriority(TaskPriority.NORMAL) }
-        binding.priorityLowButton.setOnClickListener { viewModel.setPriority(TaskPriority.LOW) }
+        binding.priorityHighButton.setOnClickListener { selectPriority(TaskPriority.HIGH) }
+        binding.priorityNormalButton.setOnClickListener { selectPriority(TaskPriority.NORMAL) }
+        binding.priorityLowButton.setOnClickListener { selectPriority(TaskPriority.LOW) }
         binding.immediateDownloadButton.setOnClickListener { viewModel.immediateDownload() }
         binding.advancedHeader.setOnClickListener {
             binding.advancedContainer.isVisible = !binding.advancedContainer.isVisible
         }
+    }
+
+    /** 点选优先级：先即时刷新三个分段按钮的选中态，再提交到 ViewModel */
+    private fun selectPriority(priority: TaskPriority) {
+        binding.priorityHighButton.isChecked = priority == TaskPriority.HIGH
+        binding.priorityNormalButton.isChecked = priority == TaskPriority.NORMAL
+        binding.priorityLowButton.isChecked = priority == TaskPriority.LOW
+        viewModel.setPriority(priority)
     }
 
     private fun observe() {
@@ -94,7 +102,7 @@ class DownloadDetailActivity : AppCompatActivity() {
                 launch {
                     viewModel.events.collect { event ->
                         if (event is UiEvent.ShowMessage) {
-                            Toast.makeText(this@DownloadDetailActivity, event.message, Toast.LENGTH_SHORT).show()
+                            binding.root.notice(event.message)
                         }
                     }
                 }
@@ -109,9 +117,18 @@ class DownloadDetailActivity : AppCompatActivity() {
         binding.statusText.text = getString(TaskUi.statusLabelRes(task.status))
         binding.statusText.setTextColor(getColor(TaskUi.statusColorRes(task.status)))
 
+        // 药剂瓶 + 黄铜管道：液面 = 进度，液体色 = 文件类型药水色
+        val typeColor = ContextCompat.getColor(this, TaskUi.fileTypeColorRes(TaskUi.fileTypeOf(task.fileName)))
+        val progress = task.progress.coerceIn(0, 100)
+        binding.detailBottle.setLiquidColor(typeColor)
+        binding.detailBottle.setProgress(progress)
+        binding.detailBottle.setActive(task.status == DownloadStatus.DOWNLOADING)
+        binding.detailBottle.setCompleted(task.status == DownloadStatus.COMPLETED)
+
         val indeterminate = task.totalBytes <= 0L && task.status == DownloadStatus.DOWNLOADING
-        binding.progressBar.isIndeterminate = indeterminate
-        if (!indeterminate) binding.progressBar.progress = task.progress.coerceIn(0, 100)
+        binding.progressBar.setFillColor(typeColor)
+        binding.progressBar.setIndeterminate(indeterminate)
+        if (!indeterminate) binding.progressBar.setProgress(progress)
 
         binding.percentText.text = when {
             task.totalBytes > 0L -> "${task.progress.coerceIn(0, 100)}%"
@@ -175,9 +192,9 @@ class DownloadDetailActivity : AppCompatActivity() {
         binding.priorityNormalButton.isEnabled = canChangePriority
         binding.priorityLowButton.isEnabled = canChangePriority
         binding.immediateDownloadButton.isEnabled = canChangePriority
-        binding.priorityHighButton.setStrokeWidth(if (task.priority == TaskPriority.HIGH) dp(2) else 0)
-        binding.priorityNormalButton.setStrokeWidth(if (task.priority == TaskPriority.NORMAL) dp(2) else 0)
-        binding.priorityLowButton.setStrokeWidth(if (task.priority == TaskPriority.LOW) dp(2) else 0)
+        binding.priorityHighButton.isChecked = task.priority == TaskPriority.HIGH
+        binding.priorityNormalButton.isChecked = task.priority == TaskPriority.NORMAL
+        binding.priorityLowButton.isChecked = task.priority == TaskPriority.LOW
 
         // 高级信息：如实反映引擎真实状态
         if (task.engineMode == EngineMode.MULTI_RANGE) {
@@ -246,7 +263,7 @@ class DownloadDetailActivity : AppCompatActivity() {
     private fun copyText(text: String) {
         val cm = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(getString(R.string.label_download_link), text))
-        Toast.makeText(this, R.string.copied_toast, Toast.LENGTH_SHORT).show()
+        binding.root.notice(getString(R.string.copied_toast))
     }
 
     private fun formatTime(millis: Long?): String =

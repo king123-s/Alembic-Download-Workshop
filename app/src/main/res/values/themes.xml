@@ -1,12 +1,69 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+      浅色模式 · 「日光工坊」：深羊皮纸背景 + 羊皮纸卡片 + 黄铜描边 + 墨色文字。
+      与 alembic.html 保持同一套结构（卡片永远比背景更亮、文字永远是墨色），
+      仅把背景从深橡木换成原型中的 parchment-dark。
+    -->
     <style name="Theme.DownloadManager" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- 炼金工坊主题：克制使用金色作为主色，保留 Material3 组件行为 -->
-        <item name="colorPrimary">@color/alchemy_gold</item>
-        <item name="colorOnPrimary">@color/alchemy_parchment</item>
-        <item name="colorSecondary">@color/alchemy_seal</item>
-        <item name="android:colorBackground">@color/alchemy_parchment</item>
+        <item name="colorPrimary">@color/alchemy_brass_dark</item>
+        <item name="colorOnPrimary">@color/alchemy_parchment_cream</item>
+        <item name="colorPrimaryContainer">@color/alchemy_parchment_light</item>
+        <item name="colorOnPrimaryContainer">@color/alchemy_ink</item>
+        <item name="colorSecondary">@color/status_downloading</item>
+        <item name="colorOnSecondary">@color/alchemy_parchment_cream</item>
+        <item name="colorSecondaryContainer">#CFEBE7</item>
+        <item name="colorOnSecondaryContainer">@color/alchemy_ink</item>
+
+        <item name="android:colorBackground">@color/alchemy_parchment_dark</item>
+        <item name="colorOnBackground">@color/alchemy_ink</item>
         <item name="colorSurface">@color/alchemy_parchment</item>
-        <item name="android:statusBarColor">@color/alchemy_wood</item>
+        <item name="colorOnSurface">@color/alchemy_ink</item>
+        <item name="colorSurfaceVariant">@color/alchemy_parchment_light</item>
+        <item name="colorOnSurfaceVariant">@color/alchemy_ink_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/alchemy_parchment_cream</item>
+        <item name="colorSurfaceContainerLow">@color/alchemy_parchment_light</item>
+        <item name="colorSurfaceContainer">@color/alchemy_parchment</item>
+        <item name="colorSurfaceContainerHigh">@color/alchemy_parchment_dark</item>
+        <item name="colorSurfaceContainerHighest">@color/alchemy_parchment_dark</item>
+        <item name="colorOutline">@color/alchemy_brass_dark</item>
+        <item name="colorOutlineVariant">@color/alchemy_brass</item>
+        <item name="colorError">@color/alchemy_seal</item>
+        <item name="colorOnError">@color/alchemy_parchment_cream</item>
+
+        <item name="android:statusBarColor">@color/alchemy_bg</item>
+        <item name="android:navigationBarColor">@color/alchemy_bg_deep</item>
+
+        <!-- Alembic 扩展 -->
+        <item name="albPanelStroke">@color/alchemy_brass</item>
+        <item name="albChipBg">@color/alchemy_parchment_cream</item>
+        <item name="albChipStroke">@color/alchemy_brass</item>
+        <item name="albIconTint">@color/alchemy_brass_dark</item>
+        <item name="albPageTitle">@color/alchemy_ink</item>
+        <item name="albPageSubtitle">@color/alchemy_ink_soft</item>
+        <item name="albDivider">@color/alchemy_brass</item>
+        <item name="albValueOnDark">@color/alchemy_ink</item>
+
+        <item name="bottomNavigationStyle">@style/Widget.Alembic.BottomNavigationView</item>
+        <item name="sliderStyle">@style/Widget.Alembic.Slider</item>
+        <item name="materialSwitchStyle">@style/Widget.Alembic.Switch</item>
+        <item name="materialButtonStyle">@style/Widget.Alembic.Button</item>
+        <item name="toolbarStyle">@style/Widget.Alembic.Toolbar</item>
+        <item name="textInputStyle">@style/Widget.Alembic.TextInputLayout</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Alembic.Dialog</item>
+    </style>
+
+    <!-- 羊皮纸卷轴对话框：清除 Material3 默认最小高度（否则内容少时弹窗会被撑到半屏以上） -->
+    <style name="Theme.Alembic.Dialog" parent="Theme.Material3.DayNight.Dialog">
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowNoTitle">true</item>
+        <item name="android:windowIsFloating">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:windowMinWidthMajor">0dp</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.64</item>
+        <item name="colorPrimary">@color/alchemy_brass_dark</item>
+        <item name="colorOnSurface">@color/alchemy_ink</item>
+        <item name="android:textColorPrimary">@color/alchemy_ink</item>
     </style>
 </resources>

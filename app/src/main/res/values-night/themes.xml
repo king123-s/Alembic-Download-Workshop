@@ -1,12 +1,54 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!--
+      深色模式 · 「橡木工坊」：忠实还原 alembic.html ——
+      深橡木径向背景 + 羊皮纸卡片 + 黄铜描边/管道 + 墨色卡片文字 + 米色页面文字。
+    -->
     <style name="Theme.DownloadManager" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- 炼金工坊主题（深色）：深木色背景 + 羊皮纸暗色表面 + 克制金色 -->
-        <item name="colorPrimary">@color/alchemy_gold_soft</item>
-        <item name="colorOnPrimary">@color/alchemy_wood_dark</item>
-        <item name="colorSecondary">@color/alchemy_gold</item>
-        <item name="android:colorBackground">@color/alchemy_wood_dark</item>
-        <item name="colorSurface">@color/alchemy_parchment_dark</item>
-        <item name="android:statusBarColor">@color/alchemy_wood_dark</item>
+        <item name="colorPrimary">@color/alchemy_brass</item>
+        <item name="colorOnPrimary">@color/alchemy_bg_deep</item>
+        <item name="colorPrimaryContainer">@color/alchemy_surface_alt</item>
+        <item name="colorOnPrimaryContainer">@color/alchemy_text</item>
+        <item name="colorSecondary">@color/alchemy_potion</item>
+        <item name="colorOnSecondary">@color/alchemy_bg_deep</item>
+        <item name="colorSecondaryContainer">#1F4A45</item>
+        <item name="colorOnSecondaryContainer">@color/alchemy_text</item>
+
+        <item name="android:colorBackground">@color/alchemy_bg</item>
+        <item name="colorOnBackground">@color/alchemy_text</item>
+        <item name="colorSurface">@color/alchemy_surface</item>
+        <item name="colorOnSurface">@color/alchemy_text</item>
+        <item name="colorSurfaceVariant">@color/alchemy_surface_alt</item>
+        <item name="colorOnSurfaceVariant">@color/alchemy_text_muted</item>
+        <item name="colorSurfaceContainerLowest">@color/alchemy_bg_deep</item>
+        <item name="colorSurfaceContainerLow">@color/alchemy_bg</item>
+        <item name="colorSurfaceContainer">@color/alchemy_surface</item>
+        <item name="colorSurfaceContainerHigh">#2A211C</item>
+        <item name="colorSurfaceContainerHighest">@color/alchemy_surface_alt</item>
+        <item name="colorOutline">@color/alchemy_brass_dark</item>
+        <item name="colorOutlineVariant">@color/alchemy_brass_dark</item>
+        <item name="colorError">@color/alchemy_seal_bright</item>
+        <item name="colorOnError">@color/alchemy_bg_deep</item>
+
+        <item name="android:statusBarColor">@color/alchemy_bg_deep</item>
+        <item name="android:navigationBarColor">@color/alchemy_bg_deep</item>
+
+        <!-- Alembic 扩展 -->
+        <item name="albPanelStroke">#A6B68B4C</item>
+        <item name="albChipBg">@color/alchemy_surface</item>
+        <item name="albChipStroke">#A6B68B4C</item>
+        <item name="albIconTint">@color/alchemy_brass_pale</item>
+        <item name="albPageTitle">@color/alchemy_text_title</item>
+        <item name="albPageSubtitle">@color/alchemy_text_muted</item>
+        <item name="albDivider">#4DB68B4C</item>
+        <item name="albValueOnDark">@color/alchemy_parchment</item>
+
+        <item name="bottomNavigationStyle">@style/Widget.Alembic.BottomNavigationView</item>
+        <item name="sliderStyle">@style/Widget.Alembic.Slider</item>
+        <item name="materialSwitchStyle">@style/Widget.Alembic.Switch</item>
+        <item name="materialButtonStyle">@style/Widget.Alembic.Button</item>
+        <item name="toolbarStyle">@style/Widget.Alembic.Toolbar</item>
+        <item name="textInputStyle">@style/Widget.Alembic.TextInputLayout</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.Alembic.Dialog</item>
     </style>
 </resources>

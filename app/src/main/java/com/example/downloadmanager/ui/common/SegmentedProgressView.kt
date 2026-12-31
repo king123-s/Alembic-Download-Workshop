@@ -37,7 +37,7 @@ class SegmentedProgressView @JvmOverloads constructor(
 ) : View(context, attrs) {
 
     private val trackPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = Color.parseColor("#E9E6ED")
+        color = Color.parseColor("#241B16")
         style = Paint.Style.FILL
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {

@@ -4,7 +4,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:attr/colorBackground"
+    android:background="@drawable/bg_page"
     android:fillViewport="true">
 
     <LinearLayout
@@ -27,386 +27,468 @@
             android:paddingStart="16dp"
             android:paddingEnd="16dp">
 
-            <!-- 进度卡片 -->
+            <!-- 进度卡片（羊皮纸 + 铆钉 + 深色药剂瓶展示台） -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
+                style="@style/Widget.Alembic.ParchmentCard">
 
-                <LinearLayout
+                <FrameLayout
                     android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
+                    android:layout_height="wrap_content">
 
                     <LinearLayout
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
+                        android:background="@drawable/bg_parchment_surface"
+                        android:orientation="vertical"
+                        android:padding="16dp">
 
-                        <TextView
-                            android:id="@+id/fileNameValueText"
-                            android:layout_width="0dp"
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:ellipsize="middle"
-                            android:maxLines="1"
-                            android:textSize="16sp"
-                            android:textStyle="bold"
-                            tools:text="example.mp4" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/statusText"
-                            android:layout_width="wrap_content"
+                            <TextView
+                                android:id="@+id/fileNameValueText"
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_weight="1"
+                                android:ellipsize="middle"
+                                android:maxLines="1"
+                                android:textAppearance="@style/TextAppearance.Alembic.CardTitle"
+                                android:textSize="16sp"
+                                tools:text="example.mp4" />
+
+                            <TextView
+                                android:id="@+id/statusText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="8dp"
+                                android:textSize="13sp"
+                                android:textStyle="bold"
+                                tools:text="下载中" />
+                        </LinearLayout>
+
+                        <!-- 药剂瓶展示台（原型：bg-[#221A15]/95 border brass/70） -->
+                        <LinearLayout
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginStart="8dp"
-                            android:textSize="14sp"
-                            android:textStyle="bold"
-                            tools:text="下载中" />
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/bg_panel_dark"
+                            android:gravity="center_horizontal"
+                            android:orientation="vertical"
+                            android:paddingTop="12dp"
+                            android:paddingBottom="14dp">
+
+                            <com.example.downloadmanager.ui.common.PotionBottleView
+                                android:id="@+id/detailBottle"
+                                android:layout_width="110dp"
+                                android:layout_height="132dp"
+                                android:importantForAccessibility="no" />
+
+                            <TextView
+                                android:id="@+id/percentText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:fontFamily="serif"
+                                android:textColor="@color/alchemy_text_title"
+                                android:textSize="28sp"
+                                android:textStyle="bold"
+                                tools:text="60%" />
+
+                            <TextView
+                                android:id="@+id/sizeValueText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="2dp"
+                                android:textColor="@color/alchemy_text_muted"
+                                android:textSize="12sp"
+                                tools:text="6.00 MB / 10.00 MB" />
+
+                            <com.example.downloadmanager.ui.common.BrassProgressView
+                                android:id="@+id/progressBar"
+                                android:layout_width="match_parent"
+                                android:layout_height="8dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_marginTop="12dp"
+                                android:layout_marginEnd="16dp"
+                                tools:progress="60" />
+
+                            <com.example.downloadmanager.ui.common.SegmentedProgressView
+                                android:id="@+id/segmentedProgress"
+                                android:layout_width="match_parent"
+                                android:layout_height="16dp"
+                                android:layout_marginStart="16dp"
+                                android:layout_marginTop="8dp"
+                                android:layout_marginEnd="16dp"
+                                android:visibility="gone"
+                                tools:visibility="visible" />
+
+                            <TextView
+                                android:id="@+id/etaValueText"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:layout_marginTop="8dp"
+                                android:textColor="@color/alchemy_text_muted"
+                                android:textSize="12sp"
+                                tools:text="剩余 2分10秒" />
+                        </LinearLayout>
                     </LinearLayout>
 
-                    <ProgressBar
-                        android:id="@+id/progressBar"
-                        style="?android:attr/progressBarStyleHorizontal"
+                    <com.example.downloadmanager.ui.common.RivetView
                         android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="16dp"
-                        android:max="100"
-                        tools:progress="60" />
-
-                    <TextView
-                        android:id="@+id/percentText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:gravity="center"
-                        android:textSize="28sp"
-                        android:textStyle="bold"
-                        tools:text="60%" />
-
-                    <com.example.downloadmanager.ui.common.SegmentedProgressView
-                        android:id="@+id/segmentedProgress"
-                        android:layout_width="match_parent"
-                        android:layout_height="16dp"
-                        android:layout_marginTop="8dp"
-                        android:visibility="gone"
-                        tools:visibility="visible" />
-                </LinearLayout>
+                        android:layout_height="match_parent" />
+                </FrameLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- 速度卡片 -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal"
-                    android:padding="16dp">
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/current_speed"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/speedValueText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="1.20 MB/s" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/average_speed"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/avgSpeedValueText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="980 KB/s" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/peak_speed"
-                            android:textSize="12sp" />
-
-                        <TextView
-                            android:id="@+id/peakSpeedValueText"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:textSize="18sp"
-                            android:textStyle="bold"
-                            tools:text="1.50 MB/s" />
-                    </LinearLayout>
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- 信息卡片 -->
-            <com.google.android.material.card.MaterialCardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/sizeValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textSize="14sp"
-                        tools:text="6.00 MB / 10.00 MB" />
-
-                    <TextView
-                        android:id="@+id/etaValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="14sp"
-                        tools:text="剩余 2分10秒" />
-
-                    <TextView
-                        android:id="@+id/pathValueText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:ellipsize="middle"
-                        android:maxLines="2"
-                        android:textSize="12sp"
-                        tools:text="/storage/emulated/0/..." />
-
-                    <TextView
-                        android:id="@+id/urlValueText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:ellipsize="middle"
-                        android:maxLines="2"
-                        android:textSize="12sp"
-                        tools:text="下载地址：https://example.com/file.bin" />
-
-                    <TextView
-                        android:id="@+id/createdAtValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textSize="12sp"
-                        tools:text="添加时间：2026-12-30 10:00:00" />
-
-                    <TextView
-                        android:id="@+id/startedAtValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="12sp"
-                        tools:text="开始时间：2026-12-30 10:00:01" />
-
-                    <TextView
-                        android:id="@+id/completedAtValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="12sp"
-                        tools:text="完成时间：2026-12-30 10:01:00" />
-
-                    <TextView
-                        android:id="@+id/activeTimeValueText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:textSize="12sp"
-                        tools:text="实际下载耗时：1分00秒" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:gravity="center_vertical"
-                        android:orientation="horizontal">
-
-                        <TextView
-                            android:id="@+id/sha256ValueText"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:fontFamily="monospace"
-                            android:textIsSelectable="true"
-                            android:textSize="11sp"
-                            tools:text="SHA-256：abc123…" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/copySha256Button"
-                            style="@style/Widget.Material3.Button.TextButton"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:minWidth="0dp"
-                            android:text="@string/action_copy" />
-                    </LinearLayout>
-
-                    <TextView
-                        android:id="@+id/errorText"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="8dp"
-                        android:textColor="@color/status_failed"
-                        android:textSize="13sp"
-                        android:visibility="gone"
-                        tools:text="错误：HTTP 404" />
-                </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
-
-            <!-- 操作 -->
+            <!-- 速度面板 -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                android:orientation="horizontal">
+                android:background="@drawable/bg_panel"
+                android:orientation="horizontal"
+                android:padding="14dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/pauseButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:text="@string/action_pause" />
+                    android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/resumeButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/current_speed"
+                        android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/speedValueText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Alembic.ValueOnDark"
+                        tools:text="1.20 MB/s" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/action_resume" />
+                    android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/cancelButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/average_speed"
+                        android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+                        android:textSize="11sp" />
+
+                    <TextView
+                        android:id="@+id/avgSpeedValueText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Alembic.ValueOnDark"
+                        tools:text="980 KB/s" />
+                </LinearLayout>
+
+                <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/action_cancel" />
+                    android:orientation="vertical">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/retryButton"
-                    style="@style/Widget.Material3.Button.OutlinedButton"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/action_retry" />
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/peak_speed"
+                        android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+                        android:textSize="11sp" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/deleteButton"
-                    style="@style/Widget.Material3.Button.TextButton"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="8dp"
-                    android:text="@string/action_delete" />
+                    <TextView
+                        android:id="@+id/peakSpeedValueText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="@style/TextAppearance.Alembic.ValueOnDark"
+                        tools:text="1.50 MB/s" />
+                </LinearLayout>
             </LinearLayout>
 
-            <!-- 优先级与立即下载 -->
-            <com.google.android.material.card.MaterialCardView
+            <!-- 元信息（羊皮纸） -->
+            <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="12dp"
-                app:cardCornerRadius="14dp"
-                app:cardElevation="1dp">
+                android:background="@drawable/bg_parchment_surface"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <TextView
+                    android:id="@+id/pathValueText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:ellipsize="middle"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardBody"
+                    android:textIsSelectable="true"
+                    tools:text="/storage/emulated/0/..." />
+
+                <TextView
+                    android:id="@+id/urlValueText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:ellipsize="middle"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardBody"
+                    android:textIsSelectable="true"
+                    tools:text="下载地址：https://example.com/file.bin" />
+
+                <TextView
+                    android:id="@+id/createdAtValueText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    tools:text="添加时间：2026-12-30 10:00:00" />
+
+                <TextView
+                    android:id="@+id/startedAtValueText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    tools:text="开始时间：2026-12-30 10:00:01" />
+
+                <TextView
+                    android:id="@+id/completedAtValueText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    tools:text="完成时间：2026-12-30 10:01:00" />
+
+                <TextView
+                    android:id="@+id/activeTimeValueText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    tools:text="实际下载耗时：1分00秒" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:orientation="vertical"
-                    android:padding="12dp">
+                    android:layout_marginTop="8dp"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:id="@+id/sha256ValueText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:fontFamily="monospace"
+                        android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                        android:textIsSelectable="true"
+                        tools:text="SHA-256：abc123…" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/copySha256Button"
+                        style="@style/Widget.Alembic.Button"
+                        android:layout_width="wrap_content"
+                        android:layout_height="36dp"
+                        android:layout_marginStart="8dp"
+                        android:paddingStart="12dp"
+                        android:paddingEnd="12dp"
+                        android:text="@string/action_copy"
+                        android:textSize="12sp" />
+                </LinearLayout>
+
+                <TextView
+                    android:id="@+id/errorText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:textColor="@color/alchemy_error_ink"
+                    android:textSize="13sp"
+                    android:visibility="gone"
+                    tools:text="错误：HTTP 404" />
+            </LinearLayout>
+
+            <!-- 操作（原型：羊皮纸次级按钮 + 绯红删除） -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/pauseButton"
+                    style="@style/Widget.Alembic.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/action_pause"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/resumeButton"
+                    style="@style/Widget.Alembic.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/action_resume"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/cancelButton"
+                    style="@style/Widget.Alembic.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/action_cancel"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/retryButton"
+                    style="@style/Widget.Alembic.Button.Secondary"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    android:paddingStart="4dp"
+                    android:paddingEnd="4dp"
+                    android:text="@string/action_retry"
+                    android:textSize="12sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/deleteButton"
+                    style="@style/Widget.Alembic.Button.Danger"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:text="@string/action_delete"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- 炼制优先级 -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/bg_panel"
+                android:orientation="vertical"
+                android:padding="14dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="@string/priority_label"
-                        android:textSize="13sp"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="14sp"
                         android:textStyle="bold" />
 
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:orientation="horizontal">
+                </LinearLayout>
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/priorityHighButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:text="@string/priority_high" />
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:text="@string/priority_hint"
+                    android:textAppearance="@style/TextAppearance.Alembic.PageSubtitle"
+                    android:textSize="11sp" />
 
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/priorityNormalButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="6dp"
-                            android:text="@string/priority_normal" />
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/priorityLowButton"
-                            style="@style/Widget.Material3.Button.OutlinedButton"
-                            android:layout_width="0dp"
-                            android:layout_height="wrap_content"
-                            android:layout_weight="1"
-                            android:layout_marginStart="6dp"
-                            android:text="@string/priority_low" />
-                    </LinearLayout>
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:orientation="horizontal">
 
                     <com.google.android.material.button.MaterialButton
-                        android:id="@+id/immediateDownloadButton"
-                        style="@style/Widget.Material3.Button.TextButton"
-                        android:layout_width="wrap_content"
+                        android:id="@+id/priorityHighButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
                         android:layout_height="wrap_content"
-                        android:text="@string/action_immediate_download" />
+                        android:layout_weight="1"
+                        android:checkable="true"
+                        android:minWidth="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/priority_high"
+                        android:textColor="@color/bookmark_text"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/bookmark_bg"
+                        app:strokeColor="@color/bookmark_stroke"
+                        app:strokeWidth="1dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/priorityNormalButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:checkable="true"
+                        android:minWidth="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/priority_normal"
+                        android:textColor="@color/bookmark_text"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/bookmark_bg"
+                        app:strokeColor="@color/bookmark_stroke"
+                        app:strokeWidth="1dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/priorityLowButton"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:checkable="true"
+                        android:minWidth="0dp"
+                        android:paddingStart="4dp"
+                        android:paddingEnd="4dp"
+                        android:text="@string/priority_low"
+                        android:textColor="@color/bookmark_text"
+                        android:textSize="13sp"
+                        app:backgroundTint="@color/bookmark_bg"
+                        app:strokeColor="@color/bookmark_stroke"
+                        app:strokeWidth="1dp" />
                 </LinearLayout>
-            </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/immediateDownloadButton"
+                    style="@style/Widget.Alembic.Button.PrimaryCta"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:text="@string/action_immediate_download"
+                    app:icon="@drawable/ic_download" />
+            </LinearLayout>
 
             <!-- 高级信息 -->
             <TextView
@@ -415,16 +497,19 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:drawableEnd="@drawable/ic_expand"
+                android:drawableTint="?attr/albIconTint"
                 android:padding="12dp"
                 android:text="@string/advanced_info"
-                android:textSize="14sp"
-                android:textStyle="bold" />
+                android:textAppearance="@style/TextAppearance.Alembic.SectionHeader"
+                android:textSize="15sp" />
 
             <LinearLayout
                 android:id="@+id/advancedContainer"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:background="@drawable/bg_panel"
                 android:orientation="vertical"
+                android:padding="14dp"
                 android:visibility="gone">
 
                 <LinearLayout
@@ -439,12 +524,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/conn_count"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/connCountValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         tools:text="1（单连接）" />
                 </LinearLayout>
@@ -461,12 +548,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/scheduler_strategy"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/strategyValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         tools:text="单连接流式下载" />
                 </LinearLayout>
@@ -483,12 +572,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/conn_speed"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/connSpeedValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         tools:text="1.20 MB/s" />
                 </LinearLayout>
@@ -505,12 +596,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/segment_progress"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/segmentValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         tools:text="整体 60%（无分区）" />
                 </LinearLayout>
@@ -527,12 +620,14 @@
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
                         android:text="@string/scheduler_state"
+                        android:textColor="?attr/colorOnSurfaceVariant"
                         android:textSize="13sp" />
 
                     <TextView
                         android:id="@+id/schedulerStateValue"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:textColor="?attr/colorOnSurface"
                         android:textSize="13sp"
                         tools:text="运行中" />
                 </LinearLayout>
@@ -542,6 +637,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/segment_progress"
+                    android:textColor="?attr/colorOnSurface"
                     android:textSize="13sp"
                     android:textStyle="bold" />
 
@@ -557,6 +653,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:text="@string/speed_curve"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="13sp" />
 
                 <com.example.downloadmanager.ui.detail.SpeedChartView

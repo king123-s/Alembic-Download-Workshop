@@ -5,25 +5,29 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
+import com.example.downloadmanager.ui.common.notice
+import kotlin.math.max
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updateLayoutParams
+import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.DialogFragment
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import com.example.downloadmanager.R
 import com.example.downloadmanager.databinding.ActivityDownloadBinding
 import com.example.downloadmanager.domain.repository.CreateTaskResult
 import com.example.downloadmanager.domain.repository.DownloadRepository
-import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
-import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
+import com.example.downloadmanager.ui.add.AddDownloadDialog
 import com.example.downloadmanager.ui.home.DownloadHomeFragment
 import com.example.downloadmanager.ui.settings.SettingsFragment
 import com.example.downloadmanager.ui.stats.StatsFragment
+import com.example.downloadmanager.ui.common.enableWorkshopEdgeToEdge
 import com.example.downloadmanager.util.extractDownloadUrl
 import com.example.downloadmanager.util.extractDownloadUrls
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -39,7 +43,7 @@ import javax.inject.Inject
  * - ACTION_VIEW（http/https）→ 校验后进入下载确认弹窗；
  * - ACTION_SEND（text/plain）→ 提取单个 URL → 下载确认弹窗；
  * - ACTION_SEND_MULTIPLE（text/plain）→ 提取多个 URL → 多链接确认，逐个创建任务。
- * 所有入口最终都复用 DownloadConfirmDialog / AddDownloadBottomSheet → AddDownloadViewModel → Repository.createTask。
+ * 所有入口最终都复用 AddDownloadDialog → AddDownloadViewModel → Repository.createTask。
  */
 @AndroidEntryPoint
 class DownloadActivity : AppCompatActivity() {
@@ -52,9 +56,13 @@ class DownloadActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableWorkshopEdgeToEdge()
         binding = ActivityDownloadBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        // 底栏通体深色橡木，无论深浅模式导航栏一律使用浅色图标
+        WindowCompat.getInsetsController(window, binding.root)
+            .isAppearanceLightNavigationBars = false
 
         applyWindowInsets()
 
@@ -63,36 +71,20 @@ class DownloadActivity : AppCompatActivity() {
 
         // 恢复上次选中的底部导航 Tab（旋转/重建后保持）
         currentTab = savedInstanceState?.getInt(KEY_CURRENT_TAB) ?: R.id.nav_home
-        binding.navView.selectedItemId = currentTab
+        binding.navHome.setOnClickListener { selectTab(R.id.nav_home) }
+        binding.navStats.setOnClickListener { selectTab(R.id.nav_stats) }
+        binding.navSettings.setOnClickListener { selectTab(R.id.nav_settings) }
+        renderNavTabs()
 
         if (savedInstanceState == null) {
-            showFragment(DownloadHomeFragment())
-        }
-
-        binding.navView.setOnItemSelectedListener { item ->
-            when (item.itemId) {
-                R.id.nav_home -> {
-                    currentTab = R.id.nav_home
-                    showFragment(DownloadHomeFragment())
-                    true
-                }
-                R.id.nav_stats -> {
-                    currentTab = R.id.nav_stats
-                    showFragment(StatsFragment())
-                    true
-                }
-                R.id.nav_settings -> {
-                    currentTab = R.id.nav_settings
-                    showFragment(SettingsFragment())
-                    true
-                }
-                else -> false
-            }
-        }
-
-        // 仅在首次创建时处理外部 Intent，重建（旋转）时不重复弹窗
-        if (savedInstanceState == null) {
+            showTab(currentTab)
+            // 仅在首次创建时处理外部 Intent，重建（旋转）时不重复弹窗
             handleIncomingIntent(intent)
+        } else if (supportFragmentManager.findFragmentByTag("tab_$currentTab") == null) {
+            // 跨版本升级后的进程恢复：容器里是旧版本 replace() 创建的无 tag 实例，清掉重建
+            supportFragmentManager.fragments.filter { it.id == R.id.fragmentContainer }
+                .forEach { supportFragmentManager.beginTransaction().remove(it).commit() }
+            showTab(currentTab)
         }
     }
 
@@ -101,7 +93,7 @@ class DownloadActivity : AppCompatActivity() {
         // 磁贴 / 快捷方式请求打开添加界面
         if (intent.getBooleanExtra(EXTRA_OPEN_ADD, false)) {
             intent.removeExtra(EXTRA_OPEN_ADD)
-            showAddSheet()
+            showAddDialog()
         }
     }
 
@@ -134,7 +126,7 @@ class DownloadActivity : AppCompatActivity() {
         val data = intent.data ?: return
         val url = data.toString()
         if (!url.startsWith("http://") && !url.startsWith("https://")) {
-            Toast.makeText(this, R.string.invalid_url, Toast.LENGTH_SHORT).show()
+            binding.root.notice(getString(R.string.invalid_url), binding.navContainer)
             return
         }
         promptDownload(url)
@@ -146,7 +138,7 @@ class DownloadActivity : AppCompatActivity() {
         val text = intent.getStringExtra(Intent.EXTRA_TEXT)
         val url = extractDownloadUrl(text)
         if (url == null) {
-            Toast.makeText(this, R.string.no_download_link, Toast.LENGTH_SHORT).show()
+            binding.root.notice(getString(R.string.no_download_link), binding.navContainer)
             return
         }
         promptDownload(url)
@@ -169,17 +161,17 @@ class DownloadActivity : AppCompatActivity() {
             }.distinct()
         }
         if (urls.isEmpty()) {
-            Toast.makeText(this, R.string.no_download_link, Toast.LENGTH_SHORT).show()
+            binding.root.notice(getString(R.string.no_download_link), binding.navContainer)
             return
         }
         confirmMultipleDownloads(urls)
     }
 
     private fun promptDownload(url: String) {
-        // 已有确认弹窗打开时替换为新链接，不静默丢弃
-        (supportFragmentManager.findFragmentByTag(DownloadConfirmDialog.TAG) as? DialogFragment)
+        // 已有添加弹窗打开时替换为新链接，不静默丢弃
+        (supportFragmentManager.findFragmentByTag(AddDownloadDialog.TAG) as? DialogFragment)
             ?.dismissAllowingStateLoss()
-        DownloadConfirmDialog.newInstance(url).show(supportFragmentManager, DownloadConfirmDialog.TAG)
+        AddDownloadDialog.newInstance(url).show(supportFragmentManager, AddDownloadDialog.TAG)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -207,11 +199,10 @@ class DownloadActivity : AppCompatActivity() {
                     else -> failed++
                 }
             }
-            Toast.makeText(
-                this@DownloadActivity,
+            binding.root.notice(
                 getString(R.string.batch_result_summary, success, failed),
-                Toast.LENGTH_LONG
-            ).show()
+                binding.navContainer
+            )
         }
     }
 
@@ -223,6 +214,39 @@ class DownloadActivity : AppCompatActivity() {
             view.setPadding(0, top, 0, 0)
             insets
         }
+        // 底栏避开系统导航栏：内容行 54dp + 系统导航栏高度（至少 10dp 呼吸间距）
+        val d = resources.displayMetrics.density
+        ViewCompat.setOnApplyWindowInsetsListener(binding.navContainer) { v, insets ->
+            val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
+            val pad = max(bottom, (10 * d).toInt())
+            v.updatePadding(bottom = pad)
+            v.updateLayoutParams { height = (54 * d).toInt() + pad }
+            WindowInsetsCompat.CONSUMED
+        }
+    }
+
+    private fun selectTab(tabId: Int) {
+        if (currentTab == tabId) return
+        currentTab = tabId
+        showTab(tabId)
+        renderNavTabs()
+    }
+
+    private fun renderNavTabs() {
+        val activeColor = ContextCompat.getColor(this, R.color.alchemy_brass_pale)
+        val inactiveColor = ContextCompat.getColor(this, R.color.alchemy_nav_inactive)
+        val activeBg = ContextCompat.getDrawable(this, R.drawable.bg_nav_pill_active)
+
+        fun applyTab(selected: Boolean, pill: android.widget.FrameLayout, icon: android.widget.ImageView, label: android.widget.TextView) {
+            pill.background = if (selected) activeBg else null
+            val color = if (selected) activeColor else inactiveColor
+            icon.imageTintList = android.content.res.ColorStateList.valueOf(color)
+            label.setTextColor(color)
+            label.paint.isFakeBoldText = selected
+        }
+        applyTab(currentTab == R.id.nav_home, binding.navHomePill, binding.navIconHome, binding.navLabelHome)
+        applyTab(currentTab == R.id.nav_stats, binding.navStatsPill, binding.navIconStats, binding.navLabelStats)
+        applyTab(currentTab == R.id.nav_settings, binding.navSettingsPill, binding.navIconSettings, binding.navLabelSettings)
     }
 
     /** Android 13+ 通知权限：拒绝时前台通知不可见，但下载仍会继续（WorkManager 前台执行不因此崩溃） */
@@ -251,17 +275,36 @@ class DownloadActivity : AppCompatActivity() {
         )
     }
 
-    private fun showFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(R.id.fragmentContainer, fragment)
-            .commit()
+    /**
+     * 切换底部 Tab：add/hide/show 复用 Fragment 实例，保留各页筛选、搜索与滚动状态。
+     * 隐藏的页停留在 STARTED 生命周期，不再接收 UI 事件但不销毁。
+     */
+    private fun showTab(tabId: Int) {
+        val fm = supportFragmentManager
+        val tag = "tab_$tabId"
+        val tx = fm.beginTransaction().setReorderingAllowed(true)
+        fm.fragments.filter { it.id == R.id.fragmentContainer }.forEach {
+            tx.hide(it).setMaxLifecycle(it, Lifecycle.State.STARTED)
+        }
+        val existing = fm.findFragmentByTag(tag)
+        if (existing == null) {
+            val f = when (tabId) {
+                R.id.nav_stats -> StatsFragment()
+                R.id.nav_settings -> SettingsFragment()
+                else -> DownloadHomeFragment()
+            }
+            tx.add(R.id.fragmentContainer, f, tag)
+        } else {
+            tx.show(existing).setMaxLifecycle(existing, Lifecycle.State.RESUMED)
+        }
+        tx.commit()
     }
 
-    /** 磁贴 / 快捷方式入口：打开手动添加界面（不读取剪贴板） */
-    private fun showAddSheet() {
-        supportFragmentManager.findFragmentByTag(AddDownloadBottomSheet::class.java.simpleName)?.let { return }
-        AddDownloadBottomSheet()
-            .show(supportFragmentManager, AddDownloadBottomSheet::class.java.simpleName)
+    /** 磁贴 / 快捷方式入口：打开添加下载弹窗（不读取剪贴板） */
+    private fun showAddDialog() {
+        if (supportFragmentManager.findFragmentByTag(AddDownloadDialog.TAG) != null) return
+        AddDownloadDialog.newInstance(null)
+            .show(supportFragmentManager, AddDownloadDialog.TAG)
     }
 
     companion object {

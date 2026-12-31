@@ -22,7 +22,9 @@ data class DownloadItem(
     val speedBytesPerSec: Long,
     val errorMessage: String?,
     val priority: TaskPriority = TaskPriority.NORMAL,
-    val createdAt: Long = 0L
+    val createdAt: Long = 0L,
+    /** 任务成功完成时间（历史档案展示用；未完成为 null） */
+    val completedAt: Long? = null
 ) {
     val indeterminate: Boolean get() = totalBytes <= 0L && status == DownloadStatus.DOWNLOADING
 

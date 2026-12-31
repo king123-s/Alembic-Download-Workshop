@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 空状态插画：工坊书桌一角 —— 蜡烛、书堆与静置的药剂瓶（扁平手工风，配色与羊皮纸/黄铜一致） -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="200dp"
+    android:height="170dp"
+    android:viewportWidth="200"
+    android:viewportHeight="170">
+    <!-- 蜡烛火苗 -->
+    <path
+        android:fillColor="#E8A13C"
+        android:pathData="M142,22 C146,30 149,34 149,39 A7,7 0 0,1 135,39 C135,34 138,30 142,22 Z" />
+    <path
+        android:fillColor="#F6D27C"
+        android:pathData="M142,30 C144,34 145.5,36 145.5,39 A3.5,3.5 0 0,1 138.5,39 C138.5,36 140,34 142,30 Z" />
+    <!-- 蜡烛 -->
+    <path
+        android:fillColor="#F3E3C2"
+        android:pathData="M135,46 h14 v26 a4,4 0 0,1 -4,4 h-6 a4,4 0 0,1 -4,-4 Z" />
+    <path
+        android:fillColor="#D9C29A"
+        android:pathData="M135,52 h14 v3 h-14 Z M135,62 h14 v2 h-14 Z" />
+    <!-- 烛台托盘 -->
+    <path
+        android:fillColor="#B68B4C"
+        android:pathData="M124,76 h36 l-4,7 h-28 Z" />
+    <path
+        android:fillColor="#8F6B33"
+        android:pathData="M129,83 h26 v4 h-26 Z" />
+    <!-- 书堆（左） -->
+    <path
+        android:fillColor="#7C4A3A"
+        android:pathData="M20,110 h56 a5,5 0 0,1 5,5 v6 a5,5 0 0,1 -5,5 h-56 a5,5 0 0,1 -5,-5 v-6 a5,5 0 0,1 5,-5 Z" />
+    <path
+        android:fillColor="#F0E2C4"
+        android:pathData="M24,114 h2 v8 h-2 Z M70,114 h2 v8 h-2 Z" />
+    <path
+        android:fillColor="#3E6257"
+        android:pathData="M26,96 h48 a5,5 0 0,1 5,5 v5 a5,5 0 0,1 -5,5 h-48 a5,5 0 0,1 -5,-5 v-5 a5,5 0 0,1 5,-5 Z" />
+    <path
+        android:fillColor="#F0E2C4"
+        android:pathData="M30,100 h2 v7 h-2 Z M70,100 h2 v7 h-2 Z" />
+    <!-- 药剂瓶：软木塞 + 瓶颈 + 圆瓶 + 液面 -->
+    <path
+        android:fillColor="#A9805A"
+        android:pathData="M104,30 h16 v8 h-16 Z" />
+    <path
+        android:fillColor="#C79B6F"
+        android:pathData="M105,30 h14 v3 h-14 Z" />
+    <path
+        android:fillColor="#DCEFF0"
+        android:fillAlpha="0.55"
+        android:pathData="M106,38 h12 v12 l14,22 a10,10 0 0,1 -8.5,15 h-23 a10,10 0 0,1 -8.5,-15 l14,-22 Z" />
+    <path
+        android:fillColor="#B68B4C"
+        android:pathData="M88,62 l-6,9 a12,12 0 0,0 10,18 h40 a12,12 0 0,0 10,-18 l-6,-9 Z" />
+    <path
+        android:fillColor="#2EC4B6"
+        android:pathData="M92,70 l-4.5,7 a8.5,8.5 0 0,0 7.5,12 h34 a8.5,8.5 0 0,0 7.5,-12 l-4.5,-7 c-6,4 -10,2 -13,0 c-4,-2.5 -9,-2 -13,0 c-4,2 -8,3 -14,0 Z" />
+    <path
+        android:fillColor="#7FE7DC"
+        android:pathData="M97,74 a3,3 0 0,1 6,0 a3,3 0 0,1 -6,0 Z M112,80 a2,2 0 0,1 4,0 a2,2 0 0,1 -4,0 Z" />
+    <!-- 瓶身高光 -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillAlpha="0.5"
+        android:pathData="M95,54 l-7,12 a1.8,1.8 0 0,0 3.1,1.8 l7,-12 a1.8,1.8 0 0,0 -3.1,-1.8 Z" />
+    <!-- 书桌 -->
+    <path
+        android:fillColor="#5A4023"
+        android:pathData="M8,108 h184 v8 h-184 Z" />
+    <path
+        android:fillColor="#3E2C17"
+        android:pathData="M8,116 h184 v4 h-184 Z" />
+    <!-- 桌腿 -->
+    <path
+        android:fillColor="#3E2C17"
+        android:pathData="M20,120 h10 v40 h-10 Z M170,120 h10 v40 h-10 Z" />
+    <!-- 桌面木纹 -->
+    <path
+        android:fillColor="#6B4C2B"
+        android:pathData="M8,110 h184 v1.5 h-184 Z M8,113.5 h184 v1 h-184 Z" />
+    <!-- 掉落的羊皮纸卷（右） -->
+    <path
+        android:fillColor="#F0E2C4"
+        android:pathData="M150,130 l26,-6 l4,16 l-26,6 Z" />
+    <path
+        android:fillColor="#C9B389"
+        android:pathData="M154,132 l18,-4 M156,137 l18,-4 M158,142 l14,-3"
+        android:strokeColor="#A08A62"
+        android:strokeWidth="2" />
+</vector>

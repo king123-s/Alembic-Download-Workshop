@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深橡木墙板：真实木纹、板材接缝、顶部炉火暖光与底部暗角。 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="270"
+                android:endColor="?android:attr/colorBackground"
+                android:startColor="?attr/colorSurfaceContainerHigh"
+                android:type="linear" />
+        </shape>
+    </item>
+    <item>
+        <bitmap
+            android:alpha="0.38"
+            android:src="@drawable/alchemy_oak_tile"
+            android:tileMode="repeat" />
+    </item>
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:centerX="0.28"
+                android:centerY="0"
+                android:gradientRadius="440dp"
+                android:startColor="#30D7A65B"
+                android:centerColor="#0DB68B4C"
+                android:endColor="#00B68B4C"
+                android:type="radial" />
+        </shape>
+    </item>
+    <item android:gravity="bottom" android:height="180dp">
+        <shape android:shape="rectangle">
+            <gradient
+                android:angle="90"
+                android:startColor="#00130E0C"
+                android:endColor="#66130E0C" />
+        </shape>
+    </item>
+</layer-list>

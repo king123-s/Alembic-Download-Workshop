@@ -51,7 +51,7 @@ class SettingsStore @Inject constructor(
 
     fun settings(): Settings = _state.value
 
-    fun setMaxConcurrentTasks(value: Int) = update { it.copy(maxConcurrentTasks = value.coerceIn(1, 5)) }
+    fun setMaxConcurrentTasks(value: Int) = update { it.copy(maxConcurrentTasks = value.coerceIn(1, 16)) }
     fun setMaxConnections(value: Int) = update { it.copy(maxConnections = value.coerceIn(1, 16)) }
     fun setMinSplitSizeMB(value: Int) = update { it.copy(minSplitSizeMB = value.coerceIn(4, 64)) }
     fun setAdaptiveScheduling(value: Boolean) = update { it.copy(adaptiveScheduling = value) }
@@ -86,8 +86,8 @@ class SettingsStore @Inject constructor(
     }
 
     private fun load(): Settings = Settings(
-        maxConcurrentTasks = prefs.getInt("maxConcurrentTasks", 2),
-        maxConnections = prefs.getInt("maxConnections", 8),
+        maxConcurrentTasks = prefs.getInt("maxConcurrentTasks", 2).coerceIn(1, 16),
+        maxConnections = prefs.getInt("maxConnections", 8).coerceIn(1, 16),
         minSplitSizeMB = prefs.getInt("minSplitSizeMB", 8),
         adaptiveScheduling = prefs.getBoolean("adaptiveScheduling", true),
         maxDownloadSpeedBytesPerSecond = prefs.getLong("maxDownloadSpeedBytesPerSecond", 0L),

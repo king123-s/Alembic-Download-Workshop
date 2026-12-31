@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Alembic 主题扩展属性：随深 / 浅模式变化的页面级颜色 -->
+
+    <!-- 深色面板（bg_panel 等）的描边色 -->
+    <attr name="albPanelStroke" format="color" />
+    <!-- 圆形图标按钮（搜索 / 排序 / 更多 / 设置）的底色与描边 -->
+    <attr name="albChipBg" format="color" />
+    <attr name="albChipStroke" format="color" />
+    <!-- 页面级图标着色 -->
+    <attr name="albIconTint" format="color" />
+    <!-- 页面标题 / 副标题 -->
+    <attr name="albPageTitle" format="color" />
+    <attr name="albPageSubtitle" format="color" />
+    <!-- 分隔线 -->
+    <attr name="albDivider" format="color" />
+    <!-- 深色面板上的数值文字 -->
+    <attr name="albValueOnDark" format="color" />
+</resources>

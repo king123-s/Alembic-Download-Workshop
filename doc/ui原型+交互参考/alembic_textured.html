@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html class="tex" lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Alembic · 下载工坊 — 交互原型</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Serif+SC:wght@600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-oak: #1E1815;
+      --bg-oak-deep: #130E0C;
+      --parchment: #F1E4CA;
+      --parchment-dark: #DFCAA2;
+      --brass: #B68B4C;
+      --brass-light: #E4C27D;
+      --brass-dark: #694B20;
+      --ink: #2B1E16;
+      --ink-muted: #6E5A49;
+      --elixir-teal: #2EC4B6;
+      --elixir-gold: #E5A93C;
+      --seal-crimson: #B23A32;
+      --state-paused: #7A8B99;
+      --state-retrying: #4EA8DE;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-oak-deep);
+      color: #F5E9D3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    .workshop-backdrop {
+      background:
+        radial-gradient(circle at 50% 20%, rgba(182, 139, 76, 0.14) 0%, transparent 58%),
+        radial-gradient(circle at 50% 55%, #261E1A 0%, #130E0C 85%);
+    }
+
+    .phone-frame {
+      width: 100%;
+      max-width: 404px;
+      height: 100vh;
+      max-height: 860px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(182, 139, 76, 0.13), transparent 48%),
+        linear-gradient(180deg, #221B17 0%, #1A1411 55%, #140F0D 100%);
+      overflow: hidden;
+    }
+
+    @media (min-width: 460px) {
+      .phone-frame {
+        height: 844px;
+        border-radius: 38px;
+        border: 3px solid #7C5B2B;
+        box-shadow:
+          0 0 0 1px #D8B168 inset,
+          0 0 0 6px #17120F,
+          0 0 0 7px rgba(182, 139, 76, 0.35),
+          0 30px 70px rgba(0, 0, 0, 0.8);
+      }
+    }
+
+    .font-serif-brand {
+      font-family: "Cinzel", "Noto Serif SC", Georgia, "Songti SC", serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 羊皮纸卡片（叠加程序化纤维噪点） */
+    .parchment-card {
+      background-color: var(--parchment);
+      border: 1.5px solid var(--brass);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 252, 240, 0.78),
+        inset 0 0 18px rgba(110, 79, 35, 0.18),
+        0 6px 14px rgba(0, 0, 0, 0.38);
+      position: relative;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease;
+    }
+
+    .parchment-card:active {
+      transform: scale(0.986);
+    }
+
+    .rivet {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 30% 30%, #F5D793 0%, #B68B4C 55%, #5E421B 100%);
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+      pointer-events: none;
+      z-index: 3;
+    }
+    .rivet-tl { top: 5px; left: 5px; }
+    .rivet-tr { top: 5px; right: 5px; }
+    .rivet-bl { bottom: 5px; left: 5px; }
+    .rivet-br { bottom: 5px; right: 5px; }
+
+    .bookmark-tab {
+      background: linear-gradient(180deg, #352922 0%, #251C17 100%);
+      border: 1px solid rgba(182, 139, 76, 0.42);
+      color: #CDB898;
+      transition: all 0.2s ease;
+    }
+    .bookmark-tab.active {
+      background: linear-gradient(180deg, #F4E6C9 0%, #DFC698 100%);
+      border-color: #E2BE79;
+      color: var(--ink);
+      font-weight: 700;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.75);
+    }
+
+    .brass-tube-track {
+      height: 7px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #3B2C1F 0%, #56422F 50%, #2D2118 100%);
+      border: 1px solid #96703A;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(255, 245, 220, 0.45);
+      overflow: hidden;
+      position: relative;
+    }
+    .brass-tube-fill {
+      height: 100%;
+      border-radius: 9999px;
+      transition: width 0.42s cubic-bezier(0.22, 1, 0.36, 1), background 0.35s ease;
+      position: relative;
+    }
+    .brass-tube-fill::after {
+      content: "";
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      right: 2px;
+      height: 2px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.48);
+    }
+
+    .scroll-area::-webkit-scrollbar { width: 4px; }
+    .scroll-area::-webkit-scrollbar-thumb { background: rgba(182, 139, 76, 0.35); border-radius: 9999px; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .gear-spinning { animation: spinSlow 4.2s linear infinite; }
+    .gear-fast { animation: spinSlow 1.05s linear infinite; }
+
+    @keyframes stampSlam {
+      0% { transform: scale(2.25) rotate(-18deg); opacity: 0; }
+      55% { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+      78% { transform: scale(1.06) rotate(-8deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-7deg); opacity: 1; }
+    }
+    .animate-stamp-slam { animation: stampSlam 0.38s cubic-bezier(0.2, 0.85, 0.32, 1.2) forwards; }
+
+    @keyframes cardShake {
+      0%, 100% { transform: translateX(0); }
+      18% { transform: translateX(-6px); }
+      38% { transform: translateX(6px); }
+      58% { transform: translateX(-3px); }
+      78% { transform: translateX(3px); }
+    }
+    .animate-shake { animation: cardShake 0.34s ease-out; }
+
+    .lever-arm {
+      transform-origin: 50% 82%;
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes sheetUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .animate-sheet-up { animation: sheetUp 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    input[type="range"].brass-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #4A3826, #2B2016);
+      border: 1px solid #8D6A36;
+      outline: none;
+    }
+    input[type="range"].brass-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 9999px;
+      background: radial-gradient(circle at 35% 30%, #FCE5A8 0%, #C7964A 60%, #6D4C1E 100%);
+      border: 2px solid #F5E9D0;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+      cursor: pointer;
+    }
+
+    .fab-brass {
+      background: radial-gradient(circle at 35% 28%, #F8DF9F 0%, #C99748 52%, #7D5722 100%);
+      border: 2px solid #F2DBAA;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.6), inset 0 2px 4px rgba(255, 255, 255, 0.55);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .fab-brass:active { transform: scale(0.92) rotate(22deg); }
+
+    /* 隐藏风味副标时的规则 */
+    .hide-flavor .flavor-tag { display: none; }
+  </style>
+<style id="texture-layer">
+/* 木板：纵向拼板 + 横向木纹 + 烛光 */
+.tex .phone-frame{background:radial-gradient(ellipse at 50% 8%,rgba(255,176,80,.20),transparent 55%),
+ repeating-linear-gradient(90deg,transparent 0 99px,rgba(0,0,0,.65) 99px 101px,rgba(255,210,150,.07) 101px 102px),
+ url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27400%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.006%20.16%27%20numOctaves%3D%274%27%20seed%3D%275%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.55%200%200%200%200%200.34%200%200%200%200%200.17%200.9%200%200%200%20-0.36%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E"),linear-gradient(#2a1f18,#140f0d)!important}
+.tex .phone-frame::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:45;border-radius:inherit;
+ box-shadow:inset 0 0 70px 18px rgba(0,0,0,.55)}
+/* 羊皮纸：纤维、水渍、焦边、双线框 */
+.tex .parchment-card{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%20.55%27%20numOctaves%3D%273%27%20seed%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.36%200%200%200%200%200.23%200%200%200%200%200.09%200.75%200%200%200%20-0.30%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27320%27%20height%3D%27220%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.018%27%20numOctaves%3D%274%27%20seed%3D%278%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%200%200%200%200%200.27%200%200%200%200%200.08%201.1%200%200%200%20-0.44%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E"),linear-gradient(160deg,#f7ead0,#e9d5ab 60%,#dcc190)!important;
+ border-radius:7px 5px 8px 4px!important;border:1px solid #7a5524!important;
+ box-shadow:inset 0 0 0 3px rgba(247,234,208,.9),inset 0 0 0 4px rgba(150,112,58,.75),inset 0 0 26px rgba(105,62,18,.45),
+ 0 1px 0 #c9a368,0 3px 0 #6e4d24,0 10px 18px rgba(0,0,0,.55)!important}
+.tex .parchment-card:active{transform:translateY(2px)}
+/* 锻打铆钉 */
+.tex .rivet{width:9px;height:9px;box-shadow:0 1px 2px #000,inset 0 -1px 2px #3b2508,0 0 0 1px #5e421b}
+/* 拉丝黄铜 */
+.tex .fab-brass{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27120%27%20height%3D%27120%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.02%20.9%27%20numOctaves%3D%272%27%20seed%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%200.92%200%200%200%200%200.68%200.9%200%200%200%20-0.36%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E"),conic-gradient(from 30deg,#8a6128,#f6dc9a,#a87a35,#fff0bd,#8a6128,#d8ae60,#8a6128)!important;
+ border:2px solid #4a3218!important;box-shadow:inset 0 0 0 3px #e4c27d,inset 0 0 0 4px #6a4a1c,0 4px 0 #4a3218,0 12px 20px rgba(0,0,0,.6)!important}
+.tex .fab-brass:active{transform:translateY(3px)}
+.tex .bookmark-tab.active{background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.85%20.55%27%20numOctaves%3D%273%27%20seed%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.36%200%200%200%200%200.23%200%200%200%200%200.09%200.75%200%200%200%20-0.30%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E"),linear-gradient(#f4e6c9,#d9bd88)!important}
+/* 玻璃管高光 */
+.tex .brass-tube-track{height:10px;border:1.5px solid #8a6630;box-shadow:inset 0 2px 4px #000c,0 0 0 1px #3a2810,0 1px 0 2px #f2dbaa66}
+.tex .brass-tube-fill::after{top:1px;height:3px;background:linear-gradient(90deg,#fff9,#fff3)}
+#tex-toggle{position:fixed;right:10px;top:10px;z-index:999;padding:10px 14px;background:#2a201a;color:#f5d793;border:1px solid #b68b4c;border-radius:6px}
+</style>
+</head>
+<body class="workshop-backdrop">
+
+  <div class="phone-frame" id="app">
+    <!-- 模拟 Android 状态栏 -->
+    <div class="flex items-center justify-between px-5 pt-2.5 pb-1 text-[11px] text-[#CDB898]/75 tabular-nums select-none shrink-0">
+      <span>15:32</span>
+      <div class="flex items-center gap-1.5">
+        <button id="sim-toggle" class="px-1.5 py-0.5 rounded bg-[#2C221C] border border-[#B68B4C]/40 text-[10px] text-[#E2BE79] cursor-pointer">
+          模拟：开
+        </button>
+        <span>Wi-Fi</span>
+        <span class="inline-block w-4 h-2.5 border border-[#CDB898]/70 rounded-[2px] relative p-[1px]">
+          <span class="block h-full w-4/5 bg-[#CDB898]/85 rounded-[1px]"></span>
+        </span>
+      </div>
+    </div>
+
+    <!-- 顶栏：Alembic / 下载工坊 + 全局黄铜压力表 + 设置/铭谢按钮 -->
+    <header class="px-4 pt-2 pb-3 flex items-center justify-between border-b border-[#B68B4C]/30 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0"
+             style="background: radial-gradient(circle at 35% 30%, #463529, #1A1410); border: 1.5px solid #B68B4C;">
+          <svg viewBox="0 0 24 24" class="w-5 h-5" fill="none">
+            <path d="M9 3h6M10 3v4.5L5.2 15.2A3 3 0 0 0 7.8 19.7h8.4a3 3 0 0 0 2.6-4.5L14 7.5V3" stroke="#E2BE79" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M7.2 15h9.6l-1.4 3.2H8.6L7.2 15Z" fill="#2EC4B6" fill-opacity="0.85"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-serif-brand text-[16.5px] leading-tight font-bold tracking-wide text-[#F3E1BD] truncate">
+            Alembic · 下载工坊
+          </h1>
+          <p class="text-[10.5px] text-[#B99E7C] truncate">
+            Alchemy Download Workshop
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <!-- 全局黄铜压力表 -->
+        <div class="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#2A201A] border border-[#B68B4C]/65">
+          <span class="w-2 h-2 rounded-full bg-[#2EC4B6] shadow-[0_0_6px_#2EC4B6]" id="global-dot"></span>
+          <div class="leading-none">
+            <div class="text-[11.5px] font-semibold text-[#F1E4CA] tabular-nums" id="global-speed">0.0 MB/s</div>
+            <div class="text-[9px] text-[#B99E7C] flavor-tag">总流速</div>
+          </div>
+        </div>
+
+        <!-- 设置与工坊铭谢按钮 -->
+        <button id="open-settings" aria-label="设置与工坊铭谢"
+                class="w-9 h-9 rounded-full flex items-center justify-center bg-[#2A201A] border border-[#B68B4C]/65 text-[#E2BE79] hover:bg-[#3A2C23] active:scale-95 transition cursor-pointer">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- 严格标准术语筛选 Tab（5 项） -->
+    <nav class="px-4 py-2.5 flex items-center gap-1.5 overflow-x-auto shrink-0 no-scrollbar" id="filter-tabs">
+      <button data-filter="ALL" class="bookmark-tab active px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap cursor-pointer">全部</button>
+      <button data-filter="DOWNLOADING" class="bookmark-tab px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap cursor-pointer">下载中</button>
+      <button data-filter="PAUSED" class="bookmark-tab px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap cursor-pointer">已暂停</button>
+      <button data-filter="COMPLETED" class="bookmark-tab px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap cursor-pointer">已完成</button>
+      <button data-filter="FAILED" class="bookmark-tab px-3 py-1.5 rounded-full text-[12px] whitespace-nowrap cursor-pointer">失败</button>
+    </nav>
+
+    <!-- 任务卡片列表 -->
+    <main class="flex-1 overflow-y-auto scroll-area px-3.5 pb-24 space-y-3" id="task-list"></main>
+
+    <!-- 右下角黄铜齿轮 FAB -->
+    <button id="fab-add" aria-label="新建下载"
+            class="fab-brass absolute right-5 bottom-6 w-14 h-14 rounded-full flex items-center justify-center z-20 cursor-pointer">
+      <svg viewBox="0 0 24 24" class="w-7 h-7 text-[#2B1E16]" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <line x1="12" y1="5" x2="12" y2="19"></line>
+        <line x1="5" y1="12" x2="19" y2="12"></line>
+      </svg>
+    </button>
+
+    <!-- Toast -->
+    <div id="toast" class="pointer-events-none absolute left-1/2 -translate-x-1/2 bottom-24 px-4 py-2 rounded-full text-[12px] font-medium bg-[#2B1E16]/95 text-[#F1E4CA] border border-[#B68B4C] shadow-xl opacity-0 transition-opacity duration-200 z-50 whitespace-nowrap"></div>
+
+    <!-- 新建下载 Bottom Sheet（羊皮纸卷轴） -->
+    <div id="add-modal" class="hidden absolute inset-0 z-40 flex flex-col justify-end bg-black/65 backdrop-blur-[2px]">
+      <div class="parchment-card animate-sheet-up rounded-t-3xl rounded-b-none border-b-0 border-x-2 p-5 pb-7 text-[#2B1E16]">
+        <div class="w-12 h-1.5 rounded-full bg-[#9E7B48]/55 mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3.5">
+          <div>
+            <h2 class="font-serif-brand text-[17px] font-bold text-[#2B1E16]">新建下载</h2>
+            <p class="text-[11px] text-[#6E5A49] flavor-tag">填入链接，配置下载参数</p>
+          </div>
+          <button id="close-add-modal" class="w-8 h-8 rounded-full flex items-center justify-center bg-[#2B1E16]/10 text-[#2B1E16] cursor-pointer">✕</button>
+        </div>
+
+        <!-- 剪贴板识别条 -->
+        <div class="flex items-center justify-between px-3 py-2 mb-3 rounded-xl bg-[#2B1E16]/8 border border-[#B68B4C]/60">
+          <span class="text-[11.5px] text-[#4E3A2A] truncate">已识别剪贴板链接</span>
+          <button type="button" id="fill-clipboard-btn" class="px-2.5 py-1 rounded-lg bg-[#B68B4C] text-[#FFF8EA] text-[11px] font-semibold cursor-pointer shrink-0">填入</button>
+        </div>
+
+        <form id="add-task-form" class="space-y-3">
+          <div>
+            <label class="block text-[11.5px] font-semibold text-[#6E5A49] mb-1">下载链接</label>
+            <input id="input-url" type="url" required placeholder="粘贴 HTTP / HTTPS 链接…"
+                   class="w-full px-3 py-2 rounded-xl bg-[#FFF8EA] border border-[#B68B4C] text-[12.5px] text-[#2B1E16] focus:outline-none" />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11.5px] font-semibold text-[#6E5A49] mb-1">文件名</label>
+              <input id="input-name" type="text" placeholder="自动解析响应头"
+                     class="w-full px-3 py-2 rounded-xl bg-[#FFF8EA] border border-[#B68B4C] text-[12.5px] text-[#2B1E16] focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11.5px] font-semibold text-[#6E5A49] mb-1">保存路径</label>
+              <input id="input-path" type="text" value="Download/Alembic"
+                     class="w-full px-3 py-2 rounded-xl bg-[#FFF8EA]/70 border border-[#B68B4C]/80 text-[12px] text-[#4E3A2A] focus:outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-[11.5px] font-semibold text-[#6E5A49]" id="thread-label">并发线程：8</label>
+              <span class="text-[10.5px] text-[#6E5A49] tabular-nums">1 – 16 通道</span>
+            </div>
+            <input id="input-threads" type="range" min="1" max="16" value="8" class="brass-slider" />
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 pt-1.5">
+            <button type="button" id="cancel-add-btn"
+                    class="py-2.5 rounded-xl border border-[#8A6938] bg-[#E3D1AE] text-[#2B1E16] font-semibold text-[13.5px] cursor-pointer">
+              取消
+            </button>
+            <button type="submit"
+                    class="col-span-2 py-2.5 rounded-xl font-bold text-[14px] text-[#F9EED7] shadow-lg active:scale-[0.98] transition cursor-pointer"
+                    style="background: linear-gradient(180deg, #349B91 0%, #1C665E 100%); border: 1.5px solid #E2BE79;">
+              开始下载
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- 任务详情检视器 -->
+    <div id="detail-modal" class="hidden absolute inset-0 z-40 flex flex-col justify-end bg-black/72 backdrop-blur-[2px]">
+      <div class="parchment-card animate-sheet-up rounded-t-3xl rounded-b-none border-b-0 border-x-2 p-5 pb-6 text-[#2B1E16] max-h-[92%] overflow-y-auto scroll-area">
+        <div class="w-12 h-1.5 rounded-full bg-[#9E7B48]/55 mx-auto mb-3"></div>
+        <div class="flex items-start justify-between gap-3 mb-2">
+          <div class="min-w-0">
+            <h2 class="text-[15px] font-bold text-[#2B1E16] truncate" id="detail-filename">文件名</h2>
+            <p class="text-[11px] text-[#6E5A49] tabular-nums mt-0.5" id="detail-meta">0 MB / 0 MB</p>
+          </div>
+          <button id="close-detail-modal" class="w-8 h-8 rounded-full flex items-center justify-center bg-[#2B1E16]/10 text-[#2B1E16] shrink-0 cursor-pointer">✕</button>
+        </div>
+
+        <!-- 大药剂瓶 -->
+        <div class="flex flex-col items-center justify-center py-3 my-1 rounded-2xl bg-[#221A15]/95 border border-[#B68B4C]/70 relative">
+          <canvas id="detail-bottle-canvas" width="320" height="320" class="w-36 h-36"></canvas>
+          <div class="absolute top-3 right-3 text-right">
+            <div class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-block" id="detail-state-badge">下载中</div>
+            <div class="text-[10px] text-[#CDB898] mt-0.5 flavor-tag" id="detail-flavor-badge">灌注中</div>
+          </div>
+          <div class="text-[21px] font-bold font-serif-brand text-[#F3E1BD] tabular-nums -mt-1" id="detail-percent">62.4%</div>
+          <div class="text-[11px] text-[#C8B292] mt-0.5 px-3 text-center" id="detail-error-hint"></div>
+        </div>
+
+        <!-- 6 状态标准标签手动切换 -->
+        <div class="mt-3">
+          <p class="text-[11px] font-semibold text-[#6E5A49] mb-1.5">状态切换测试（动效 · 震动 · 音效）</p>
+          <div class="grid grid-cols-3 gap-1.5" id="state-test-buttons">
+            <button data-state="IDLE" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#5C8AB0]/60 bg-[#5C8AB0]/15 text-[#2B1E16] cursor-pointer">等待中</button>
+            <button data-state="DOWNLOADING" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#2EC4B6]/70 bg-[#2EC4B6]/20 text-[#194D47] cursor-pointer">下载中</button>
+            <button data-state="PAUSED" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#7A8B99]/70 bg-[#7A8B99]/20 text-[#2B1E16] cursor-pointer">已暂停</button>
+            <button data-state="COMPLETED" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#E5A93C]/80 bg-[#E5A93C]/25 text-[#5C3D0E] cursor-pointer">已完成</button>
+            <button data-state="FAILED" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#B23A32]/70 bg-[#B23A32]/15 text-[#7A1E18] cursor-pointer">下载失败</button>
+            <button data-state="RETRYING" class="py-1.5 rounded-lg text-[11.5px] font-semibold border border-[#4EA8DE]/70 bg-[#4EA8DE]/20 text-[#1B4965] cursor-pointer">正在重试…</button>
+          </div>
+        </div>
+
+        <!-- 16 通道 Bitfield 分片网格 -->
+        <div class="mt-3.5">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-semibold text-[#6E5A49]">分片进度（Bitfield · 16 通道）</span>
+            <span class="text-[10.5px] text-[#6E5A49] tabular-nums" id="detail-threads">8 通道并发</span>
+          </div>
+          <div class="grid grid-cols-8 gap-1.5 p-2 rounded-xl bg-[#241B16] border border-[#B68B4C]/60" id="bitfield-grid"></div>
+        </div>
+
+        <!-- 元信息 -->
+        <div class="mt-3 p-3 rounded-xl bg-[#FFF8EA]/75 border border-[#B68B4C]/55 text-[11px] space-y-1 text-[#4E3A2A] break-all">
+          <div><span class="font-semibold text-[#2B1E16]">来源链接：</span><span id="detail-url"></span></div>
+          <div><span class="font-semibold text-[#2B1E16]">保存路径：</span><span id="detail-path"></span></div>
+          <div><span class="font-semibold text-[#2B1E16]">SHA-256：</span><span class="tabular-nums" id="detail-sha"></span></div>
+        </div>
+
+        <!-- 底部操作栏 -->
+        <div class="grid grid-cols-4 gap-1.5 mt-3.5">
+          <button id="btn-open-file" class="py-2 rounded-xl bg-[#B68B4C] text-[#FFF8EA] text-[12px] font-semibold cursor-pointer">打开文件</button>
+          <button id="btn-copy-url" class="py-2 rounded-xl border border-[#8A6938] bg-[#E3D1AE] text-[#2B1E16] text-[12px] font-semibold cursor-pointer">复制链接</button>
+          <button id="btn-rename" class="py-2 rounded-xl border border-[#8A6938] bg-[#E3D1AE] text-[#2B1E16] text-[12px] font-semibold cursor-pointer">重命名</button>
+          <button id="btn-delete" class="py-2 rounded-xl border border-[#B23A32]/70 bg-[#B23A32]/15 text-[#8F241D] text-[12px] font-semibold cursor-pointer">删除</button>
+        </div>
+
+        <!-- 删除二次确认条（不使用 confirm()） -->
+        <div id="delete-confirm-bar" class="hidden mt-2.5 p-2.5 rounded-xl bg-[#B23A32]/12 border border-[#B23A32]/50 flex items-center justify-between gap-2">
+          <span class="text-[11.5px] font-semibold text-[#7A1E18]">确认删除任务与本地文件？</span>
+          <div class="flex gap-1.5 shrink-0">
+            <button id="cancel-delete-btn" class="px-2.5 py-1 rounded-lg bg-[#E3D1AE] text-[#2B1E16] text-[11px] font-semibold cursor-pointer">取消</button>
+            <button id="confirm-delete-btn" class="px-2.5 py-1 rounded-lg bg-[#B23A32] text-white text-[11px] font-semibold cursor-pointer">确认删除</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 设置与工坊铭谢 Sheet -->
+    <div id="settings-modal" class="hidden absolute inset-0 z-40 flex flex-col justify-end bg-black/70 backdrop-blur-[2px]">
+      <div class="parchment-card animate-sheet-up rounded-t-3xl rounded-b-none border-b-0 border-x-2 p-5 pb-7 text-[#2B1E16] max-h-[88%] overflow-y-auto scroll-area">
+        <div class="w-12 h-1.5 rounded-full bg-[#9E7B48]/55 mx-auto mb-3"></div>
+        <div class="flex items-center justify-between mb-3.5">
+          <h2 class="font-serif-brand text-[17px] font-bold">设置与工坊铭谢</h2>
+          <button id="close-settings-modal" class="w-8 h-8 rounded-full flex items-center justify-center bg-[#2B1E16]/10 cursor-pointer">✕</button>
+        </div>
+
+        <div class="space-y-2.5 mb-4">
+          <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FFF8EA]/75 border border-[#B68B4C]/60 cursor-pointer">
+            <div>
+              <div class="text-[13px] font-semibold">工坊音效（SoundPool）</div>
+              <div class="text-[10.5px] text-[#6E5A49]">拨杆、阀门、盖章与错误提示音（350ms 冷却）</div>
+            </div>
+            <input type="checkbox" id="toggle-sound" checked class="w-4 h-4 accent-[#2EC4B6]" />
+          </label>
+
+          <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FFF8EA]/75 border border-[#B68B4C]/60 cursor-pointer">
+            <div>
+              <div class="text-[13px] font-semibold">触感震动反馈（Haptic）</div>
+              <div class="text-[10.5px] text-[#6E5A49]">支持 Vibration API 的设备触发轻震</div>
+            </div>
+            <input type="checkbox" id="toggle-haptic" checked class="w-4 h-4 accent-[#2EC4B6]" />
+          </label>
+
+          <label class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-[#FFF8EA]/75 border border-[#B68B4C]/60 cursor-pointer">
+            <div>
+              <div class="text-[13px] font-semibold">炼金风味副文案</div>
+              <div class="text-[10.5px] text-[#6E5A49]">显示“灌注中 / 阀门已闭 / 凝结完成”等点缀标签</div>
+            </div>
+            <input type="checkbox" id="toggle-flavor" checked class="w-4 h-4 accent-[#B68B4C]" />
+          </label>
+        </div>
+
+        <div class="p-3.5 rounded-xl bg-[#2B1E16]/8 border border-[#B68B4C]/65">
+          <h3 class="font-serif-brand text-[13.5px] font-bold mb-2">工坊铭谢 / Credits</h3>
+          <ul class="text-[11px] text-[#4E3A2A] space-y-1.5 leading-relaxed">
+            <li>• <strong>Kenney Assets</strong> — 面板/纹理占位（CC0）</li>
+            <li>• <strong>ambientCG</strong> — 无缝纸张与橡木纹理参考（CC0）</li>
+            <li>• <strong>game-icons.net</strong> — 单色徽章与印章参考（CC BY 3.0）</li>
+            <li>• <strong>itch.io 独立素材包</strong> — 手绘药剂/黄铜分层包（按作者许可）</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================
+     * 1. 程序化手绘纹理生成器（离屏 Canvas）
+     * ============================================================
+     */
+    const ProceduralTextures = {
+      paperPattern: null,
+      glassHighlight: null,
+
+      getPaperPattern(ctx) {
+        if (this.paperPattern) return this.paperPattern;
+        const c = document.createElement("canvas");
+        c.width = 160;
+        c.height = 160;
+        const g = c.getContext("2d");
+        g.fillStyle = "#EFE2C6";
+        g.fillRect(0, 0, 160, 160);
+
+        // 纤维与斑点
+        for (let i = 0; i < 650; i++) {
+          const x = (i * 73) % 160;
+          const y = (i * 137) % 160;
+          const alpha = ((i % 9) / 9) * 0.08;
+          g.fillStyle = i % 2 === 0 ? `rgba(92, 64, 34, ${alpha})` : `rgba(255, 250, 238, ${alpha * 1.4})`;
+          g.fillRect(x, y, 1.5, 1.5);
+        }
+        for (let i = 0; i < 42; i++) {
+          const x = (i * 97) % 160;
+          const y = (i * 53) % 160;
+          g.strokeStyle = "rgba(110, 79, 35, 0.06)";
+          g.lineWidth = 0.8;
+          g.beginPath();
+          g.moveTo(x, y);
+          g.lineTo(x + 9, y + (i % 3 - 1) * 4);
+          g.stroke();
+        }
+        this.paperPattern = ctx.createPattern(c, "repeat");
+        return this.paperPattern;
+      }
+    };
+
+    function applyParchmentTextures() {
+      const c = document.createElement("canvas");
+      c.width = 140;
+      c.height = 140;
+      const g = c.getContext("2d");
+      for (let i = 0; i < 420; i++) {
+        const x = (i * 61) % 140;
+        const y = (i * 109) % 140;
+        g.fillStyle = i % 3 === 0 ? "rgba(74, 50, 24, 0.045)" : "rgba(255, 252, 242, 0.06)";
+        g.fillRect(x, y, 2, 1);
+      }
+      const dataUrl = c.toDataURL();
+      document.querySelectorAll(".parchment-card").forEach((el) => {
+        el.style.backgroundImage = `url("${dataUrl}"), linear-gradient(155deg, #F5E9D0 0%, #EDE0C2 55%, #E3CFA7 100%)`;
+        el.style.backgroundRepeat = "repeat, no-repeat";
+      });
+    }
+
+    /**
+     * ============================================================
+     * 2. Web Audio + Haptic 反馈管理器（350ms 冷却）
+     * ============================================================
+     */
+    const FeedbackManager = {
+      ctx: null,
+      soundEnabled: true,
+      hapticEnabled: true,
+      cooldowns: {},
+
+      ensureCtx() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+
+      passCooldown(key, ms = 350) {
+        const now = performance.now();
+        if (this.cooldowns[key] && now - this.cooldowns[key] < ms) return false;
+        this.cooldowns[key] = now;
+        return true;
+      },
+
+      vibrate(pattern) {
+        if (!this.hapticEnabled || !navigator.vibrate) return;
+        try { navigator.vibrate(pattern); } catch (_) {}
+      },
+
+      trigger(type) {
+        if (!this.passCooldown(type, 350)) return;
+        const ctx = this.soundEnabled ? this.ensureCtx() : null;
+        const now = ctx ? ctx.currentTime : 0;
+
+        if (type === "click") {
+          this.vibrate(12);
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(540, now);
+          osc.frequency.exponentialRampToValueAtTime(140, now + 0.06);
+          gain.gain.setValueAtTime(0.13, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.07);
+        } else if (type === "valve") {
+          this.vibrate(25);
+          if (!ctx) return;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(180, now);
+          osc.frequency.exponentialRampToValueAtTime(58, now + 0.14);
+          gain.gain.setValueAtTime(0.2, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now); osc.stop(now + 0.16);
+        } else if (type === "stamp") {
+          this.vibrate([35, 20, 20]);
+          if (!ctx) return;
+          const thud = ctx.createOscillator();
+          const tg = ctx.createGain();
+          thud.type = "sine";
+          thud.frequency.setValueAtTime(135, now);
+          thud.frequency.exponentialRampToValueAtTime(42, now + 0.16);
+          tg.gain.setValueAtTime(0.26, now);
+          tg.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          thud.connect(tg); tg.connect(ctx.destination);
+          thud.start(now); thud.stop(now + 0.19);
+
+          const chime = ctx.createOscillator();
+          const cg = ctx.createGain();
+          chime.type = "sine";
+          chime.frequency.setValueAtTime(880, now + 0.04);
+          cg.gain.setValueAtTime(0.08, now + 0.04);
+          cg.gain.exponentialRampToValueAtTime(0.001, now + 0.42);
+          chime.connect(cg); cg.connect(ctx.destination);
+          chime.start(now + 0.04); chime.stop(now + 0.44);
+        } else if (type === "error") {
+          this.vibrate([50, 40, 50]);
+          if (!ctx) return;
+          [240, 175].forEach((f, idx) => {
+            const osc = ctx.createOscillator();
+            const g = ctx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(f, now + idx * 0.09);
+            g.gain.setValueAtTime(0.065, now + idx * 0.09);
+            g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.12);
+            osc.connect(g); g.connect(ctx.destination);
+            osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.13);
+          });
+        } else if (type === "steam") {
+          this.vibrate(18);
+          if (!ctx) return;
+          const bufferSize = ctx.sampleRate * 0.14;
+          const buf = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          const src = ctx.createBufferSource();
+          src.buffer = buf;
+          const filter = ctx.createBiquadFilter();
+          filter.type = "bandpass";
+          filter.frequency.value = 1800;
+          const g = ctx.createGain();
+          g.gain.value = 0.11;
+          src.connect(filter); filter.connect(g); g.connect(ctx.destination);
+          src.start(now);
+        }
+      }
+    };
+
+    /**
+     * ============================================================
+     * 3. 状态定义与 4 条预置样本任务
+     * ============================================================
+     */
+    const STATE_META = {
+      IDLE:        { label: "等待中",   flavor: "队列静置", color: "#5C8AB0", dark: "#33526C", badge: "bg-[#5C8AB0]/20 text-[#9AC6EC] border-[#5C8AB0]/60" },
+      DOWNLOADING: { label: "下载中",   flavor: "灌注中",   color: "#2EC4B6", dark: "#177068", badge: "bg-[#2EC4B6]/20 text-[#66E5D8] border-[#2EC4B6]/60" },
+      PAUSED:      { label: "已暂停",   flavor: "阀门已闭", color: "#7A8B99", dark: "#4A5660", badge: "bg-[#7A8B99]/20 text-[#C3CFD9] border-[#7A8B99]/60" },
+      COMPLETED:   { label: "已完成",   flavor: "凝结完成", color: "#E5A93C", dark: "#9C6D1A", badge: "bg-[#E5A93C]/25 text-[#FAD27D] border-[#E5A93C]/70" },
+      FAILED:      { label: "下载失败", flavor: "点击重试", color: "#B23A32", dark: "#6B1D18", badge: "bg-[#B23A32]/25 text-[#F28C85] border-[#B23A32]/70" },
+      RETRYING:    { label: "正在重试…", flavor: "重新点火", color: "#4EA8DE", dark: "#24668E", badge: "bg-[#4EA8DE]/25 text-[#9BD4F7] border-[#4EA8DE]/70" }
+    };
+
+    let tasks = [
+      {
+        id: "t1",
+        name: "ubuntu-24.04-desktop.iso",
+        url: "https://fsn1-speed.hetzner.com/1GB.bin",
+        path: "Download/Alembic",
+        totalMB: 3020,
+        downloadedMB: 1884.5,
+        speedMBs: 14.2,
+        threads: 12,
+        state: "DOWNLOADING",
+        errorCode: "",
+        sha256: "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+        justStamped: false,
+        justShook: false
+      },
+      {
+        id: "t2",
+        name: "alembic-textures-pack.zip",
+        url: "http://speedtest.tele2.net/1GB.zip",
+        path: "Download/Alembic",
+        totalMB: 1024,
+        downloadedMB: 419.8,
+        speedMBs: 0,
+        threads: 8,
+        state: "PAUSED",
+        errorCode: "",
+        sha256: "4b227777d4dd1fc61c6f884f48641d02b4d121d3fd328cb08b5531fcacdabf8a",
+        justStamped: false,
+        justShook: false
+      },
+      {
+        id: "t3",
+        name: "medieval-sfx-bundle.7z",
+        url: "https://proof.ovh.net/files/1Gb.dat",
+        path: "Download/Alembic",
+        totalMB: 640,
+        downloadedMB: 640,
+        speedMBs: 0,
+        threads: 8,
+        state: "COMPLETED",
+        errorCode: "",
+        sha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        justStamped: false,
+        justShook: false
+      },
+      {
+        id: "t4",
+        name: "private-mirror-snapshot.bin",
+        url: "https://cdn.example.invalid/restricted/snapshot.bin",
+        path: "Download/Alembic",
+        totalMB: 1024,
+        downloadedMB: 196.6,
+        speedMBs: 0,
+        threads: 4,
+        state: "FAILED",
+        errorCode: "HTTP 403 · 权限被拒",
+        sha256: "2c26b46b68ffc68ff99b453c1d30413413422d706483bfa0f98a5e886266e7ae",
+        justStamped: false,
+        justShook: false
+      }
+    ];
+
+    let activeFilter = "ALL";
+    let selectedTaskId = null;
+    let simulationRunning = true;
+
+    const BUBBLES = Array.from({ length: 12 }, (_, i) => ({
+      x: 0.25 + ((i * 37) % 50) / 100,
+      speed: 0.55 + ((i * 19) % 45) / 100,
+      radius: 1.4 + ((i * 13) % 24) / 10,
+      offset: (i * 0.19) % 1
+    }));
+
+    function formatSize(mb) {
+      if (mb >= 1024) return (mb / 1024).toFixed(2) + " GB";
+      return mb.toFixed(0) + " MB";
+    }
+
+    function formatETA(task) {
+      if (task.state !== "DOWNLOADING" || task.speedMBs <= 0.1) return "--";
+      const s = Math.max(0, (task.totalMB - task.downloadedMB) / task.speedMBs);
+      if (s < 60) return Math.ceil(s) + "s";
+      return `${Math.floor(s / 60)}m${Math.floor(s % 60).toString().padStart(2, "0")}s`;
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("opacity-0");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add("opacity-0"), 1900);
+    }
+
+    /**
+     * ============================================================
+     * 4. 分层药剂瓶 Canvas 绘制（瓶底阴影 + 波浪液体 + 气泡 + 玻璃高光）
+     * ============================================================
+     */
+    function drawPotionBottle(canvas, task, timeSec) {
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      const w = canvas.width;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const meta = STATE_META[task.state] || STATE_META.IDLE;
+      const progress = task.state === "COMPLETED" ? 1 : Math.max(0, Math.min(1, task.downloadedMB / task.totalMB));
+      const cx = w * 0.5;
+      const scale = w / 120;
+
+      function traceInner() {
+        ctx.beginPath();
+        ctx.moveTo(cx - 10 * scale, 26 * scale);
+        ctx.lineTo(cx - 10 * scale, 43 * scale);
+        ctx.bezierCurveTo(cx - 38 * scale, 50 * scale, cx - 44 * scale, 84 * scale, cx - 28 * scale, 102 * scale);
+        ctx.quadraticCurveTo(cx, 111 * scale, cx + 28 * scale, 102 * scale);
+        ctx.bezierCurveTo(cx + 44 * scale, 84 * scale, cx + 38 * scale, 50 * scale, cx + 10 * scale, 43 * scale);
+        ctx.lineTo(cx + 10 * scale, 26 * scale);
+        ctx.closePath();
+      }
+
+      // Layer 1: 瓶底阴影
+      ctx.save();
+      traceInner();
+      const backGrad = ctx.createRadialGradient(cx - 8 * scale, 72 * scale, 6 * scale, cx, 72 * scale, 46 * scale);
+      backGrad.addColorStop(0, "rgba(46, 36, 29, 0.94)");
+      backGrad.addColorStop(1, "rgba(16, 11, 9, 0.99)");
+      ctx.fillStyle = backGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Layer 2 & 3: 波浪裁切液体 + 气泡
+      if (progress > 0.005) {
+        ctx.save();
+        traceInner();
+        ctx.clip();
+
+        const bottomY = 107 * scale;
+        const topLimitY = 30 * scale;
+        const liquidTopY = bottomY - (bottomY - topLimitY) * progress;
+        const flowing = task.state === "DOWNLOADING" || task.state === "RETRYING";
+        const amp = (progress > 0.02 && progress < 0.98 && flowing) ? 3.2 * scale : (progress > 0.02 && progress < 0.98 ? 0.6 * scale : 0);
+        const phase = timeSec * (task.state === "RETRYING" ? 7.8 : 4.2);
+
+        ctx.beginPath();
+        ctx.moveTo(0, h);
+        ctx.lineTo(0, liquidTopY);
+        for (let x = 0; x <= w; x += 4 * scale) {
+          ctx.lineTo(x, liquidTopY + Math.sin((x / (22 * scale)) + phase) * amp);
+        }
+        ctx.lineTo(w, h);
+        ctx.closePath();
+
+        const liqGrad = ctx.createLinearGradient(0, liquidTopY, 0, bottomY);
+        liqGrad.addColorStop(0, meta.color);
+        liqGrad.addColorStop(1, meta.dark);
+        ctx.fillStyle = liqGrad;
+        ctx.fill();
+
+        if (progress > 0.02 && progress < 0.98) {
+          ctx.beginPath();
+          for (let x = 0; x <= w; x += 4 * scale) {
+            const y = liquidTopY + Math.sin((x / (22 * scale)) + phase) * amp;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.strokeStyle = "rgba(255, 255, 255, 0.55)";
+          ctx.lineWidth = 1.6 * scale;
+          ctx.stroke();
+        }
+
+        if (flowing || task.state === "COMPLETED") {
+          const liqH = Math.max(8 * scale, bottomY - liquidTopY);
+          const mult = task.state === "COMPLETED" ? 0.25 : 1;
+          BUBBLES.forEach((b) => {
+            const life = (timeSec * 0.42 * b.speed * mult + b.offset) % 1;
+            const bx = cx + (b.x - 0.5) * 62 * scale + Math.sin(life * Math.PI * 2 + b.offset * 10) * 3 * scale;
+            const by = bottomY - life * liqH;
+            const alpha = life < 0.15 ? life / 0.15 : (life > 0.8 ? (1 - life) / 0.2 : 1);
+            ctx.beginPath();
+            ctx.arc(bx, by, b.radius * scale, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(255, 250, 235, ${alpha * 0.55})`;
+            ctx.fill();
+          });
+        }
+        ctx.restore();
+      }
+
+      // Layer 4: 黄铜瓶塞 + 玻璃边框 + 高光
+      ctx.save();
+      ctx.fillStyle = "#8C6239";
+      ctx.beginPath();
+      ctx.roundRect(cx - 9 * scale, 10 * scale, 18 * scale, 13 * scale, 2.5 * scale);
+      ctx.fill();
+      ctx.strokeStyle = "#4A3118";
+      ctx.lineWidth = 1.2 * scale;
+      ctx.stroke();
+
+      ctx.fillStyle = "#D4AE6A";
+      ctx.beginPath();
+      ctx.roundRect(cx - 14 * scale, 21 * scale, 28 * scale, 6 * scale, 3 * scale);
+      ctx.fill();
+      ctx.strokeStyle = "#6E4F23";
+      ctx.lineWidth = 1.2 * scale;
+      ctx.stroke();
+
+      traceInner();
+      ctx.strokeStyle = "#D7B26B";
+      ctx.lineWidth = 2.4 * scale;
+      ctx.stroke();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - 21 * scale, 56 * scale);
+      ctx.quadraticCurveTo(cx - 32 * scale, 74 * scale, cx - 22 * scale, 92 * scale);
+      ctx.strokeStyle = "rgba(255, 252, 240, 0.55)";
+      ctx.lineWidth = 3 * scale;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /**
+     * ============================================================
+     * 5. 状态切换与列表渲染
+     * ============================================================
+     */
+    function setTaskState(taskId, newState) {
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) return;
+
+      task.justStamped = false;
+      task.justShook = false;
+
+      if (newState === "RETRYING") {
+        task.state = "RETRYING";
+        task.errorCode = "";
+        FeedbackManager.trigger("steam");
+        showToast(`正在重试：${task.name}`);
+        renderList();
+        if (selectedTaskId === task.id) updateDetailModal(task);
+        setTimeout(() => {
+          if (task.state === "RETRYING") {
+            task.state = "DOWNLOADING";
+            task.speedMBs = 9 + Math.random() * 8;
+            renderList();
+            if (selectedTaskId === task.id) updateDetailModal(task);
+          }
+        }, 720);
+        return;
+      }
+
+      task.state = newState;
+      if (newState === "DOWNLOADING") {
+        if (task.downloadedMB >= task.totalMB) task.downloadedMB = task.totalMB * 0.25;
+        task.speedMBs = 9 + Math.random() * 9;
+        task.errorCode = "";
+        FeedbackManager.trigger("click");
+      } else if (newState === "PAUSED") {
+        task.speedMBs = 0;
+        FeedbackManager.trigger("valve");
+      } else if (newState === "COMPLETED") {
+        task.downloadedMB = task.totalMB;
+        task.speedMBs = 0;
+        task.errorCode = "";
+        task.justStamped = true;
+        FeedbackManager.trigger("stamp");
+      } else if (newState === "FAILED") {
+        task.speedMBs = 0;
+        task.errorCode = task.errorCode || "HTTP 403 · 权限被拒";
+        task.justShook = true;
+        FeedbackManager.trigger("error");
+      } else if (newState === "IDLE") {
+        task.downloadedMB = 0;
+        task.speedMBs = 0;
+        task.errorCode = "";
+        FeedbackManager.trigger("click");
+      }
+
+      renderList();
+      if (selectedTaskId === task.id) updateDetailModal(task);
+    }
+
+    function buildRightAction(task) {
+      if (task.state === "COMPLETED") {
+        return `
+          <button data-action="open" data-id="${task.id}" aria-label="打开文件"
+                  class="w-12 h-12 flex items-center justify-center cursor-pointer ${task.justStamped ? "animate-stamp-slam" : ""}">
+            <svg viewBox="0 0 48 48" class="w-11 h-11 drop-shadow-md">
+              <circle cx="24" cy="24" r="20" fill="#B87E21" stroke="#F4D388" stroke-width="2"/>
+              <circle cx="24" cy="24" r="14.5" fill="#E5A93C" stroke="#7A4F10" stroke-width="1.2" stroke-dasharray="3 2"/>
+              <path d="M16 24.5l5 5 11-11" fill="none" stroke="#3D2606" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>`;
+      }
+      if (task.state === "FAILED") {
+        return `
+          <button data-action="retry" data-id="${task.id}" aria-label="重试"
+                  class="w-12 h-12 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition">
+            <svg viewBox="0 0 48 48" class="w-11 h-11 drop-shadow-md">
+              <path d="M24 5l17 31H7L24 5Z" fill="#B23A32" stroke="#F2A39D" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="24" y1="16" x2="24" y2="27" stroke="#F9EED7" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="24" cy="31.5" r="2" fill="#F9EED7"/>
+            </svg>
+          </button>`;
+      }
+      const angle = (task.state === "DOWNLOADING" || task.state === "RETRYING") ? 28 : (task.state === "PAUSED" ? -28 : 0);
+      const gearCls = task.state === "RETRYING" ? "gear-fast" : (task.state === "DOWNLOADING" ? "gear-spinning" : "");
+      return `
+        <button data-action="toggle" data-id="${task.id}" aria-label="${task.state === "DOWNLOADING" ? "暂停" : "开始"}"
+                class="w-12 h-12 rounded-xl flex items-center justify-center bg-[#2B1E16]/10 border border-[#B68B4C]/55 active:scale-95 transition cursor-pointer">
+          <svg viewBox="0 0 44 44" class="w-9 h-9">
+            <g class="${gearCls}" style="transform-origin: 22px 22px;">
+              <circle cx="22" cy="22" r="10.5" fill="#9E763B" stroke="#4D3516" stroke-width="1.2"/>
+              <circle cx="22" cy="22" r="4.5" fill="#E6D2AE"/>
+              <path d="M22 6v4M22 34v4M6 22h4M34 22h4M10.7 10.7l2.8 2.8M30.5 30.5l2.8 2.8M33.3 10.7l-2.8 2.8M13.5 30.5l-2.8 2.8"
+                    stroke="#7D5A28" stroke-width="3.2" stroke-linecap="round"/>
+            </g>
+            <g class="lever-arm" style="transform: rotate(${angle}deg);">
+              <line x1="22" y1="22" x2="22" y2="8" stroke="#3B2613" stroke-width="3" stroke-linecap="round"/>
+              <circle cx="22" cy="7.5" r="3.8" fill="#E5A93C" stroke="#5A3B12" stroke-width="1.2"/>
+            </g>
+          </svg>
+        </button>`;
+    }
+
+    function renderList() {
+      const container = document.getElementById("task-list");
+      const filtered = tasks.filter((t) => activeFilter === "ALL" || t.state === activeFilter);
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-16 px-6 text-[#B99E7C]">
+            <p class="font-serif-brand text-[16px] text-[#E2BE79] mb-1">暂无下载任务</p>
+            <p class="text-[12px] opacity-85 flavor-tag">工坊静默中，投入链接开始下载</p>
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((task) => {
+        const meta = STATE_META[task.state] || STATE_META.IDLE;
+        const pct = task.state === "COMPLETED" ? 100 : Math.min(100, (task.downloadedMB / task.totalMB) * 100);
+        const statusLine = task.state === "FAILED"
+          ? `${meta.label} · ${task.errorCode || "网络异常"}`
+          : `${meta.label} · ${pct.toFixed(1)}%`;
+        const rightMeta = task.state === "DOWNLOADING"
+          ? `${task.speedMBs.toFixed(1)} MB/s · 剩 ${formatETA(task)}`
+          : (task.state === "FAILED" ? "点击重试" : meta.label);
+
+        return `
+          <article class="parchment-card rounded-2xl p-3 flex items-center gap-2.5 ${task.justShook ? "animate-shake" : ""}" data-card-id="${task.id}">
+            <span class="rivet rivet-tl"></span><span class="rivet rivet-tr"></span>
+            <span class="rivet rivet-bl"></span><span class="rivet rivet-br"></span>
+
+            <button data-action="detail" data-id="${task.id}" class="shrink-0 w-14 h-14 flex items-center justify-center cursor-pointer">
+              <canvas class="potion-canvas w-14 h-14" data-task-id="${task.id}" width="112" height="112"></canvas>
+            </button>
+
+            <div data-action="detail" data-id="${task.id}" class="flex-1 min-w-0 cursor-pointer py-0.5">
+              <div class="flex items-center justify-between gap-1.5 mb-1">
+                <h3 class="text-[13.5px] font-bold text-[#2B1E16] truncate">${task.name}</h3>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-[#2B1E16]/8 text-[#6E5A49] shrink-0 flavor-tag">${meta.flavor}</span>
+              </div>
+
+              <div class="brass-tube-track mb-1.5">
+                <div class="brass-tube-fill" style="width: ${pct}%; background: linear-gradient(90deg, ${meta.dark}, ${meta.color});"></div>
+              </div>
+
+              <div class="flex items-center justify-between text-[10.5px] text-[#6E5A49] tabular-nums">
+                <span class="truncate">${formatSize(task.downloadedMB)} / ${formatSize(task.totalMB)} · ${statusLine}</span>
+                <span class="font-semibold shrink-0 ml-1" style="color: ${meta.dark};">${rightMeta}</span>
+              </div>
+            </div>
+
+            <div class="shrink-0">${buildRightAction(task)}</div>
+          </article>`;
+      }).join("");
+
+      applyParchmentTextures();
+    }
+
+    /**
+     * ============================================================
+     * 6. 详情检视器与操作
+     * ============================================================
+     */
+    function updateDetailModal(task) {
+      if (!task) return;
+      const meta = STATE_META[task.state] || STATE_META.IDLE;
+      const pct = task.state === "COMPLETED" ? 100 : Math.min(100, (task.downloadedMB / task.totalMB) * 100);
+
+      document.getElementById("detail-filename").textContent = task.name;
+      document.getElementById("detail-meta").textContent =
+        `${formatSize(task.downloadedMB)} / ${formatSize(task.totalMB)}${task.state === "DOWNLOADING" ? ` · ${task.speedMBs.toFixed(1)} MB/s` : ""}`;
+      document.getElementById("detail-percent").textContent = `${pct.toFixed(1)}%`;
+      document.getElementById("detail-threads").textContent = `${task.threads} 通道并发`;
+      document.getElementById("detail-url").textContent = task.url;
+      document.getElementById("detail-path").textContent = `${task.path}/${task.name}`;
+      document.getElementById("detail-sha").textContent = task.sha256;
+
+      const badge = document.getElementById("detail-state-badge");
+      badge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-bold border inline-block ${meta.badge}`;
+      badge.textContent = meta.label;
+      document.getElementById("detail-flavor-badge").textContent = meta.flavor;
+      document.getElementById("detail-error-hint").textContent =
+        task.state === "FAILED" ? `${task.errorCode || "HTTP 403 · 权限被拒"} — 链接可能已过期，建议重新获取或重试` : "";
+
+      const grid = document.getElementById("bitfield-grid");
+      grid.innerHTML = Array.from({ length: 16 }, (_, idx) => {
+        const chunkEnd = ((idx + 1) / 16) * 100;
+        const chunkStart = (idx / 16) * 100;
+        let fillPct = 0;
+        if (pct >= chunkEnd) fillPct = 100;
+        else if (pct > chunkStart) fillPct = ((pct - chunkStart) / (100 / 16)) * 100;
+        return `
+          <div class="h-5 rounded bg-[#140F0D] border border-[#8A6938]/60 overflow-hidden flex flex-col justify-end">
+            <div style="height:${fillPct}%; background:linear-gradient(180deg,${meta.color},${meta.dark}); transition:height 0.35s ease;"></div>
+          </div>`;
+      }).join("");
+    }
+
+    function openDetailModal(id) {
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return;
+      selectedTaskId = id;
+      document.getElementById("delete-confirm-bar").classList.add("hidden");
+      updateDetailModal(task);
+      document.getElementById("detail-modal").classList.remove("hidden");
+      FeedbackManager.trigger("click");
+    }
+
+    /**
+     * ============================================================
+     * 7. 事件绑定与主循环
+     * ============================================================
+     */
+    document.getElementById("task-list").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-action]");
+      if (!btn) return;
+      const { action, id } = btn.dataset;
+      const task = tasks.find((t) => t.id === id);
+      if (!task) return;
+      if (action === "toggle") setTaskState(id, task.state === "DOWNLOADING" ? "PAUSED" : "DOWNLOADING");
+      else if (action === "retry") setTaskState(id, "RETRYING");
+      else openDetailModal(id);
+    });
+
+    document.getElementById("filter-tabs").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-filter]");
+      if (!btn) return;
+      activeFilter = btn.dataset.filter;
+      document.querySelectorAll(".bookmark-tab").forEach((el) => el.classList.toggle("active", el === btn));
+      FeedbackManager.trigger("click");
+      renderList();
+    });
+
+    document.getElementById("sim-toggle").addEventListener("click", () => {
+      simulationRunning = !simulationRunning;
+      document.getElementById("sim-toggle").textContent = simulationRunning ? "模拟：开" : "模拟：关";
+      showToast(simulationRunning ? "实时进度模拟已开启" : "实时进度模拟已暂停");
+    });
+
+    // 新建下载弹窗
+    const addModal = document.getElementById("add-modal");
+    document.getElementById("fab-add").addEventListener("click", () => { addModal.classList.remove("hidden"); FeedbackManager.trigger("click"); });
+    document.getElementById("close-add-modal").addEventListener("click", () => addModal.classList.add("hidden"));
+    document.getElementById("cancel-add-btn").addEventListener("click", () => addModal.classList.add("hidden"));
+    addModal.addEventListener("click", (e) => { if (e.target === addModal) addModal.classList.add("hidden"); });
+
+    document.getElementById("fill-clipboard-btn").addEventListener("click", () => {
+      document.getElementById("input-url").value = "https://fsn1-speed.hetzner.com/1GB.bin";
+      document.getElementById("input-name").value = "hetzner-1GB.bin";
+      FeedbackManager.trigger("click");
+      showToast("已填入剪贴板链接");
+    });
+
+    const threadSlider = document.getElementById("input-threads");
+    threadSlider.addEventListener("input", () => {
+      document.getElementById("thread-label").textContent = `并发线程：${threadSlider.value}`;
+    });
+
+    document.getElementById("add-task-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const url = document.getElementById("input-url").value.trim();
+      const name = document.getElementById("input-name").value.trim() || "download-file.bin";
+      const path = document.getElementById("input-path").value.trim() || "Download/Alembic";
+      const threads = parseInt(threadSlider.value, 10) || 8;
+      tasks.unshift({
+        id: "t-" + Date.now(),
+        name, url, path,
+        totalMB: 1024,
+        downloadedMB: 0,
+        speedMBs: 9 + threads * 0.7,
+        threads,
+        state: "DOWNLOADING",
+        errorCode: "",
+        sha256: "74f81ee162d9e5785462d137f9e17892e9473367238a0b98d82f1b4c2d5c1a01",
+        justStamped: false,
+        justShook: false
+      });
+      addModal.classList.add("hidden");
+      activeFilter = "ALL";
+      document.querySelectorAll(".bookmark-tab").forEach((el) => el.classList.toggle("active", el.dataset.filter === "ALL"));
+      FeedbackManager.trigger("click");
+      showToast(`已开始下载：${name}`);
+      renderList();
+    });
+
+    // 详情弹窗
+    const detailModal = document.getElementById("detail-modal");
+    document.getElementById("close-detail-modal").addEventListener("click", () => { detailModal.classList.add("hidden"); selectedTaskId = null; });
+    detailModal.addEventListener("click", (e) => { if (e.target === detailModal) { detailModal.classList.add("hidden"); selectedTaskId = null; } });
+    document.getElementById("state-test-buttons").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-state]");
+      if (btn && selectedTaskId) setTaskState(selectedTaskId, btn.dataset.state);
+    });
+
+    document.getElementById("btn-open-file").addEventListener("click", () => {
+      const t = tasks.find((x) => x.id === selectedTaskId);
+      if (t) showToast(t.state === "COMPLETED" ? `正在打开 ${t.name}` : "文件尚未下载完成");
+    });
+    document.getElementById("btn-copy-url").addEventListener("click", () => {
+      const t = tasks.find((x) => x.id === selectedTaskId);
+      if (!t) return;
+      const ta = document.createElement("textarea");
+      ta.value = t.url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      showToast("已复制下载链接");
+    });
+    document.getElementById("btn-rename").addEventListener("click", () => {
+      const t = tasks.find((x) => x.id === selectedTaskId);
+      if (!t) return;
+      const parts = t.name.split(".");
+      t.name = parts.length > 1 ? `${parts[0]}-renamed.${parts.slice(1).join(".")}` : `${t.name}-renamed`;
+      updateDetailModal(t);
+      renderList();
+      showToast("已重命名文件");
+    });
+    document.getElementById("btn-delete").addEventListener("click", () => {
+      document.getElementById("delete-confirm-bar").classList.remove("hidden");
+    });
+    document.getElementById("cancel-delete-btn").addEventListener("click", () => {
+      document.getElementById("delete-confirm-bar").classList.add("hidden");
+    });
+    document.getElementById("confirm-delete-btn").addEventListener("click", () => {
+      tasks = tasks.filter((x) => x.id !== selectedTaskId);
+      detailModal.classList.add("hidden");
+      selectedTaskId = null;
+      renderList();
+      showToast("已删除任务");
+    });
+
+    // 设置与铭谢弹窗
+    const settingsModal = document.getElementById("settings-modal");
+    document.getElementById("open-settings").addEventListener("click", () => { settingsModal.classList.remove("hidden"); FeedbackManager.trigger("click"); });
+    document.getElementById("close-settings-modal").addEventListener("click", () => settingsModal.classList.add("hidden"));
+    settingsModal.addEventListener("click", (e) => { if (e.target === settingsModal) settingsModal.classList.add("hidden"); });
+
+    document.getElementById("toggle-sound").addEventListener("change", (e) => { FeedbackManager.soundEnabled = e.target.checked; });
+    document.getElementById("toggle-haptic").addEventListener("change", (e) => { FeedbackManager.hapticEnabled = e.target.checked; });
+    document.getElementById("toggle-flavor").addEventListener("change", (e) => {
+      document.getElementById("app").classList.toggle("hide-flavor", !e.target.checked);
+    });
+
+    // 实时下载进度模拟
+    setInterval(() => {
+      let totalSpeed = 0;
+      let needFullRender = false;
+
+      tasks.forEach((task) => {
+        if (task.state === "DOWNLOADING") {
+          totalSpeed += task.speedMBs;
+          if (simulationRunning) {
+            task.speedMBs = Math.max(4.5, Math.min(26, task.speedMBs + (Math.random() - 0.5) * 1.8));
+            task.downloadedMB += task.speedMBs * 0.45;
+            if (task.downloadedMB >= task.totalMB) {
+              task.downloadedMB = task.totalMB;
+              task.speedMBs = 0;
+              task.state = "COMPLETED";
+              task.justStamped = true;
+              FeedbackManager.trigger("stamp");
+              showToast(`已完成：${task.name}`);
+              needFullRender = true;
+            }
+          }
+        }
+      });
+
+      document.getElementById("global-speed").textContent = `${totalSpeed.toFixed(1)} MB/s`;
+      const dot = document.getElementById("global-dot");
+      dot.style.background = totalSpeed > 0 ? "#2EC4B6" : "#7A8B99";
+      dot.style.boxShadow = totalSpeed > 0 ? "0 0 6px #2EC4B6" : "none";
+
+      if (needFullRender) {
+        renderList();
+      } else {
+        tasks.forEach((task) => {
+          const card = document.querySelector(`[data-card-id="${task.id}"]`);
+          if (!card) return;
+          const meta = STATE_META[task.state];
+          const pct = task.state === "COMPLETED" ? 100 : Math.min(100, (task.downloadedMB / task.totalMB) * 100);
+          const bar = card.querySelector(".brass-tube-fill");
+          if (bar) bar.style.width = `${pct}%`;
+          const nums = card.querySelectorAll(".tabular-nums span");
+          if (nums[0]) {
+            const statusLine = task.state === "FAILED" ? `${meta.label} · ${task.errorCode || "HTTP 403 · 权限被拒"}` : `${meta.label} · ${pct.toFixed(1)}%`;
+            nums[0].textContent = `${formatSize(task.downloadedMB)} / ${formatSize(task.totalMB)} · ${statusLine}`;
+          }
+          if (nums[1]) {
+            nums[1].textContent = task.state === "DOWNLOADING"
+              ? `${task.speedMBs.toFixed(1)} MB/s · 剩 ${formatETA(task)}`
+              : (task.state === "FAILED" ? "点击重试" : meta.label);
+          }
+        });
+      }
+
+      if (selectedTaskId) {
+        const sel = tasks.find((t) => t.id === selectedTaskId);
+        if (sel) updateDetailModal(sel);
+      }
+    }, 450);
+
+    function animateLoop(now) {
+      const t = now / 1000;
+      document.querySelectorAll(".potion-canvas").forEach((canvas) => {
+        const task = tasks.find((x) => x.id === canvas.dataset.taskId);
+        if (task) drawPotionBottle(canvas, task, t);
+      });
+      if (selectedTaskId) {
+        const dc = document.getElementById("detail-bottle-canvas");
+        const task = tasks.find((x) => x.id === selectedTaskId);
+        if (task && dc) drawPotionBottle(dc, task, t);
+      }
+      requestAnimationFrame(animateLoop);
+    }
+
+    window.onload = function () {
+      renderList();
+      requestAnimationFrame(animateLoop);
+    };
+  </script>
+<button id="tex-toggle" onclick="const on=document.documentElement.classList.toggle('tex');this.textContent=on?'材质：开':'材质：关'">材质：开</button>
+</body>
+</html>

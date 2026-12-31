@@ -1,168 +1,134 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  任务卡（炼金档案羊皮纸 + IDM 高效信息结构）：
+  左侧 = 类型着色药剂瓶；中部 = 文件名/徽标 + 黄铜进度管 + 单行信息（状态/速度/剩余/大小）；
+  右侧 = 主操作火漆拨杆。多选模式显示复选框。
+-->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
+    style="@style/Widget.Alembic.ParchmentCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
     android:clickable="true"
-    android:focusable="true"
-    android:foreground="?attr/selectableItemBackground"
-    app:cardCornerRadius="12dp"
-    app:cardElevation="1dp">
+    android:focusable="true">
 
-    <LinearLayout
+    <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="12dp">
+        android:foreground="@drawable/fg_card_inset">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/bg_parchment_surface"
             android:gravity="center_vertical"
-            android:orientation="horizontal">
+            android:orientation="horizontal"
+            android:paddingStart="13dp"
+            android:paddingTop="11dp"
+            android:paddingEnd="11dp"
+            android:paddingBottom="11dp">
 
             <CheckBox
                 android:id="@+id/selectionCheck"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:buttonTint="?attr/colorPrimary"
+                android:buttonTint="@color/alchemy_brass_dark"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
-            <ImageView
-                android:id="@+id/fileIcon"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:contentDescription="@string/action_open"
-                android:padding="2dp"
-                android:src="@drawable/ic_file_generic" />
+            <com.example.downloadmanager.ui.common.PotionBottleView
+                android:id="@+id/potionBottle"
+                android:layout_width="50dp"
+                android:layout_height="64dp"
+                android:contentDescription="@string/action_open" />
 
-            <TextView
-                android:id="@+id/fileNameText"
+            <!-- 中部：档案主信息 -->
+            <LinearLayout
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
+                android:layout_marginStart="11dp"
                 android:layout_weight="1"
-                android:ellipsize="middle"
-                android:maxLines="1"
-                android:textSize="15sp"
-                android:textStyle="bold"
-                tools:text="big_buck_bunny.mp4" />
+                android:orientation="vertical">
 
-            <TextView
-                android:id="@+id/statusText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="13sp"
-                android:textStyle="bold"
-                tools:text="下载中" />
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
 
-            <TextView
-                android:id="@+id/priorityBadge"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:paddingStart="6dp"
-                android:paddingEnd="6dp"
-                android:textColor="?attr/colorPrimary"
-                android:textSize="11sp"
-                android:textStyle="bold"
-                android:visibility="gone"
-                tools:text="高"
-                tools:visibility="visible" />
-        </LinearLayout>
+                    <TextView
+                        android:id="@+id/fileNameText"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:ellipsize="middle"
+                        android:maxLines="1"
+                        android:textAppearance="@style/TextAppearance.Alembic.CardTitle"
+                        tools:text="ubuntu-24.04-desktop.iso" />
 
-        <ProgressBar
-            android:id="@+id/progressBar"
-            style="?android:attr/progressBarStyleHorizontal"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="10dp"
-            android:max="100"
-            tools:progress="45" />
+                    <TextView
+                        android:id="@+id/priorityBadge"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="5dp"
+                        android:background="@drawable/bg_tag_flavor"
+                        android:paddingStart="5dp"
+                        android:paddingTop="1dp"
+                        android:paddingEnd="5dp"
+                        android:paddingBottom="1dp"
+                        android:textColor="@color/alchemy_brass_dark"
+                        android:textSize="10sp"
+                        android:textStyle="bold"
+                        android:visibility="gone"
+                        tools:text="高"
+                        tools:visibility="visible" />
+                </LinearLayout>
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
+                <com.example.downloadmanager.ui.common.BrassProgressView
+                    android:id="@+id/brassProgress"
+                    android:layout_width="match_parent"
+                    android:layout_height="9dp"
+                    android:layout_marginTop="8dp" />
 
-            <TextView
-                android:id="@+id/sizeText"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:textSize="12sp"
-                tools:text="4.50 MB / 10.00 MB" />
+                <TextView
+                    android:id="@+id/metaText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="5dp"
+                    android:maxLines="2"
+                    android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    android:textSize="12sp"
+                    tools:text="44% · 已暂停 · 884 MB / 1.95 GB" />
 
-            <TextView
-                android:id="@+id/percentText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:textSize="12sp"
-                tools:text="45%" />
+                <TextView
+                    android:id="@+id/errorText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="4dp"
+                    android:ellipsize="end"
+                    android:maxLines="2"
+                    android:textColor="@color/alchemy_error_ink"
+                    android:textSize="11sp"
+                    android:visibility="gone"
+                    tools:text="错误：HTTP 404" />
+            </LinearLayout>
 
-            <TextView
-                android:id="@+id/speedText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="12sp"
-                tools:text="1.20 MB/s" />
-
-            <TextView
-                android:id="@+id/etaText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="8dp"
-                android:textSize="12sp"
-                android:visibility="gone"
-                tools:text="剩余 2分10秒" />
-        </LinearLayout>
-
-        <TextView
-            android:id="@+id/errorText"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:textColor="@color/status_failed"
-            android:textSize="12sp"
-            android:visibility="gone"
-            tools:text="错误：HTTP 404" />
-
-        <LinearLayout
-            android:id="@+id/actionRow"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="2dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-
-            <com.google.android.material.button.MaterialButton
+            <!-- 右侧：主操作火漆印（蜡滴造型，按任务状态染色：进行/暂停=黄铜，完成=金液，失败=火漆红） -->
+            <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/primaryButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:minWidth="0dp"
-                android:text="@string/action_pause"
-                android:textSize="13sp" />
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/moreButton"
-                style="@style/Widget.Material3.Button.TextButton.Icon"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/action_more"
-                android:minWidth="0dp"
-                android:paddingStart="10dp"
-                android:paddingEnd="10dp"
-                app:icon="@drawable/ic_more" />
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:layout_marginStart="10dp"
+                android:background="@drawable/bg_seal"
+                android:backgroundTintMode="multiply"
+                android:contentDescription="@string/action_pause"
+                android:padding="13dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_pause"
+                app:tint="@color/alchemy_ink" />
         </LinearLayout>
-    </LinearLayout>
+    </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

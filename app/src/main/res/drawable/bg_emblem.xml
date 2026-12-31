@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 顶栏徽章（原型：径向深色底 + 1.5dp 黄铜描边的圆） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="oval">
+    <gradient
+        android:centerX="0.35"
+        android:centerY="0.3"
+        android:endColor="@color/alchemy_bg_deep"
+        android:gradientRadius="24dp"
+        android:startColor="#463529"
+        android:type="radial" />
+    <stroke
+        android:width="1.5dp"
+        android:color="@color/alchemy_brass" />
+</shape>

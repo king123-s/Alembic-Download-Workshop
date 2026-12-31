@@ -1,5 +1,6 @@
 package com.example.downloadmanager.domain.repository
 
+import com.example.downloadmanager.domain.model.DownloadStatus
 import com.example.downloadmanager.domain.model.DownloadTask
 import com.example.downloadmanager.domain.model.TaskPriority
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,16 @@ interface DownloadRepository {
 
     /** 观察全部任务，按创建时间倒序 */
     fun observeTasks(): Flow<List<DownloadTask>>
+
+    /**
+     * 观察历史档案：按状态集合与创建时间范围组合筛选（只读）。
+     * statuses 为 null 表示不限状态；startMs / endMs 为 null 表示不限时间。
+     */
+    fun observeHistory(
+        statuses: List<DownloadStatus>?,
+        startMs: Long?,
+        endMs: Long?
+    ): Flow<List<DownloadTask>>
 
     /** 校验输入、分配唯一文件名并创建任务（自动入队 / 分配并发槽位） */
     suspend fun createTask(url: String, fileName: String?): CreateTaskResult

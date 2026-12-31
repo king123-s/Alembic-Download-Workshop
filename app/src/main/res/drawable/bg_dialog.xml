@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 卷轴弹窗沿用卡片同款真实纸纤维，不再使用纯色渐变模拟。 -->
+<nine-patch xmlns:android="http://schemas.android.com/apk/res/android"
+    android:src="@drawable/alchemy_parchment_panel"
+    android:dither="true" />

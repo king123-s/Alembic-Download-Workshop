@@ -5,7 +5,7 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Toast
+import com.example.downloadmanager.ui.common.notice
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
@@ -55,11 +55,16 @@ class SettingsFragment : Fragment() {
     }
 
     private fun setupListeners() {
-        binding.maxTasksMinus.setOnClickListener { viewModel.setMaxConcurrentTasks(viewModel.settings.value.maxConcurrentTasks - 1) }
-        binding.maxTasksPlus.setOnClickListener { viewModel.setMaxConcurrentTasks(viewModel.settings.value.maxConcurrentTasks + 1) }
-
-        binding.maxConnMinus.setOnClickListener { viewModel.setMaxConnections(viewModel.settings.value.maxConnections - 1) }
-        binding.maxConnPlus.setOnClickListener { viewModel.setMaxConnections(viewModel.settings.value.maxConnections + 1) }
+        binding.maxTasksSlider.addOnChangeListener { _, value, fromUser ->
+            val v = value.toInt()
+            binding.maxTasksValue.text = v.toString()
+            if (fromUser) viewModel.setMaxConcurrentTasks(v)
+        }
+        binding.maxConnSlider.addOnChangeListener { _, value, fromUser ->
+            val v = value.toInt()
+            binding.maxConnValue.text = v.toString()
+            if (fromUser) viewModel.setMaxConnections(v)
+        }
 
         binding.minSplitMinus.setOnClickListener { viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB - 4) }
         binding.minSplitPlus.setOnClickListener { viewModel.setMinSplitSizeMB(viewModel.settings.value.minSplitSizeMB + 4) }
@@ -131,6 +136,12 @@ class SettingsFragment : Fragment() {
     private fun render(s: Settings) {
         binding.maxTasksValue.text = s.maxConcurrentTasks.toString()
         binding.maxConnValue.text = s.maxConnections.toString()
+        if (binding.maxTasksSlider.value != s.maxConcurrentTasks.toFloat()) {
+            binding.maxTasksSlider.value = s.maxConcurrentTasks.toFloat()
+        }
+        if (binding.maxConnSlider.value != s.maxConnections.toFloat()) {
+            binding.maxConnSlider.value = s.maxConnections.toFloat()
+        }
         binding.minSplitValue.text = "${s.minSplitSizeMB} MiB"
         binding.adaptiveSwitch.isChecked = s.adaptiveScheduling
         binding.wifiSwitch.isChecked = s.wifiOnly
@@ -152,7 +163,7 @@ class SettingsFragment : Fragment() {
     }
 
     private fun toast(resId: Int) {
-        Toast.makeText(requireContext(), resId, Toast.LENGTH_SHORT).show()
+        binding.root.notice(getString(resId))
     }
 
     override fun onDestroyView() {

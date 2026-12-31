@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 深色模式书签 Tab 底色（原型 .bookmark-tab）：选中 = 羊皮纸；未选中 = 深棕 -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/alchemy_parchment" android:state_checked="true" />
+    <item android:color="@color/alchemy_surface" />
+</selector>

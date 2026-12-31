@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 多选操作栏：深色木板 + 顶部黄铜细线 -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:height="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/albDivider" />
+        </shape>
+    </item>
+    <item android:top="1dp">
+        <shape android:shape="rectangle">
+            <solid android:color="?attr/colorSurface" />
+        </shape>
+    </item>
+</layer-list>

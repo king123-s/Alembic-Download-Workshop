@@ -42,6 +42,37 @@ interface DownloadDao {
     @Query("SELECT COUNT(*) FROM download_tasks WHERE status = :status")
     suspend fun countByStatus(status: DownloadStatus): Int
 
+    /**
+     * 历史档案查询：按状态集合 + 创建时间范围组合筛选，按创建时间倒序。
+     * statuses 为空时表示不限制状态；startMs / endMs 为 null 时表示不限时间。
+     * 只读查询，不改变任何任务状态。
+     */
+    @Query(
+        "SELECT * FROM download_tasks " +
+            "WHERE (:statuses IS NULL OR status IN (:statuses)) " +
+            "AND (:startMs IS NULL OR createdAt >= :startMs) " +
+            "AND (:endMs IS NULL OR createdAt < :endMs) " +
+            "ORDER BY createdAt DESC, id DESC"
+    )
+    fun observeHistory(
+        statuses: List<DownloadStatus>?,
+        startMs: Long?,
+        endMs: Long?
+    ): Flow<List<DownloadEntity>>
+
+    /** 历史档案总数（与 observeHistory 使用完全相同的筛选条件，用于标题栏计数） */
+    @Query(
+        "SELECT COUNT(*) FROM download_tasks " +
+            "WHERE (:statuses IS NULL OR status IN (:statuses)) " +
+            "AND (:startMs IS NULL OR createdAt >= :startMs) " +
+            "AND (:endMs IS NULL OR createdAt < :endMs)"
+    )
+    fun observeHistoryCount(
+        statuses: List<DownloadStatus>?,
+        startMs: Long?,
+        endMs: Long?
+    ): Flow<Int>
+
     @Query("SELECT fileName FROM download_tasks")
     suspend fun getAllFileNames(): List<String>
 

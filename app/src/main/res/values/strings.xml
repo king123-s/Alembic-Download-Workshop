@@ -1,15 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">下载管理器</string>
-    <string name="download_title">下载管理器</string>
+    <string name="app_name">炼金工坊</string>
+    <string name="download_title">下载工坊</string>
 
     <!-- 底部导航 -->
     <string name="nav_home">下载</string>
     <string name="nav_add">添加</string>
-    <string name="nav_stats">统计</string>
+    <string name="nav_stats">账簿</string>
     <string name="nav_settings">设置</string>
 
     <!-- 添加下载 -->
+    <string name="add_dialog_title">下载文件</string>
+    <string name="add_dialog_subtitle">填入链接，配置下载参数</string>
+    <string name="link_label">链接</string>
+    <string name="action_paste_clipboard">从剪贴板粘贴</string>
+    <string name="clipboard_no_link">剪贴板中没有有效的下载链接</string>
+    <string name="label_storage_short">存储</string>
+    <string name="action_exit_search">退出搜索</string>
     <string name="add_title">添加下载</string>
     <string name="hint_url">下载地址（http / https）</string>
     <string name="hint_file_name">保存文件名（留空自动从地址推断）</string>
@@ -23,12 +30,18 @@
 
     <!-- 列表 -->
     <string name="empty_tasks">暂无下载任务</string>
+    <string name="empty_tasks_hint">工坊静默中，投入链接开始下载</string>
     <string name="search_empty">未找到匹配的文件</string>
+    <string name="search_empty_hint">换个关键词试试，或清空搜索</string>
     <string name="hint_search">搜索文件名</string>
     <string name="action_pause">暂停</string>
     <string name="action_resume">继续</string>
     <string name="action_pause_all">暂停全部</string>
     <string name="action_resume_all">继续全部</string>
+    <string name="action_pause_all_short">暂停</string>
+    <string name="action_resume_all_short">继续</string>
+    <string name="probe_idle_hint">输入链接后可探测文件大小与分段支持</string>
+    <string name="probe_running">探测中…</string>
     <string name="action_cancel">取消</string>
     <string name="action_confirm">确定</string>
     <string name="action_retry">重试</string>
@@ -39,7 +52,9 @@
     <string name="delete_task_confirm_message">仅删除任务记录，不会删除本地文件。</string>
     <string name="delete_task_file_confirm_title">删除任务及本地文件</string>
     <string name="delete_task_file_confirm_message">将删除任务记录及本地文件，此操作不可恢复。</string>
-    <string name="delete_batch_confirm_message">将删除 %1$d 个任务及本地文件，此操作不可恢复。</string>
+    <string name="delete_batch_confirm_message">已选 %1$d 个任务。删除的文件无法恢复。</string>
+    <string name="action_delete_record_only">仅删记录</string>
+    <string name="action_delete_with_file">连文件删除</string>
     <string name="action_open">打开</string>
     <string name="action_share">分享</string>
     <string name="action_copy_link">复制下载链接</string>
@@ -74,11 +89,9 @@
     <string name="category_waiting">等待中</string>
     <string name="category_all_count">全部 (%1$d)</string>
     <string name="category_active_count">下载中 (%1$d)</string>
-    <string name="category_downloading_count">下载中 (%1$d)</string>
+    <string name="category_downloading_count">进行中 (%1$d)</string>
     <string name="category_completed_count">已完成 (%1$d)</string>
-    <string name="category_paused_count">已暂停 (%1$d)</string>
     <string name="category_failed_count">失败 (%1$d)</string>
-    <string name="category_waiting_count">等待中 (%1$d)</string>
 
     <!-- 排序 -->
     <string name="sort_newest">最新优先</string>
@@ -100,8 +113,18 @@
     <string name="status_cancelled">已取消</string>
     <string name="error_prefix">错误：%1$s</string>
 
+    <!-- 炼金风味副文案（对应 alembic.html STATE_META.flavor） -->
+    <string name="flavor_pending">队列静置</string>
+    <string name="flavor_queued">队列静置</string>
+    <string name="flavor_downloading">灌注中</string>
+    <string name="flavor_paused">阀门已闭</string>
+    <string name="flavor_completed">凝结完成</string>
+    <string name="flavor_failed">点击重试</string>
+    <string name="flavor_cancelled">炉火已熄</string>
+
     <!-- 优先级 -->
-    <string name="priority_label">优先级</string>
+    <string name="priority_label">炼制优先级</string>
+    <string name="priority_hint">仅对排队 / 等待中的任务生效，不会打断正在下载的任务</string>
     <string name="priority_high">高优先级</string>
     <string name="priority_normal">普通</string>
     <string name="priority_low">低优先级</string>
@@ -153,7 +176,7 @@
     <string name="segment_row_title">Segment %1$02d</string>
 
     <!-- 统计 -->
-    <string name="stats_title">统计</string>
+    <string name="stats_title">工坊账簿</string>
     <string name="stats_today">今日下载</string>
     <string name="stats_total">累计下载</string>
     <string name="stats_average">平均速度</string>
@@ -166,12 +189,18 @@
     <string name="stats_success_rate">成功率</string>
     <string name="stats_range_7">近 7 天</string>
     <string name="stats_range_30">近 30 天</string>
+    <string name="stats_range_90">近 90 天</string>
+    <string name="stats_total_downloaded">累计成功下载</string>
+    <string name="stats_daily_caption">点击柱体查看当日明细</string>
     <string name="stats_type_breakdown">文件类型容量占比</string>
 
     <!-- 设置 -->
-    <string name="settings_title">设置</string>
-    <string name="section_download">下载与网络</string>
-    <string name="section_storage">存储</string>
+    <string name="settings_title">工坊设置</string>
+    <string name="section_download">下载引擎</string>
+    <string name="section_storage">存储管理</string>
+    <string name="section_network">网络设置</string>
+    <string name="section_notify">通知设置</string>
+    <string name="section_automation">自动化</string>
     <string name="action_choose_dir">选择下载目录</string>
     <string name="action_reset_dir">恢复默认目录</string>
     <string name="saf_dir_selected">已选择下载目录</string>

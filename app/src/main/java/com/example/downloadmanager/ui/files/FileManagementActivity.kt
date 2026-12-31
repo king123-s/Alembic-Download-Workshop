@@ -8,9 +8,10 @@ import android.net.Uri
 import android.os.Bundle
 import android.view.View
 import android.widget.EditText
-import android.widget.PopupMenu
-import android.widget.Toast
-import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.widget.PopupMenu
+import android.view.ContextThemeWrapper
+import com.example.downloadmanager.ui.common.notice
+import com.example.downloadmanager.ui.common.enableWorkshopEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.FileProvider
@@ -51,7 +52,7 @@ class FileManagementActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        enableWorkshopEdgeToEdge()
         binding = ActivityFileManagementBinding.inflate(layoutInflater)
         setContentView(binding.root)
         applyInsets()
@@ -105,7 +106,7 @@ class FileManagementActivity : AppCompatActivity() {
                 launch {
                     viewModel.events.collect { event ->
                         if (event is UiEvent.ShowMessage) {
-                            Toast.makeText(this@FileManagementActivity, event.message, Toast.LENGTH_SHORT).show()
+                            binding.root.notice(event.message)
                         }
                     }
                 }
@@ -130,7 +131,7 @@ class FileManagementActivity : AppCompatActivity() {
     }
 
     private fun showSortMenu() {
-        val menu = PopupMenu(this, findViewById(R.id.toolbar))
+        val menu = PopupMenu(ContextThemeWrapper(this, R.style.ThemeOverlay_Alembic_Popup), findViewById(R.id.toolbar))
         val options = listOf(
             FileSort.DATE_DESC to R.string.sort_newest,
             FileSort.DATE_ASC to R.string.sort_oldest,
@@ -152,7 +153,7 @@ class FileManagementActivity : AppCompatActivity() {
     // ---------------------------------------------------------------------------------------------
 
     private fun showItemMenu(entry: FileEntry, anchor: View) {
-        val menu = PopupMenu(this, anchor)
+        val menu = PopupMenu(ContextThemeWrapper(this, R.style.ThemeOverlay_Alembic_Popup), anchor)
         var order = 0
         menu.menu.add(0, MENU_OPEN, order++, getString(R.string.file_action_open))
         menu.menu.add(0, MENU_SHARE, order++, getString(R.string.file_action_share))
@@ -267,7 +268,7 @@ class FileManagementActivity : AppCompatActivity() {
         }
 
     private fun toast(resId: Int) {
-        Toast.makeText(this, resId, Toast.LENGTH_SHORT).show()
+        binding.root.notice(getString(resId))
     }
 
     companion object {

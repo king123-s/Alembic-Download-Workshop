@@ -1,0 +1,97 @@
+package com.example.downloadmanager.ui.common
+
+import android.content.Context
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.util.AttributeSet
+import android.view.MotionEvent
+import android.view.View
+
+/**
+ * 下载趋势柱状图（炼金仪表盘组件）。
+ *
+ * 细线柱体 + 少量装饰，支持点击柱体高亮并回调选中项。
+ */
+class DownloadBarChartView @JvmOverloads constructor(
+    context: Context,
+    attrs: AttributeSet? = null
+) : View(context, attrs) {
+
+    data class BarEntry(val label: String, val value: Long)
+
+    private val barPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val selectedBarPaint = Paint(Paint.ANTI_ALIAS_FLAG)
+    private val labelPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#B9A58B")
+        textSize = 10f * resources.displayMetrics.density
+        textAlign = Paint.Align.CENTER
+    }
+    private val axisPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        color = Color.parseColor("#694B20")
+        strokeWidth = 1f * resources.displayMetrics.density
+    }
+
+    private var entries: List<BarEntry> = emptyList()
+    private var selectedIndex = -1
+    var onBarSelected: ((Int) -> Unit)? = null
+
+    private val density: Float get() = resources.displayMetrics.density
+
+    fun setData(entries: List<BarEntry>) {
+        this.entries = entries
+        this.selectedIndex = -1
+        invalidate()
+    }
+
+    fun setSelectedIndex(index: Int) {
+        if (index != selectedIndex) {
+            selectedIndex = index.coerceIn(-1, entries.size - 1)
+            invalidate()
+        }
+    }
+
+    override fun onDraw(canvas: Canvas) {
+        super.onDraw(canvas)
+        val w = width.toFloat()
+        val h = height.toFloat()
+        if (w <= 0f || h <= 0f || entries.isEmpty()) return
+
+        val labelBand = 16f * density
+        val chartH = h - labelBand
+        val maxValue = entries.maxOfOrNull { it.value }?.coerceAtLeast(1L) ?: 1L
+        val slot = w / entries.size
+        val barW = (slot * 0.42f).coerceAtMost(22f * density)
+
+        barPaint.color = Color.parseColor("#C9964A")
+        selectedBarPaint.color = Color.parseColor("#2EC4B6")
+
+        // 基线
+        canvas.drawLine(0f, chartH, w, chartH, axisPaint)
+
+        entries.forEachIndexed { i, entry ->
+            val cx = slot * i + slot / 2f
+            val barH = if (entry.value <= 0L) 2f * density
+                else (entry.value.toFloat() / maxValue * (chartH - 8f * density)).coerceAtLeast(2f * density)
+            val top = chartH - barH
+            val paint = if (i == selectedIndex) selectedBarPaint else barPaint
+            canvas.drawRoundRect(cx - barW / 2f, top, cx + barW / 2f, chartH, 3f * density, 3f * density, paint)
+            val labelStep = if (entries.size > 20) 7 else 1
+            if (i % labelStep == 0) {
+                canvas.drawText(entry.label, cx, h - 5f * density, labelPaint)
+            }
+        }
+    }
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (event.actionMasked == MotionEvent.ACTION_UP && entries.isNotEmpty()) {
+            val slot = width.toFloat() / entries.size
+            val index = (event.x / slot).toInt().coerceIn(0, entries.size - 1)
+            setSelectedIndex(index)
+            onBarSelected?.invoke(index)
+            performClick()
+            return true
+        }
+        return super.onTouchEvent(event)
+    }
+}

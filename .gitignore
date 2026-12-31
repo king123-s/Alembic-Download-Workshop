@@ -24,3 +24,6 @@ local.properties
 Thumbs.db
 __pycache__/
 *.pyc
+
+# 设计素材（大体积二进制资源，不入库）
+doc/ui原型+交互参考/素材/

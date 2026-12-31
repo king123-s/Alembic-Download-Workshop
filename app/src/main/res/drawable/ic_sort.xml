@@ -4,13 +4,14 @@
     android:viewportWidth="24"
     android:viewportHeight="24"
     android:tint="?attr/colorControlNormal">
+    <!-- 对称居中的三横线（长/中/短），在圆形按钮内视觉重心居中 -->
     <path
         android:fillColor="@android:color/white"
         android:pathData="M3,6h18v2H3z" />
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M3,11h12v2H3z" />
+        android:pathData="M5,11h14v2H5z" />
     <path
         android:fillColor="@android:color/white"
-        android:pathData="M3,16h6v2H3z" />
+        android:pathData="M7,16h10v2H7z" />
 </vector>

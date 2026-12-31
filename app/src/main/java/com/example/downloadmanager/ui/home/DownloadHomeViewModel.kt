@@ -35,6 +35,7 @@ data class HomeUiState(
     val isLoaded: Boolean = false,
     val totalSpeedBps: Long = 0L,
     val downloadingCount: Int = 0,
+    val hasRunning: Boolean = false,
     val category: DownloadCategory = DownloadCategory.ALL,
     val sortOrder: SortOrder = SortOrder.NEWEST_FIRST,
     val categoryCounts: Map<DownloadCategory, Int> = emptyMap(),
@@ -151,7 +152,7 @@ class DownloadHomeViewModel @Inject constructor(
             DownloadAction.PAUSE -> targets.filter { it.canPause() }
             DownloadAction.RESUME -> targets.filter { it.canResume() }
             DownloadAction.RETRY -> targets.filter { it.canRetry() }
-            DownloadAction.DELETE_TASK_AND_FILE -> targets
+            DownloadAction.DELETE_TASK, DownloadAction.DELETE_TASK_AND_FILE -> targets
             else -> emptyList()
         }
         runAction(prefixOf(action)) {
@@ -163,6 +164,7 @@ class DownloadHomeViewModel @Inject constructor(
                         DownloadAction.PAUSE -> repository.pause(item.id)
                         DownloadAction.RESUME -> repository.resume(item.id)
                         DownloadAction.RETRY -> repository.retry(item.id)
+                        DownloadAction.DELETE_TASK -> repository.delete(item.id, deleteFiles = false)
                         DownloadAction.DELETE_TASK_AND_FILE -> repository.delete(item.id, deleteFiles = true)
                         else -> Unit
                     }
@@ -239,13 +241,23 @@ class DownloadHomeViewModel @Inject constructor(
         recordTotalSpeed(totalSpeed, now)
 
         val downloadingCount = allItems.count { it.status == DownloadStatus.DOWNLOADING }
+        val hasRunning = tasks.any {
+            it.status == DownloadStatus.DOWNLOADING ||
+                it.status == DownloadStatus.QUEUED ||
+                it.status == DownloadStatus.PENDING
+        }
+        // 分类计数与 TaskUi.matches 使用同一条件，保证 Tab 数字与列表内容一致
+        val activeStatuses = setOf(
+            DownloadStatus.PENDING,
+            DownloadStatus.QUEUED,
+            DownloadStatus.DOWNLOADING,
+            DownloadStatus.PAUSED
+        )
         val counts = mapOf(
             DownloadCategory.ALL to tasks.size,
-            DownloadCategory.DOWNLOADING to tasks.count { it.status == DownloadStatus.DOWNLOADING },
+            DownloadCategory.DOWNLOADING to tasks.count { it.status in activeStatuses },
             DownloadCategory.COMPLETED to tasks.count { it.status == DownloadStatus.COMPLETED },
-            DownloadCategory.PAUSED to tasks.count { it.status == DownloadStatus.PAUSED },
-            DownloadCategory.FAILED to tasks.count { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED },
-            DownloadCategory.WAITING to tasks.count { it.status == DownloadStatus.PENDING || it.status == DownloadStatus.QUEUED }
+            DownloadCategory.FAILED to tasks.count { it.status == DownloadStatus.FAILED || it.status == DownloadStatus.CANCELLED }
         )
 
         return HomeUiState(
@@ -253,6 +265,7 @@ class DownloadHomeViewModel @Inject constructor(
             isLoaded = true,
             totalSpeedBps = totalSpeed,
             downloadingCount = downloadingCount,
+            hasRunning = hasRunning,
             category = cat,
             sortOrder = sort,
             categoryCounts = counts,
@@ -338,5 +351,6 @@ private fun DownloadTask.toItem(speed: Long): DownloadItem = DownloadItem(
     speedBytesPerSec = speed,
     errorMessage = errorMessage,
     priority = priority,
-    createdAt = createdAt
+    createdAt = createdAt,
+    completedAt = completedAt
 )

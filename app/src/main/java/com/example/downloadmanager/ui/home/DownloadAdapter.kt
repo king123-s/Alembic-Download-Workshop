@@ -1,5 +1,6 @@
 package com.example.downloadmanager.ui.home
 
+import android.content.Context
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -15,17 +16,20 @@ import com.example.downloadmanager.domain.model.TaskPriority
 import com.example.downloadmanager.ui.common.DownloadItem
 import com.example.downloadmanager.ui.common.TaskUi
 import com.example.downloadmanager.util.FileNameUtils
+import kotlin.math.roundToInt
 
 /**
- * 下载列表适配器。负责展示文件类型图标、文件名、状态、进度、大小/百分比、实时速度、剩余时间、错误信息；
- * 单击进入详情、长按进入多选、点击文件图标在多选中切换选择；按状态显示主操作按钮（暂停/继续/重试/打开）与更多菜单入口。
+ * 下载列表适配器。负责展示文件类型图标、文件名、进度、单行信息（状态/速度/剩余/大小）、错误信息；
+ * 单击进入详情、长按进入多选、点击文件图标在多选中切换选择；按状态显示主操作按钮（暂停/继续/重试/打开）。
+ *
+ * historyMode = true 时为「工坊档案室」只读模式：隐藏操作按钮与多选，显示真实完成时间，不做任何状态变更。
  */
 class DownloadAdapter(
     private val onClick: (DownloadItem) -> Unit,
     private val onLongClick: (DownloadItem) -> Unit,
     private val onToggleSelection: (Long) -> Unit,
     private val onPrimaryAction: (DownloadItem) -> Unit,
-    private val onMore: (DownloadItem, View) -> Unit
+    private val historyMode: Boolean = false
 ) : ListAdapter<DownloadItem, DownloadAdapter.ViewHolder>(DIFF) {
 
     private var selectionMode = false
@@ -46,7 +50,7 @@ class DownloadAdapter(
     }
 
     override fun onBindViewHolder(holder: ViewHolder, position: Int) {
-        holder.bind(getItem(position), selectionMode, selectedIds)
+        holder.bind(getItem(position), selectionMode && !historyMode, selectedIds)
     }
 
     inner class ViewHolder(private val binding: ItemDownloadBinding) : RecyclerView.ViewHolder(binding.root) {
@@ -54,14 +58,18 @@ class DownloadAdapter(
         fun bind(item: DownloadItem, mode: Boolean, selected: Set<Long>) {
             val context = binding.root.context
 
-            // 文件类型图标（按扩展名区分，颜色随类型变化）
+            // 药剂瓶 + 黄铜进度条（液面 = 进度，液体颜色 = 文件类型药水色）
             val type = TaskUi.fileTypeOf(item.fileName)
-            binding.fileIcon.setImageResource(TaskUi.fileTypeIconRes(type))
-            binding.fileIcon.setColorFilter(ContextCompat.getColor(context, TaskUi.fileTypeColorRes(type)))
+            val typeColor = ContextCompat.getColor(context, TaskUi.fileTypeColorRes(type))
+            val progress = item.progress.coerceIn(0, 100)
+            binding.potionBottle.setLiquidColor(typeColor)
+            binding.potionBottle.setProgress(progress)
+            binding.potionBottle.setActive(item.status == DownloadStatus.DOWNLOADING)
+            binding.potionBottle.setCompleted(item.status == DownloadStatus.COMPLETED)
+            binding.brassProgress.setFillColor(typeColor)
+            binding.brassProgress.setProgress(progress)
 
             binding.fileNameText.text = item.fileName
-            binding.statusText.setText(TaskUi.statusLabelRes(item.status))
-            binding.statusText.setTextColor(ContextCompat.getColor(context, TaskUi.statusColorRes(item.status)))
 
             // 优先级徽标：仅非普通优先级展示
             binding.priorityBadge.isVisible = item.priority != TaskPriority.NORMAL
@@ -71,66 +79,78 @@ class DownloadAdapter(
                 else -> ""
             }
 
-            binding.progressBar.isIndeterminate = item.indeterminate
-            if (!item.indeterminate) binding.progressBar.progress = item.progress.coerceIn(0, 100)
-
-            // 大小 / 百分比
-            binding.sizeText.text = FileNameUtils.formatSizeProgress(item.downloadedBytes, item.totalBytes)
-            binding.percentText.text = when {
-                item.totalBytes > 0L -> "${item.progress.coerceIn(0, 100)}%"
-                item.status == DownloadStatus.COMPLETED -> "100%"
-                else -> "--"
+            // 单行信息：状态 / 进度 / 速度 / 剩余时间 / 大小 /（档案模式）完成时间
+            val size = FileNameUtils.formatSizeProgress(item.downloadedBytes, item.totalBytes)
+            val parts = mutableListOf<String>()
+            if (item.status == DownloadStatus.DOWNLOADING && !historyMode) {
+                if (item.totalBytes > 0) parts += "${item.progress.coerceIn(0, 100)}%"
+                parts += FileNameUtils.formatSpeed(item.speedBytesPerSec)
+                val eta = TaskUi.formatEta(item.speedBytesPerSec, item.remainingBytes)
+                if (eta.isNotEmpty()) parts += "剩 $eta"
+            } else {
+                parts += context.getString(TaskUi.statusLabelRes(item.status))
             }
-
-            // 速度 + 剩余时间
-            val speedText = if (item.status == DownloadStatus.DOWNLOADING) {
-                FileNameUtils.formatSpeed(item.speedBytesPerSec)
-            } else ""
-            binding.speedText.text = speedText
-            binding.speedText.isVisible = speedText.isNotEmpty()
-
-            val eta = TaskUi.formatEta(item.speedBytesPerSec, item.remainingBytes)
-            binding.etaText.isVisible = eta.isNotEmpty()
-            binding.etaText.text = if (eta.isNotEmpty()) "剩余 $eta" else ""
+            parts += size
+            if (historyMode) item.completedAt?.takeIf { it > 0L }?.let {
+                parts += java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.getDefault())
+                    .format(java.util.Date(it))
+            }
+            binding.metaText.text = parts.joinToString(" · ")
 
             val error = item.errorMessage
             val showError = item.status == DownloadStatus.FAILED && !error.isNullOrBlank()
             binding.errorText.isVisible = showError
             if (showError) binding.errorText.text = context.getString(R.string.error_prefix, error)
 
-            // 多选
+            // 多选（历史模式不进入多选）
             binding.selectionCheck.isVisible = mode
             binding.selectionCheck.isChecked = item.id in selected
-            val selectedColor = ContextCompat.getColor(context, R.color.status_downloading)
             if (mode && item.id in selected) {
-                binding.root.setStrokeColor(selectedColor)
-                binding.root.setStrokeWidth(2)
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
+                binding.root.setStrokeWidth(dp(context, 2.5f))
             } else {
-                binding.root.setStrokeWidth(0)
+                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))
+                binding.root.setStrokeWidth(dp(context, 1.5f))
             }
 
-            // 主操作按钮：多选模式下隐藏
+            // 主操作按钮：火漆印拨杆（暂停 / 继续 / 重试 / 打开），多选模式 / 历史模式下隐藏
             val action = item.primaryAction
-            binding.primaryButton.setText(TaskUi.primaryActionLabelRes(action))
-            binding.actionRow.isVisible = !mode
+            binding.primaryButton.contentDescription = context.getString(TaskUi.primaryActionLabelRes(action))
+            binding.primaryButton.setImageResource(TaskUi.primaryActionIconRes(action))
+            binding.primaryButton.isVisible = !mode && !historyMode
+            // 火漆印按状态染色：失败/取消 = 火漆红，完成 = 金液，其余 = 锻造黄铜
+            val failed = item.status == DownloadStatus.FAILED || item.status == DownloadStatus.CANCELLED
+            val sealColor = when {
+                failed -> R.color.alchemy_seal
+                item.status == DownloadStatus.COMPLETED -> R.color.alchemy_elixir_gold
+                else -> R.color.alchemy_brass_light
+            }
+            binding.primaryButton.backgroundTintList =
+                android.content.res.ColorStateList.valueOf(ContextCompat.getColor(context, sealColor))
+            binding.primaryButton.imageTintList = android.content.res.ColorStateList.valueOf(
+                ContextCompat.getColor(
+                    context,
+                    if (failed) R.color.alchemy_parchment_cream else R.color.alchemy_ink
+                )
+            )
 
             binding.root.setOnClickListener {
                 if (mode) onToggleSelection(item.id) else onClick(item)
             }
             binding.root.setOnLongClickListener {
+                if (historyMode) return@setOnLongClickListener false
                 onLongClick(item)
                 true
             }
-            binding.fileIcon.setOnClickListener {
-                if (mode) onToggleSelection(item.id) else onClick(item)
-            }
             binding.selectionCheck.setOnClickListener { onToggleSelection(item.id) }
             binding.primaryButton.setOnClickListener { onPrimaryAction(item) }
-            binding.moreButton.setOnClickListener { onMore(item, binding.moreButton) }
         }
     }
 
     companion object {
+        private fun dp(context: Context, value: Float): Int =
+            (value * context.resources.displayMetrics.density).roundToInt()
+
         private val DIFF = object : DiffUtil.ItemCallback<DownloadItem>() {
             override fun areItemsTheSame(oldItem: DownloadItem, newItem: DownloadItem): Boolean =
                 oldItem.id == newItem.id

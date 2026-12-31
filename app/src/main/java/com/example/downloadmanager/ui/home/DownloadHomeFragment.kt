@@ -9,11 +9,12 @@ import android.os.Bundle
 import android.os.Parcelable
 import android.view.LayoutInflater
 import android.view.View
+import android.view.ContextThemeWrapper
 import android.view.ViewGroup
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.MimeTypeMap
-import android.widget.PopupMenu
+import androidx.appcompat.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
 import androidx.activity.addCallback
@@ -29,15 +30,15 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import com.example.downloadmanager.R
 import com.example.downloadmanager.data.engine.Sha256
 import com.example.downloadmanager.databinding.FragmentDownloadHomeBinding
-import com.example.downloadmanager.ui.add.AddDownloadBottomSheet
+import com.example.downloadmanager.ui.add.AddDownloadDialog
 import com.example.downloadmanager.ui.common.DownloadAction
-import com.example.downloadmanager.ui.confirm.DownloadConfirmDialog
 import com.example.downloadmanager.ui.common.DownloadCategory
 import com.example.downloadmanager.ui.common.DownloadItem
 import com.example.downloadmanager.ui.common.PrimaryAction
 import com.example.downloadmanager.ui.common.SortOrder
 import com.example.downloadmanager.ui.common.UiEvent
 import com.example.downloadmanager.ui.common.canOpen
+import com.example.downloadmanager.ui.common.notice
 import com.example.downloadmanager.ui.detail.DownloadDetailActivity
 import com.example.downloadmanager.util.FileNameUtils
 import com.example.downloadmanager.util.LinkCapture
@@ -72,8 +73,7 @@ class DownloadHomeFragment : Fragment() {
             }
         },
         onToggleSelection = { id -> viewModel.toggleSelection(id) },
-        onPrimaryAction = { item -> onPrimaryAction(item) },
-        onMore = { item, anchor -> showItemMenu(item, anchor) }
+        onPrimaryAction = { item -> onPrimaryAction(item) }
     )
 
     private lateinit var backCallback: OnBackPressedCallback
@@ -99,7 +99,7 @@ class DownloadHomeFragment : Fragment() {
 
         backCallback = requireActivity().onBackPressedDispatcher.addCallback(viewLifecycleOwner) {
             if (viewModel.uiState.value.searchExpanded) {
-                viewModel.setSearchExpanded(false)
+                collapseSearch()
             } else {
                 viewModel.exitSelection()
             }
@@ -116,34 +116,47 @@ class DownloadHomeFragment : Fragment() {
         binding.taskList.layoutManager = LinearLayoutManager(requireContext())
         binding.taskList.adapter = adapter
         binding.taskList.setHasFixedSize(false)
+        // 关闭变更动画：任务进度每秒刷新时避免卡片闪烁
+        (binding.taskList.itemAnimator as? androidx.recyclerview.widget.SimpleItemAnimator)
+            ?.supportsChangeAnimations = false
     }
 
     private fun setupChips() {
         binding.chipAll.setOnClickListener { viewModel.setCategory(DownloadCategory.ALL) }
         binding.chipDownloading.setOnClickListener { viewModel.setCategory(DownloadCategory.DOWNLOADING) }
         binding.chipCompleted.setOnClickListener { viewModel.setCategory(DownloadCategory.COMPLETED) }
-        binding.chipPaused.setOnClickListener { viewModel.setCategory(DownloadCategory.PAUSED) }
         binding.chipFailed.setOnClickListener { viewModel.setCategory(DownloadCategory.FAILED) }
-        binding.chipWaiting.setOnClickListener { viewModel.setCategory(DownloadCategory.WAITING) }
     }
 
     private fun setupToolbar() {
         binding.sortButton.setOnClickListener { showSortMenu() }
         binding.moreButton.setOnClickListener { showMoreMenu() }
+        // 顶栏暂停/继续切换按钮：有任务在跑时暂停全部，否则继续全部
+        binding.pauseAllButton.setOnClickListener {
+            if (viewModel.uiState.value.hasRunning) viewModel.pauseAll() else viewModel.resumeAll()
+        }
     }
 
     private fun setupSearch() {
         binding.searchButton.setOnClickListener {
-            val expanded = !viewModel.uiState.value.searchExpanded
-            viewModel.setSearchExpanded(expanded)
-            if (expanded) binding.searchInput.requestFocus()
+            viewModel.setSearchExpanded(true)
+            binding.searchInput.post {
+                binding.searchInput.requestFocus()
+                val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
+                imm.showSoftInput(binding.searchInput, InputMethodManager.SHOW_IMPLICIT)
+            }
         }
+        // 搜索框左侧箭头：收起搜索框、恢复标题、清空搜索条件并收起键盘
+        binding.searchBackButton.setOnClickListener { collapseSearch() }
         binding.searchInput.doAfterTextChanged { editable ->
-            viewModel.setQuery(editable?.toString().orEmpty())
+            val text = editable?.toString().orEmpty()
+            binding.clearSearchButton.isVisible = text.isNotEmpty()
+            viewModel.setQuery(text)
         }
         binding.clearSearchButton.setOnClickListener {
             binding.searchInput.setText("")
             viewModel.setQuery("")
+            binding.searchInput.requestFocus()
         }
         binding.searchInput.setOnEditorActionListener { _, actionId, _ ->
             if (actionId == EditorInfo.IME_ACTION_SEARCH) {
@@ -155,8 +168,18 @@ class DownloadHomeFragment : Fragment() {
         }
     }
 
+    private fun collapseSearch() {
+        hideKeyboard(binding.searchInput)
+        if (binding.searchInput.text.isNotEmpty()) binding.searchInput.setText("")
+        viewModel.setQuery("")
+        viewModel.setSearchExpanded(false)
+    }
+
     private fun showSortMenu() {
-        val menu = PopupMenu(requireContext(), binding.sortButton)
+        val menu = PopupMenu(
+            ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Alembic_Popup),
+            binding.sortButton
+        )
         val options = listOf(
             SortOrder.NEWEST_FIRST to R.string.sort_newest,
             SortOrder.OLDEST_FIRST to R.string.sort_oldest,
@@ -185,19 +208,16 @@ class DownloadHomeFragment : Fragment() {
     }
 
     private fun showMoreMenu() {
-        val menu = PopupMenu(requireContext(), binding.moreButton)
+        val menu = PopupMenu(
+            ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Alembic_Popup),
+            binding.moreButton
+        )
         menu.menu.add(0, MENU_FILE_MANAGER, 0, getString(R.string.file_manager_entry))
-        menu.menu.add(0, MENU_PAUSE_ALL, 1, getString(R.string.action_pause_all))
-        menu.menu.add(0, MENU_RESUME_ALL, 2, getString(R.string.action_resume_all))
-        menu.menu.add(0, MENU_SELECT_ALL, 3, getString(R.string.action_select_all))
-        menu.menu.add(0, MENU_EXIT_SELECTION, 4, getString(R.string.action_exit_selection))
+        menu.menu.add(0, MENU_SELECT_ALL, 1, getString(R.string.action_select_all))
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
                 MENU_FILE_MANAGER -> openFileManager()
-                MENU_PAUSE_ALL -> viewModel.pauseAll()
-                MENU_RESUME_ALL -> viewModel.resumeAll()
                 MENU_SELECT_ALL -> viewModel.selectAllVisible(viewModel.uiState.value.items)
-                MENU_EXIT_SELECTION -> viewModel.exitSelection()
             }
             true
         }
@@ -209,7 +229,10 @@ class DownloadHomeFragment : Fragment() {
     }
 
     private fun showItemMenu(item: DownloadItem, anchor: View) {
-        val menu = PopupMenu(requireContext(), anchor)
+        val menu = PopupMenu(
+            ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Alembic_Popup),
+            anchor
+        )
         var order = 0
         if (item.canOpen()) {
             menu.menu.add(0, MENU_OPEN, order++, getString(R.string.action_open))
@@ -246,25 +269,25 @@ class DownloadHomeFragment : Fragment() {
         binding.batchDeleteButton.setOnClickListener { confirmBatchDelete() }
         binding.selectAllButton.setOnClickListener { viewModel.toggleSelectAll(viewModel.uiState.value.items) }
         binding.selectionCloseButton.setOnClickListener { viewModel.exitSelection() }
-    }
-
-    /**
-     * 添加入口：主动读取一次剪贴板。
-     * 有有效 URL → 预填下载确认弹窗；无有效 URL / 普通文本 → 打开手动输入界面。
-     */
-    private fun openAddEntry() {
-        val url = linkCapture.readClipboardUrl()
-        if (url != null) {
-            showConfirmDialog(url)
-        } else {
-            openAddSheet()
+        // 多选栏「更多」：仅单选时显示，从这里进入分享 / SHA-256 等单项菜单
+        binding.selectionMoreButton.setOnClickListener { v ->
+            val s = viewModel.uiState.value
+            s.items.firstOrNull { it.id in s.selectedIds }?.let { showItemMenu(it, v) }
         }
     }
 
-    private fun showConfirmDialog(url: String) {
+    /**
+     * 添加入口：点击加号先主动读取一次剪贴板。
+     * 有有效 URL → 带入「下载文件」弹窗并自动探测；无有效 URL → 打开空弹窗（弹窗内也可从剪贴板粘贴）。
+     */
+    private fun openAddEntry() {
+        showAddDialog(linkCapture.readClipboardUrl())
+    }
+
+    private fun showAddDialog(url: String?) {
         val fm = requireActivity().supportFragmentManager
-        if (fm.findFragmentByTag(DownloadConfirmDialog.TAG) != null) return
-        DownloadConfirmDialog.newInstance(url).show(fm, DownloadConfirmDialog.TAG)
+        if (fm.findFragmentByTag(AddDownloadDialog.TAG) != null) return
+        AddDownloadDialog.newInstance(url).show(fm, AddDownloadDialog.TAG)
     }
 
     // ---------------------------------------------------------------------------------------------
@@ -295,17 +318,20 @@ class DownloadHomeFragment : Fragment() {
             .show()
     }
 
-    /** 批量删除：确认弹窗展示涉及的文件数量 */
+    /** 批量删除：可选择仅删任务记录，或连同本地文件一起删除（不可恢复） */
     private fun confirmBatchDelete() {
         val count = viewModel.uiState.value.selectedIds.size
         if (count <= 0) return
         MaterialAlertDialogBuilder(requireContext())
-            .setTitle(R.string.delete_task_file_confirm_title)
+            .setTitle(R.string.action_delete_task)
             .setMessage(getString(R.string.delete_batch_confirm_message, count))
-            .setPositiveButton(R.string.action_delete) { _, _ ->
+            .setNegativeButton(R.string.action_cancel, null)
+            .setNeutralButton(R.string.action_delete_record_only) { _, _ ->
+                viewModel.batchAction(DownloadAction.DELETE_TASK, viewModel.uiState.value.items)
+            }
+            .setPositiveButton(R.string.action_delete_with_file) { _, _ ->
                 viewModel.batchAction(DownloadAction.DELETE_TASK_AND_FILE, viewModel.uiState.value.items)
             }
-            .setNegativeButton(R.string.action_cancel, null)
             .show()
     }
 
@@ -405,16 +431,12 @@ class DownloadHomeFragment : Fragment() {
     }
 
     private fun toast(resId: Int) {
-        Toast.makeText(requireContext(), resId, Toast.LENGTH_SHORT).show()
+        binding.root.notice(getString(resId), binding.fabAdd)
     }
 
     private fun hideKeyboard(view: View) {
         val imm = requireContext().getSystemService(Context.INPUT_METHOD_SERVICE) as InputMethodManager
         imm.hideSoftInputFromWindow(view.windowToken, 0)
-    }
-
-    private fun openAddSheet() {
-        AddDownloadBottomSheet().show(childFragmentManager, AddDownloadBottomSheet::class.java.simpleName)
     }
 
     private fun openDetail(taskId: Long) {
@@ -428,7 +450,7 @@ class DownloadHomeFragment : Fragment() {
                 launch {
                     viewModel.events.collect { event ->
                         if (event is UiEvent.ShowMessage) {
-                            Toast.makeText(requireContext(), event.message, Toast.LENGTH_SHORT).show()
+                            binding.root.notice(event.message, binding.fabAdd)
                         }
                     }
                 }
@@ -440,53 +462,71 @@ class DownloadHomeFragment : Fragment() {
         adapter.submitList(state.items)
         adapter.updateSelection(state.selectionMode, state.selectedIds)
 
-        binding.totalSpeedText.text = if (state.totalSpeedBps > 0L) {
-            FileNameUtils.formatSpeed(state.totalSpeedBps)
+        // 顶栏状态行：N 项炼制中 · 总速度；右上按钮在暂停/继续全部间切换
+        val speed = FileNameUtils.formatSpeed(state.totalSpeedBps)
+        binding.headerStatusText.text = if (speed.isNotEmpty()) {
+            "${state.downloadingCount} 项炼制中 · $speed"
         } else {
-            ""
+            "${state.downloadingCount} 项炼制中"
         }
-        binding.downloadingCountText.text = getString(R.string.downloading_count, state.downloadingCount)
+        binding.pauseAllButton.setImageResource(
+            if (state.hasRunning) R.drawable.ic_pause else R.drawable.ic_play
+        )
+        binding.pauseAllButton.contentDescription = getString(
+            if (state.hasRunning) R.string.action_pause_all else R.string.action_resume_all
+        )
 
         val counts = state.categoryCounts
         binding.chipAll.text = getString(R.string.category_all_count, counts[DownloadCategory.ALL] ?: 0)
         binding.chipDownloading.text = getString(R.string.category_downloading_count, counts[DownloadCategory.DOWNLOADING] ?: 0)
         binding.chipCompleted.text = getString(R.string.category_completed_count, counts[DownloadCategory.COMPLETED] ?: 0)
-        binding.chipPaused.text = getString(R.string.category_paused_count, counts[DownloadCategory.PAUSED] ?: 0)
         binding.chipFailed.text = getString(R.string.category_failed_count, counts[DownloadCategory.FAILED] ?: 0)
-        binding.chipWaiting.text = getString(R.string.category_waiting_count, counts[DownloadCategory.WAITING] ?: 0)
 
         // 同步分类 Tab 选中态（旋转/重建后恢复）
         binding.chipAll.isChecked = state.category == DownloadCategory.ALL
         binding.chipDownloading.isChecked = state.category == DownloadCategory.DOWNLOADING
         binding.chipCompleted.isChecked = state.category == DownloadCategory.COMPLETED
-        binding.chipPaused.isChecked = state.category == DownloadCategory.PAUSED
         binding.chipFailed.isChecked = state.category == DownloadCategory.FAILED
-        binding.chipWaiting.isChecked = state.category == DownloadCategory.WAITING
 
-        // 搜索栏：展开或存在搜索词时显示
-        binding.searchBar.isVisible = state.searchExpanded || state.query.isNotEmpty()
+        // 搜索展开：隐藏标题组，在原搜索按钮所在行展开搜索框；收起时恢复标题与放大镜
+        binding.titleGroup.isVisible = !state.searchExpanded
+        binding.searchBar.isVisible = state.searchExpanded
+        binding.searchButton.isVisible = !state.searchExpanded
         if (binding.searchInput.text.toString() != state.query) {
             binding.searchInput.setText(state.query)
         }
+        binding.clearSearchButton.isVisible = state.searchExpanded && binding.searchInput.text.isNotEmpty()
 
         val showEmpty = state.isLoaded && state.items.isEmpty()
         binding.emptyView.isVisible = showEmpty
         binding.taskList.isVisible = !showEmpty
         if (showEmpty) {
-            binding.emptyView.text = getString(
-                if (state.query.isNotBlank()) R.string.search_empty else R.string.empty_tasks
+            val searching = state.query.isNotBlank()
+            binding.emptyTitleText.setText(
+                if (searching) R.string.search_empty else R.string.empty_tasks
+            )
+            binding.emptySubtitleText.setText(
+                if (searching) R.string.search_empty_hint else R.string.empty_tasks_hint
             )
         }
 
         binding.selectionBar.isVisible = state.selectionMode
         binding.selectionCountText.text = getString(R.string.selected_count, state.selectedIds.size)
+        binding.selectionMoreButton.isVisible = state.selectedIds.size == 1
         val visibleIds = state.items.map { it.id }.toSet()
         val allSelected = visibleIds.isNotEmpty() && visibleIds.all { it in state.selectedIds }
         binding.selectAllButton.setText(
             if (allSelected) R.string.action_deselect_all else R.string.action_select_all
         )
 
-        backCallback.isEnabled = state.selectionMode || state.searchExpanded
+        backCallback.isEnabled = !isHidden && (state.selectionMode || state.searchExpanded)
+    }
+
+    /** Tab 采用 add/hide/show 复用实例：隐藏时必须释放返回键拦截，避免藏在设置页下劫持返回 */
+    override fun onHiddenChanged(hidden: Boolean) {
+        super.onHiddenChanged(hidden)
+        val s = viewModel.uiState.value
+        backCallback.isEnabled = !hidden && (s.selectionMode || s.searchExpanded)
     }
 
     override fun onDestroyView() {
@@ -506,9 +546,6 @@ class DownloadHomeFragment : Fragment() {
         private const val MENU_DELETE_TASK_AND_FILE = 7
 
         private const val MENU_SELECT_ALL = 100
-        private const val MENU_EXIT_SELECTION = 101
         private const val MENU_FILE_MANAGER = 102
-        private const val MENU_PAUSE_ALL = 103
-        private const val MENU_RESUME_ALL = 104
     }
 }

@@ -1,0 +1,322 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+      Alembic 组件样式（对应 alembic.html 的 CSS class）
+      .parchment-card → Widget.Alembic.ParchmentCard
+      .bookmark-tab   → Widget.Alembic.BookmarkTab
+      .brass-tube-*   → BrassProgressView
+      .fab-brass      → activity_download 布局中的 FAB 属性
+    -->
+
+    <!-- ===================== 文字 ===================== -->
+
+    <!-- 页面标题：衬线 + 加粗（原型 Cinzel / Noto Serif SC） -->
+    <style name="TextAppearance.Alembic.PageTitle" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">22sp</item>
+        <item name="android:textColor">?attr/albPageTitle</item>
+    </style>
+
+    <style name="TextAppearance.Alembic.PageSubtitle" parent="TextAppearance.Material3.LabelSmall">
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textSize">10sp</item>
+        <item name="android:textColor">?attr/albPageSubtitle</item>
+    </style>
+
+    <!-- 分组标题 -->
+    <style name="TextAppearance.Alembic.SectionHeader" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?attr/colorPrimary</item>
+    </style>
+
+    <!-- 羊皮纸卡片上的文字：固定墨色，不随深浅模式变化 -->
+    <style name="TextAppearance.Alembic.CardTitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textColor">@color/alchemy_ink</item>
+    </style>
+
+    <style name="TextAppearance.Alembic.CardBody" parent="TextAppearance.Material3.BodyMedium">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/alchemy_ink_soft</item>
+    </style>
+
+    <style name="TextAppearance.Alembic.CardMeta" parent="TextAppearance.Material3.BodySmall">
+        <item name="android:textSize">11sp</item>
+        <item name="android:textColor">@color/alchemy_ink_muted</item>
+    </style>
+
+    <!-- 深色面板上的数值 -->
+    <style name="TextAppearance.Alembic.ValueOnDark" parent="TextAppearance.Material3.TitleMedium">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:textColor">?attr/albValueOnDark</item>
+    </style>
+
+    <!-- ===================== 卡片 ===================== -->
+
+    <!-- 羊皮纸卡片：羊皮纸底 + 黄铜双线描边（fg_card_inset 内衬）+ 投影 -->
+    <style name="Widget.Alembic.ParchmentCard" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">@color/alchemy_parchment</item>
+        <item name="cardCornerRadius">6dp</item>
+        <item name="cardElevation">6dp</item>
+        <item name="cardMaxElevation">8dp</item>
+        <item name="strokeColor">@color/alchemy_brass</item>
+        <item name="strokeWidth">1.5dp</item>
+        <item name="rippleColor">@color/alchemy_ripple_ink</item>
+    </style>
+
+    <!-- ===================== 按钮 ===================== -->
+
+    <!-- 注意：MaterialButton 会重绘自身背景，不使用 android:background 覆盖，以免失效或裁切描边。 -->
+
+    <!-- 默认填充按钮：锻造黄铜 + 深黄铜金属描边 + 墨色文字 -->
+    <style name="Widget.Alembic.Button" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/alchemy_brass_light</item>
+        <item name="strokeColor">@color/alchemy_brass_dark</item>
+        <item name="strokeWidth">1.2dp</item>
+        <item name="android:textColor">@color/alchemy_ink</item>
+        <item name="iconTint">@color/alchemy_ink</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="elevation">2dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+
+    <!-- 主要动作：药剂青绿 + 黄铜描边（原型「开始下载」） -->
+    <style name="Widget.Alembic.Button.PrimaryCta" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/alchemy_cta</item>
+        <item name="strokeColor">@color/alchemy_brass_light</item>
+        <item name="strokeWidth">1.4dp</item>
+        <item name="android:textColor">@color/alchemy_parchment_pale</item>
+        <item name="iconTint">@color/alchemy_parchment_pale</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="elevation">3dp</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+
+    <!-- 次要动作：羊皮纸 + 深黄铜描边 + 墨色文字 -->
+    <style name="Widget.Alembic.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/alchemy_btn_secondary</item>
+        <item name="strokeColor">@color/alchemy_btn_secondary_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/alchemy_ink</item>
+        <item name="iconTint">@color/alchemy_ink</item>
+        <item name="cornerRadius">10dp</item>
+        <item name="android:fontFamily">serif</item>
+        <item name="android:insetTop">4dp</item>
+        <item name="android:insetBottom">4dp</item>
+    </style>
+
+    <!-- 深橡木面板上的紧凑控制台按钮（如全局暂停/继续） -->
+    <style name="Widget.Alembic.Button.Console" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/alchemy_surface_deep</item>
+        <item name="strokeColor">@color/alchemy_brass</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/alchemy_brass_pale</item>
+        <item name="iconTint">@color/alchemy_brass_pale</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">4dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">34dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <!-- 危险文字按钮 -->
+    <style name="Widget.Alembic.Button.Danger" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">?attr/colorError</item>
+        <item name="iconTint">?attr/colorError</item>
+    </style>
+
+    <!-- 页面级圆形图标按钮（搜索 / 排序 / 更多 / 设置）：深色底 + 黄铜描边 -->
+    <style name="Widget.Alembic.IconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">36dp</item>
+        <item name="android:layout_height">36dp</item>
+        <item name="backgroundTint">?attr/albChipBg</item>
+        <item name="strokeColor">?attr/albChipStroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">18dp</item>
+        <item name="iconTint">?attr/albIconTint</item>
+        <item name="iconSize">18dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- 羊皮纸卡片内的方形图标按钮（拨杆 / 齿轮）：墨色淡底 + 黄铜描边 -->
+    <style name="Widget.Alembic.CardIconButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">44dp</item>
+        <item name="backgroundTint">@color/alchemy_brass_light</item>
+        <item name="strokeColor">@color/alchemy_brass_dark</item>
+        <item name="strokeWidth">1.2dp</item>
+        <item name="cornerRadius">22dp</item>
+        <item name="iconTint">@color/alchemy_ink</item>
+        <item name="iconSize">19dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="elevation">2dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- 卡片上的次级圆形按钮（更多 / 展开） -->
+    <style name="Widget.Alembic.CardSubButton" parent="Widget.Material3.Button.IconButton">
+        <item name="android:layout_width">32dp</item>
+        <item name="android:layout_height">32dp</item>
+        <item name="backgroundTint">#122B1E16</item>
+        <item name="strokeColor">#59694B20</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">16dp</item>
+        <item name="iconTint">@color/alchemy_ink_soft</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconPadding">0dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:padding">0dp</item>
+    </style>
+
+    <!-- ===================== 书签式筛选 Tab ===================== -->
+    <!-- 选中：羊皮纸底 + 墨色粗体；未选中：深棕底 + 米色文字（见 res/color-night） -->
+    <style name="Widget.Alembic.BookmarkTab" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/bookmark_bg</item>
+        <item name="chipStrokeColor">@color/bookmark_stroke</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipCornerRadius">9dp</item>
+        <item name="chipMinHeight">30dp</item>
+        <item name="chipMinTouchTargetSize">0dp</item>
+        <item name="ensureMinTouchTargetSize">false</item>
+        <item name="chipStartPadding">11dp</item>
+        <item name="chipEndPadding">11dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="android:textColor">@color/bookmark_text</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="rippleColor">@color/alchemy_ripple_ink</item>
+    </style>
+
+    <!-- 黄铜拨杆开关：羊皮纸滑块 + 黄铜轨道 -->
+    <style name="Widget.Alembic.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbColor">@color/switch_thumb</item>
+        <item name="trackColor">@color/switch_track</item>
+    </style>
+
+    <!-- ===================== 输入 ===================== -->
+
+    <!-- 黄铜滑杆（原型 .brass-slider） -->
+    <style name="Widget.Alembic.Slider" parent="Widget.Material3.Slider">
+        <item name="trackColorActive">@color/alchemy_brass_pale</item>
+        <item name="trackColorInactive">@color/alchemy_brass_deep</item>
+        <item name="thumbColor">@color/alchemy_brass_light</item>
+        <item name="haloColor">#33E4C27D</item>
+        <item name="tickVisible">false</item>
+        <item name="labelBehavior">gone</item>
+    </style>
+
+    <!-- 羊皮纸输入框（原型：#FFF8EA 底 + 黄铜描边） -->
+    <style name="Widget.Alembic.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundMode">outline</item>
+        <item name="boxBackgroundColor">@color/alchemy_parchment_cream</item>
+        <item name="boxStrokeColor">@color/alchemy_brass</item>
+        <item name="boxStrokeWidth">1dp</item>
+        <item name="boxStrokeWidthFocused">1.5dp</item>
+        <item name="boxCornerRadiusTopStart">12dp</item>
+        <item name="boxCornerRadiusTopEnd">12dp</item>
+        <item name="boxCornerRadiusBottomStart">12dp</item>
+        <item name="boxCornerRadiusBottomEnd">12dp</item>
+        <item name="hintTextColor">@color/alchemy_brass_dark</item>
+        <item name="android:textColorHint">@color/alchemy_ink_muted</item>
+        <item name="expandedHintEnabled">false</item>
+    </style>
+
+    <!-- ===================== 导航与工具栏 ===================== -->
+
+    <style name="Widget.Alembic.BottomNavigationView" parent="Widget.Material3.BottomNavigationView">
+        <item name="android:background">@drawable/bg_nav</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="itemIconSize">20dp</item>
+        <item name="itemIconPadding">4dp</item>
+        <item name="itemIconTint">@color/nav_icon_tint</item>
+        <item name="itemTextColor">@color/nav_icon_tint</item>
+        <item name="itemActiveIndicatorStyle">@style/Widget.Alembic.BottomNav.Indicator</item>
+        <item name="itemRippleColor">#26E2BE79</item>
+        <item name="itemTextAppearanceActive">@style/TextAppearance.Material3.LabelSmall</item>
+        <item name="itemTextAppearanceInactive">@style/TextAppearance.Material3.LabelSmall</item>
+    </style>
+
+    <style name="Widget.Alembic.BottomNav.Indicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#26B68B4C</item>
+    </style>
+
+    <style name="Widget.Alembic.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="android:background">@android:color/transparent</item>
+        <item name="titleTextColor">?attr/albPageTitle</item>
+        <item name="navigationIconTint">?attr/albIconTint</item>
+        <item name="titleTextAppearance">@style/TextAppearance.Alembic.PageTitle</item>
+    </style>
+
+    <!-- ===================== 弹窗 / 菜单 / 提示条 换皮 ===================== -->
+
+    <!-- 材料确认弹窗：羊皮纸面 + 墨色字，深浅模式通用 -->
+    <style name="ThemeOverlay.Alembic.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/alchemy_parchment</item>
+        <item name="colorSurfaceContainerHigh">@color/alchemy_parchment</item>
+        <item name="colorOnSurface">@color/alchemy_ink</item>
+        <item name="colorOnSurfaceVariant">@color/alchemy_ink_soft</item>
+        <item name="colorPrimary">@color/alchemy_brass_dark</item>
+    </style>
+
+    <!-- 弹出菜单：羊皮纸底 + 墨色字 + 黄铜控件色 -->
+    <style name="ThemeOverlay.Alembic.Popup" parent="">
+        <item name="android:textColorPrimary">@color/alchemy_ink</item>
+        <item name="android:textColorSecondary">@color/alchemy_ink_soft</item>
+        <item name="colorControlNormal">@color/alchemy_brass_dark</item>
+        <item name="colorControlActivated">@color/alchemy_brass_dark</item>
+        <item name="popupMenuStyle">@style/Widget.Alembic.PopupMenu</item>
+        <item name="textAppearanceLargePopupMenu">@style/TextAppearance.Alembic.CardBody</item>
+    </style>
+
+    <style name="Widget.Alembic.PopupMenu" parent="Widget.MaterialComponents.PopupMenu">
+        <item name="android:popupBackground">@drawable/bg_popup_menu</item>
+    </style>
+
+    <!-- 添加下载底部弹层：透出布局自身的羊皮纸卷轴背景 -->
+    <style name="ThemeOverlay.Alembic.BottomSheet" parent="ThemeOverlay.Material3.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/Widget.Alembic.BottomSheet</item>
+        <item name="colorPrimary">@color/alchemy_brass_dark</item>
+        <item name="colorOnSurface">@color/alchemy_ink</item>
+    </style>
+
+    <style name="Widget.Alembic.BottomSheet" parent="Widget.Material3.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+</resources>

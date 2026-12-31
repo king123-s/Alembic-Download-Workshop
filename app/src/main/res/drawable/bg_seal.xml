@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 火漆印：白底蜡滴轮廓（配合 backgroundTintMode=multiply 按状态染色），内圈自动压深 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M24,2C30,1 33,6 38,8S47,18 45,24S45,35 39,39S30,47 23,45S11,45 8,38S1,30 3,23S4,12 11,9S18,3 24,2Z" />
+    <path
+        android:strokeColor="#BBBBBB"
+        android:strokeWidth="2.5"
+        android:pathData="M24,9a15,15 0,1 1,-0.1 0Z" />
+</vector>

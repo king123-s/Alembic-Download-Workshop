@@ -7,7 +7,7 @@ import com.example.downloadmanager.R
 import com.example.downloadmanager.domain.model.DownloadStatus
 
 /** 主页分类 Tab（只改变列表查询条件，不修改任务实际状态） */
-enum class DownloadCategory { ALL, DOWNLOADING, COMPLETED, PAUSED, FAILED, WAITING }
+enum class DownloadCategory { ALL, DOWNLOADING, COMPLETED, FAILED }
 
 /** 排序方式（排序结果必须稳定，使用 id / createdAt 作为次级键，避免 Flow 更新时跳动） */
 enum class SortOrder {
@@ -58,14 +58,42 @@ object TaskUi {
         DownloadStatus.CANCELLED -> R.color.status_cancelled
     }
 
+    /** 状态色 · 深色面板 / 深橡木背景上使用（亮色变体） */
+    @ColorRes
+    fun statusColorBrightRes(status: DownloadStatus): Int = when (status) {
+        DownloadStatus.PENDING -> R.color.status_pending_bright
+        DownloadStatus.QUEUED -> R.color.status_queued_bright
+        DownloadStatus.DOWNLOADING -> R.color.status_downloading_bright
+        DownloadStatus.PAUSED -> R.color.status_paused_bright
+        DownloadStatus.COMPLETED -> R.color.status_completed_bright
+        DownloadStatus.FAILED -> R.color.status_failed_bright
+        DownloadStatus.CANCELLED -> R.color.status_cancelled_bright
+    }
+
+    /** 炼金风味副文案（灌注中 / 阀门已闭 / 凝结完成 …） */
+    @StringRes
+    fun flavorLabelRes(status: DownloadStatus): Int = when (status) {
+        DownloadStatus.PENDING -> R.string.flavor_pending
+        DownloadStatus.QUEUED -> R.string.flavor_queued
+        DownloadStatus.DOWNLOADING -> R.string.flavor_downloading
+        DownloadStatus.PAUSED -> R.string.flavor_paused
+        DownloadStatus.COMPLETED -> R.string.flavor_completed
+        DownloadStatus.FAILED -> R.string.flavor_failed
+        DownloadStatus.CANCELLED -> R.string.flavor_cancelled
+    }
+
     fun matches(category: DownloadCategory, status: DownloadStatus): Boolean = when (category) {
         DownloadCategory.ALL -> true
-        DownloadCategory.DOWNLOADING -> status == DownloadStatus.DOWNLOADING
+        // 「进行中」涵盖排队 / 等待 / 下载中 / 已暂停（暂停任务仍可在进行中找到并继续）
+        DownloadCategory.DOWNLOADING -> status in setOf(
+            DownloadStatus.PENDING,
+            DownloadStatus.QUEUED,
+            DownloadStatus.DOWNLOADING,
+            DownloadStatus.PAUSED
+        )
         DownloadCategory.COMPLETED -> status == DownloadStatus.COMPLETED
-        DownloadCategory.PAUSED -> status == DownloadStatus.PAUSED
         // 已取消任务没有独立的分类入口，继续归入「失败」以保证可见
         DownloadCategory.FAILED -> status == DownloadStatus.FAILED || status == DownloadStatus.CANCELLED
-        DownloadCategory.WAITING -> status == DownloadStatus.PENDING || status == DownloadStatus.QUEUED
     }
 
     /** 根据文件扩展名推断文件类型，未知类型回退 GENERIC */
@@ -115,6 +143,15 @@ object TaskUi {
         PrimaryAction.RESUME -> R.string.action_resume
         PrimaryAction.RETRY -> R.string.action_retry
         PrimaryAction.OPEN -> R.string.action_open
+    }
+
+    /** 卡片主操作按钮图标（拨杆：暂停 / 继续 / 重试 / 打开） */
+    @DrawableRes
+    fun primaryActionIconRes(action: PrimaryAction): Int = when (action) {
+        PrimaryAction.PAUSE -> R.drawable.ic_pause
+        PrimaryAction.RESUME -> R.drawable.ic_play
+        PrimaryAction.RETRY -> R.drawable.ic_refresh
+        PrimaryAction.OPEN -> R.drawable.ic_open
     }
 
     /** 预计剩余时间；无法估算返回「未知」 */

@@ -19,14 +19,14 @@ class SpeedChartView @JvmOverloads constructor(
 ) : View(context, attrs, defStyleAttr) {
 
     private val linePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.status_downloading)
+        color = ContextCompat.getColor(context, R.color.status_downloading_bright)
         strokeWidth = 4f
         style = Paint.Style.STROKE
         strokeJoin = Paint.Join.ROUND
         strokeCap = Paint.Cap.ROUND
     }
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        color = ContextCompat.getColor(context, R.color.status_downloading)
+        color = ContextCompat.getColor(context, R.color.status_downloading_bright)
         alpha = 40
         style = Paint.Style.FILL
     }
