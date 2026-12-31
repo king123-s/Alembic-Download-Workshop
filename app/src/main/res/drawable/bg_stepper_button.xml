@@ -15,7 +15,11 @@
         </shape>
     </item>
     <item android:left="3dp" android:top="3dp" android:right="3dp" android:bottom="3dp">
-        <bitmap android:alpha="0.11" android:src="@drawable/alchemy_oak_tile" android:tileMode="repeat" />
+        <shape android:shape="rectangle">
+            <solid android:color="#674724" />
+            <stroke android:width="0.7dp" android:color="#865F34" />
+            <corners android:radius="3dp" />
+        </shape>
     </item>
     <item android:gravity="top|left" android:left="4dp" android:top="4dp" android:width="3dp" android:height="3dp">
         <shape android:shape="oval">

@@ -20,7 +20,4 @@
             <corners android:radius="4dp" />
         </shape>
     </item>
-    <item android:left="5dp" android:top="5dp" android:right="5dp" android:bottom="5dp">
-        <bitmap android:alpha="0.16" android:src="@drawable/alchemy_oak_tile" android:tileMode="repeat" />
-    </item>
 </layer-list>

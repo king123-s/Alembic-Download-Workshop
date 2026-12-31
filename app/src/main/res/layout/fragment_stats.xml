@@ -23,12 +23,12 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="40dp"
-                android:layout_height="40dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_emblem">
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:contentDescription="@null"
                     android:src="@drawable/ic_stats"
@@ -56,13 +56,14 @@
                     android:textSize="9sp" />
             </LinearLayout>
 
-            <ImageButton
+            <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/allHistoryButton"
-                android:layout_width="42dp"
-                android:layout_height="42dp"
-                android:background="@drawable/bg_emblem"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="查看全部历史"
-                android:padding="10dp"
+                android:padding="8dp"
+                android:scaleType="centerInside"
                 android:src="@drawable/ic_history"
                 app:tint="?attr/albIconTint" />
         </LinearLayout>

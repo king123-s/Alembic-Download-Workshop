@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_page"
@@ -12,15 +13,16 @@
         android:orientation="horizontal"
         android:paddingStart="14dp"
         android:paddingEnd="14dp">
-        <ImageButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/historyBack"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_emblem"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_icon_circle_dark"
             android:contentDescription="返回账簿"
-            android:padding="9dp"
+            android:padding="8dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_back"
-            android:tint="?attr/albIconTint" />
+            app:tint="?attr/albIconTint" />
         <TextView
             android:id="@+id/historyTitle"
             android:layout_width="0dp"
@@ -28,15 +30,16 @@
             android:layout_marginStart="12dp"
             android:layout_weight="1"
             android:visibility="invisible" />
-        <ImageButton
+        <androidx.appcompat.widget.AppCompatImageButton
             android:id="@+id/historyAction"
-            android:layout_width="38dp"
-            android:layout_height="38dp"
-            android:background="@drawable/bg_emblem"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:background="@drawable/bg_icon_circle_dark"
             android:contentDescription="搜索历史"
-            android:padding="9dp"
+            android:padding="8dp"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_search"
-            android:tint="?attr/albIconTint" />
+            app:tint="?attr/albIconTint" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -59,7 +62,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="42dp"
                 android:layout_marginBottom="10dp"
-                android:background="@drawable/bg_history_frame"
+                android:background="@drawable/bg_history_frame_plate"
+                android:foreground="@drawable/bg_panel_corners"
                 android:orientation="horizontal"
                 android:padding="3dp" />
 

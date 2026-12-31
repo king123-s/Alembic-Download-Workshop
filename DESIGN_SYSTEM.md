@@ -9,6 +9,8 @@ The paired **File Management** screenshots supplied by the user are the app-wide
 
 The screenshots show File Management in multi-selection mode. Their colors, materials, borders, icon treatment and selection contrast are global references; their file list and bottom action layout are specific to File Management. Other pages keep their own business layout and adopt the matching mode's visual language.
 
+The supplied light/dark bottom-navigation prototype is the reference for the app shell's navigation rail: a parchment or oak plank, brass hardware and three evenly styled Download, ledger and Settings actions. The active route highlights its icon without adding a selected tile. Its composition applies to the shared bottom navigation only.
+
 Use the screenshots for visual relationships and the Android resources for implementation values. Image dimensions are not dp measurements because device density and scaling are unknown. Where a screenshot detail has no source equivalent, describe its appearance and mark its exact color, size or effect **Confirm**. Do not turn a visual estimate into a token.
 
 The earlier Settings screenshot remains evidence for the dark Settings controls. It does not override the paired File Management references for the app-wide light/dark contract.
@@ -72,6 +74,7 @@ Status colors are paired: status_* is intended for parchment, while status_*_bri
 ### Dark
 
 - drawable-night/bg_page.xml uses theme surface/background values, oak texture at alpha 0.38, warm radial light and a bottom vignette.
+- bg_archive_card keeps the download and file archive card dimensions paired across modes; DARK uses the oak face and restrained texture from drawable-night/bg_archive_card_unselected.xml, with a brighter selected face from bg_archive_card_selected.xml.
 - Night theme source values include alchemy_bg #1E1815, alchemy_bg_deep #130E0C, and #2A211C for colorSurfaceContainerHigh.
 - bg_settings_panel_dark.xml is the source-backed dark forged surface: #34271B → #281D15 → #1B130F, 1.5dp brass stroke, 4dp corners, oak texture at alpha 0.16, 0.7dp inset line and 28dp corner armor.
 - Settings resolves its background and panel through settings_drawables.xml and values-night/settings_drawables.xml. LIGHT uses bg_page and bg_settings_panel_light; DARK uses the oak page and bg_settings_panel_dark. The File Management reference remains the app-wide style benchmark.
@@ -101,7 +104,7 @@ The project uses the generic Android serif family; no bundled display font was f
 
 - Utility actions use circular brass-rimmed buttons (bg_icon_circle_dark, 36dp in File Management, 8dp icon padding).
 - File types use a compass-medallion language in the approved screenshots. Existing item_file.xml currently uses a 42dp tinted rounded-square badge; this is a documented gap from the visual reference.
-- The selected file state pairs a visible selection mark with a highlighted card. The screenshot shows a wax-seal check and stronger ornate frame; FileAdapter.kt currently shows a checkbox and changes the card stroke to teal at 2.5dp. Preserve the screenshot relationship when revising the component; exact glow colors are **Confirm**.
+- The selected file state pairs a visible selection mark with a highlighted card. FileAdapter.kt uses the wax-seal selector and a 2.5dp selected frame, brass on parchment and teal on oak. Preserve the screenshot relationship when revising the component; exact glow colors are **Confirm**.
 - Icons should match their action or file type. Keep teal limited to active/flow details and red to destructive/failure states.
 
 ## Global rules and page-specific composition
@@ -115,7 +118,7 @@ Reuse materials and component rules. Do not copy the File Management list, Setti
 ## Items to confirm from an implementation screenshot
 
 - Exact screenshot density and any crop/scale applied to the two supplied images.
-- The precise dark File Management card drawable, highlight/glow alpha and small teal corner accents.
+- The selected card's exact glow strength and small teal corner accents.
 - Whether file medallion hues follow existing file_type_* tokens or use a more uniform brass treatment.
-- How the app-wide bottom navigation should look in both themes; it is not visible in these selection-mode screenshots.
+- Exact screenshot-to-layout scale, ornamental contours and glow strength for the supplied light/dark bottom-navigation prototype.
 - Whether modal/dialog surfaces should switch to oak in dark mode. Current alert dialog theme uses parchment in both modes.

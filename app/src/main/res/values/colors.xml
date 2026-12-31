@@ -75,6 +75,7 @@
     <color name="alchemy_arcane_violet">#9B6DFF</color>
     <color name="alchemy_elixir_gold">#E5A93C</color>
     <color name="alchemy_nav_inactive">#8C7A62</color>
+    <color name="alchemy_nav_selected">#694B20</color>
     <color name="alchemy_seal">#B23A32</color>
     <color name="alchemy_seal_bright">#E06C62</color>
 

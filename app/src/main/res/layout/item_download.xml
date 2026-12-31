@@ -2,13 +2,13 @@
 <!--
   任务卡（炼金档案羊皮纸 + IDM 高效信息结构）：
   左侧 = 类型着色药剂瓶；中部 = 文件名/徽标 + 黄铜进度管 + 单行信息（状态/速度/剩余/大小）；
-  右侧 = 主操作火漆拨杆。多选模式显示复选框。
+  右侧 = 主操作火漆拨杆。多选模式显示火漆选中标记。
 -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
-    style="@style/Widget.Alembic.ParchmentCard"
+    style="@style/Widget.Alembic.DownloadCard"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginBottom="10dp"
@@ -21,9 +21,10 @@
         android:foreground="@drawable/fg_card_inset">
 
         <LinearLayout
+            android:id="@+id/cardSurface"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_parchment_surface"
+            android:background="@drawable/bg_archive_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="13dp"
@@ -31,13 +32,14 @@
             android:paddingEnd="11dp"
             android:paddingBottom="11dp">
 
-            <CheckBox
+            <!-- 多选标记：选中 = 红色火漆封印（同设置页外观卡），未选中 = 黄铜圆环；48dp 保留触控热区 -->
+            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/selectionCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:minWidth="48dp"
-                android:minHeight="48dp"
-                android:buttonTint="@color/alchemy_brass_dark"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:contentDescription="@null"
+                android:scaleType="centerInside"
+                android:src="@drawable/selector_selection_mark"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -69,6 +71,7 @@
                         android:ellipsize="middle"
                         android:maxLines="1"
                         android:textAppearance="@style/TextAppearance.Alembic.CardTitle"
+                        android:textColor="?attr/colorOnSurface"
                         tools:text="ubuntu-24.04-desktop.iso" />
 
                     <TextView
@@ -81,7 +84,7 @@
                         android:paddingTop="1dp"
                         android:paddingEnd="5dp"
                         android:paddingBottom="1dp"
-                        android:textColor="@color/alchemy_brass_dark"
+                        android:textColor="?attr/albSectionHeaderColor"
                         android:textSize="10sp"
                         android:textStyle="bold"
                         android:visibility="gone"
@@ -102,6 +105,7 @@
                     android:layout_marginTop="5dp"
                     android:maxLines="2"
                     android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     android:textSize="12sp"
                     tools:text="44% · 已暂停 · 884 MB / 1.95 GB" />
 
@@ -112,7 +116,7 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:maxLines="2"
-                    android:textColor="@color/alchemy_error_ink"
+                    android:textColor="?attr/colorError"
                     android:textSize="11sp"
                     android:visibility="gone"
                     tools:text="错误：HTTP 404" />

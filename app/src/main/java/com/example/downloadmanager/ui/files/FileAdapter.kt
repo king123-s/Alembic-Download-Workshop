@@ -1,5 +1,6 @@
 package com.example.downloadmanager.ui.files
 
+import android.content.res.Configuration
 import android.content.res.ColorStateList
 import android.view.LayoutInflater
 import android.view.View
@@ -91,17 +92,7 @@ class FileAdapter(
                 append(SimpleDateFormat("MM-dd HH:mm", Locale.getDefault()).format(Date(entry.lastModified)))
             }
 
-            // 多选
-            binding.selectionCheck.isVisible = selectionMode
-            binding.selectionCheck.isChecked = entry.key in selectedKeys
-            binding.moreButton.isVisible = !selectionMode
-            if (entry.key in selectedKeys) {
-                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
-                binding.root.setStrokeWidth(dp(context, 2.5f))
-            } else {
-                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))
-                binding.root.setStrokeWidth(dp(context, 1.5f))
-            }
+            renderSelection(entry, selectionMode, selectedKeys)
 
             binding.root.setOnClickListener {
                 if (selectionMode) onToggleSelection(entry) else onClick(entry)
@@ -116,12 +107,21 @@ class FileAdapter(
 
         /** 仅刷新选择态相关控件，不做整卡重绑 */
         fun bindSelectionOnly(entry: FileEntry, selectionMode: Boolean, selectedKeys: Set<String>) {
+            renderSelection(entry, selectionMode, selectedKeys)
+        }
+
+        private fun renderSelection(entry: FileEntry, selectionMode: Boolean, selectedKeys: Set<String>) {
             val context = binding.root.context
+            val selected = selectionMode && entry.key in selectedKeys
+            val isDarkMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                Configuration.UI_MODE_NIGHT_YES
             binding.selectionCheck.isVisible = selectionMode
-            binding.selectionCheck.isChecked = entry.key in selectedKeys
+            binding.selectionCheck.isSelected = selected
+            binding.cardSurface.isSelected = selected
             binding.moreButton.isVisible = !selectionMode
-            if (selectionMode && entry.key in selectedKeys) {
-                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
+            if (selected) {
+                val strokeColor = if (isDarkMode) R.color.status_downloading_bright else R.color.alchemy_brass
+                binding.root.setStrokeColor(ContextCompat.getColor(context, strokeColor))
                 binding.root.setStrokeWidth(dp(context, 2.5f))
             } else {
                 binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))

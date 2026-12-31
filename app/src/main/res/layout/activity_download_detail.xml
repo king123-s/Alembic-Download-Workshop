@@ -13,15 +13,34 @@
         android:orientation="vertical"
         android:paddingBottom="24dp">
 
-        <com.google.android.material.appbar.MaterialToolbar
-            android:id="@+id/toolbar"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@android:color/transparent"
-            app:navigationIcon="@drawable/ic_back"
-            app:navigationIconTint="?attr/albIconTint"
-            app:title="@string/detail_title"
-            app:titleTextColor="?attr/albPageTitle" />
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="8dp"
+            android:paddingEnd="12dp">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/backButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_close"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/albIconTint" />
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="10dp"
+                android:layout_weight="1"
+                android:text="@string/detail_title"
+                android:textAppearance="@style/TextAppearance.Alembic.PageTitle"
+                android:textSize="17sp" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"

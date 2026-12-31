@@ -84,7 +84,7 @@ class DownloadDetailActivity : AppCompatActivity() {
     }
 
     private fun setupActions() {
-        binding.toolbar.setNavigationOnClickListener { finish() }
+        binding.backButton.setOnClickListener { finish() }
         binding.mainActionButton.setOnClickListener {
             viewModel.uiState.value.task?.let(::performMainAction)
         }

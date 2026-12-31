@@ -108,7 +108,7 @@ class FileManagementActivity : AppCompatActivity() {
 
         // 多选面板
         binding.selectionCloseButton.setOnClickListener { viewModel.exitSelection() }
-        binding.cancelSelectionPanelButton.setOnClickListener { viewModel.exitSelection() }
+        binding.panelCloseButton.setOnClickListener { viewModel.exitSelection() }
         // 全选 / 取消全选：全部选中时清空选择（停留在多选态，格子变「全选」），否则全选可见项
         binding.panelSelectAllButton.setOnClickListener {
             val s = viewModel.uiState.value
@@ -192,6 +192,7 @@ class FileManagementActivity : AppCompatActivity() {
         binding.browseHeader.isVisible = !state.selectionMode
         binding.selectionHeader.isVisible = state.selectionMode
         binding.selectionCountText.text = getString(R.string.selection_count_title, state.selectedKeys.size)
+        binding.panelCountText.text = getString(R.string.selection_count_title, state.selectedKeys.size)
 
         // 多选操作面板
         binding.selectionPanel.isVisible = state.selectionMode

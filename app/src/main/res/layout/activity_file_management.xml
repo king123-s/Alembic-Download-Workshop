@@ -229,7 +229,7 @@
         android:layout_marginStart="16dp"
         android:layout_marginTop="10dp"
         android:layout_marginEnd="16dp"
-        android:background="@drawable/bg_tag_flavor"
+        android:background="@drawable/bg_file_count_strip"
         android:gravity="center_vertical"
         android:orientation="horizontal"
         android:paddingStart="10dp"
@@ -242,7 +242,7 @@
             android:layout_height="14dp"
             android:importantForAccessibility="no"
             android:src="@drawable/ic_folder"
-            app:tint="@color/alchemy_brass_dark" />
+            app:tint="?attr/albIconTint" />
 
         <TextView
             android:id="@+id/statsText"
@@ -252,7 +252,7 @@
             android:layout_weight="1"
             android:ellipsize="end"
             android:maxLines="1"
-            android:textColor="@color/alchemy_brass_dark"
+            android:textColor="?attr/albIconTint"
             android:textSize="12sp"
             android:textStyle="bold"
             tools:text="共 128 个文件 · 3.6 GB" />
@@ -291,24 +291,91 @@
         android:clipToPadding="false"
         android:paddingBottom="8dp" />
 
-    <!-- 多选态底部操作面板：打开/分享/重命名/详情/删除 + 取消选择 -->
+    <!-- 多选操作面板（原型）：标题行 关闭+计数+全选铭牌；操作格 打开/分享/重命名/详情/删除 -->
     <LinearLayout
         android:id="@+id/selectionPanel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_selection_bar"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_selection_dock"
         android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingStart="8dp"
+        android:paddingStart="10dp"
         android:paddingTop="8dp"
-        android:paddingEnd="8dp"
-        android:paddingBottom="6dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp"
         android:visibility="gone"
         tools:visibility="gone">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/panelCloseButton"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_exit_selection"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_close"
+                app:tint="?attr/albIconTint" />
+
+            <TextView
+                android:id="@+id/panelCountText"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:maxLines="1"
+                android:textColor="?attr/albPageTitle"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                tools:text="已选 3 项" />
+
+            <LinearLayout
+                android:id="@+id/panelSelectAllButton"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:background="@drawable/bg_select_all_plate"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingStart="12dp"
+                android:paddingTop="8dp"
+                android:paddingEnd="12dp"
+                android:paddingBottom="8dp">
+
+                <ImageView
+                    android:layout_width="16dp"
+                    android:layout_height="14dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_check_double"
+                    app:tint="?attr/albPageTitle" />
+
+                <TextView
+                    android:id="@+id/panelSelectAllText"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:text="@string/action_select_all"
+                    android:textColor="?attr/albPageTitle"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -316,26 +383,26 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_open"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/file_action_open"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -344,28 +411,28 @@
                 android:id="@+id/panelShareButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_share"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/file_action_share"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -374,64 +441,58 @@
                 android:id="@+id/panelRenameButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_edit"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/file_action_rename"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:orientation="horizontal">
 
             <LinearLayout
                 android:id="@+id/panelDetailButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_info"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/file_action_detail"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -440,70 +501,31 @@
                 android:id="@+id/panelDeleteButton"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile_danger"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_delete"
-                    app:tint="@color/alchemy_seal" />
+                    app:tint="?attr/colorError" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/file_action_delete"
-                    android:textColor="@color/alchemy_seal"
-                    android:textSize="10.5sp"
-                    android:textStyle="bold" />
-            </LinearLayout>
-
-            <LinearLayout
-                android:id="@+id/panelSelectAllButton"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
-                android:clickable="true"
-                android:focusable="true"
-                android:gravity="center"
-                android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
-
-                <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_checklist"
-                    app:tint="@color/alchemy_ink" />
-
-                <TextView
-                    android:id="@+id/panelSelectAllText"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="@string/action_select_all"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/colorError"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/cancelSelectionPanelButton"
-            style="@style/Widget.Alembic.Button.Secondary"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_marginTop="6dp"
-            android:text="@string/action_cancel_selection" />
     </LinearLayout>
 </LinearLayout>

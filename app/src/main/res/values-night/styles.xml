@@ -1,5 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <style name="Widget.Alembic.DownloadCard" parent="Widget.Alembic.ParchmentCard">
+        <item name="cardBackgroundColor">@color/alchemy_surface_deep</item>
+    </style>
+
     <!-- 弹窗表单输入（深色·橡木）：深橡木凹槽 + 金描边 -->
     <style name="Widget.Alembic.DialogInput" parent="Widget.Material3.TextInputLayout.OutlinedBox">
         <item name="boxBackgroundMode">outline</item>

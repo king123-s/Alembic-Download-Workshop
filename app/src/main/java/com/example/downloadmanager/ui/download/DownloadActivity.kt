@@ -11,7 +11,6 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.view.ViewCompat
-import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
@@ -60,10 +59,6 @@ class DownloadActivity : AppCompatActivity() {
         enableWorkshopEdgeToEdge()
         binding = ActivityDownloadBinding.inflate(layoutInflater)
         setContentView(binding.root)
-
-        // 底栏通体深色橡木，无论深浅模式导航栏一律使用浅色图标
-        WindowCompat.getInsetsController(window, binding.root)
-            .isAppearanceLightNavigationBars = false
 
         applyWindowInsets()
 
@@ -215,13 +210,13 @@ class DownloadActivity : AppCompatActivity() {
             view.setPadding(0, top, 0, 0)
             insets
         }
-        // 底栏避开系统导航栏：内容行 54dp + 系统导航栏高度（至少 10dp 呼吸间距）
+        // 底栏三项共用一行，并避开系统导航手势区。
         val d = resources.displayMetrics.density
         ViewCompat.setOnApplyWindowInsetsListener(binding.navContainer) { v, insets ->
             val bottom = insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom
             val pad = max(bottom, (10 * d).toInt())
             v.updatePadding(bottom = pad)
-            v.updateLayoutParams { height = (54 * d).toInt() + pad }
+            v.updateLayoutParams { height = (82 * d).toInt() + pad }
             WindowInsetsCompat.CONSUMED
         }
     }
@@ -234,20 +229,18 @@ class DownloadActivity : AppCompatActivity() {
     }
 
     private fun renderNavTabs() {
-        val activeColor = ContextCompat.getColor(this, R.color.alchemy_brass_pale)
+        val activeColor = ContextCompat.getColor(this, R.color.alchemy_nav_selected)
         val inactiveColor = ContextCompat.getColor(this, R.color.alchemy_nav_inactive)
-        val activeBg = ContextCompat.getDrawable(this, R.drawable.bg_nav_pill_active)
 
-        fun applyTab(selected: Boolean, pill: android.widget.FrameLayout, icon: android.widget.ImageView, label: android.widget.TextView) {
-            pill.background = if (selected) activeBg else null
+        fun applyTab(selected: Boolean, icon: android.widget.ImageView, label: android.widget.TextView) {
             val color = if (selected) activeColor else inactiveColor
             icon.imageTintList = android.content.res.ColorStateList.valueOf(color)
-            label.setTextColor(color)
-            label.paint.isFakeBoldText = selected
+            label.setTextColor(inactiveColor)
+            label.paint.isFakeBoldText = true
         }
-        applyTab(currentTab == R.id.nav_home, binding.navHomePill, binding.navIconHome, binding.navLabelHome)
-        applyTab(currentTab == R.id.nav_stats, binding.navStatsPill, binding.navIconStats, binding.navLabelStats)
-        applyTab(currentTab == R.id.nav_settings, binding.navSettingsPill, binding.navIconSettings, binding.navLabelSettings)
+        applyTab(currentTab == R.id.nav_home, binding.navIconHome, binding.navLabelHome)
+        applyTab(currentTab == R.id.nav_stats, binding.navIconStats, binding.navLabelStats)
+        applyTab(currentTab == R.id.nav_settings, binding.navIconSettings, binding.navLabelSettings)
     }
 
     /** Android 13+ 通知权限：拒绝时前台通知不可见，但下载仍会继续（WorkManager 前台执行不因此崩溃） */

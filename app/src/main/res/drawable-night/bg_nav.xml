@@ -1,29 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 底部导航橡木台：深木纹 + 顶部黄铜镶边高光 -->
+<!-- Oak rail with a layered brass rim and corner rivets. Screenshot-only ornament scale: Confirm. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item>
         <shape android:shape="rectangle">
-            <solid android:color="@color/alchemy_nav_bg" />
+            <gradient android:angle="270" android:startColor="#16100D" android:centerColor="#352317" android:endColor="#100B09" />
+            <stroke android:width="1dp" android:color="#100B08" />
+            <corners android:radius="15dp" />
         </shape>
     </item>
-    <item android:top="2dp">
-        <bitmap
-            android:alpha="0.45"
-            android:src="@drawable/alchemy_oak_tile"
-            android:tileMode="repeat" />
-    </item>
-    <item android:gravity="top" android:height="1dp">
+    <item android:inset="2dp">
         <shape android:shape="rectangle">
-            <solid android:color="#99B68B4C" />
+            <gradient android:angle="270" android:startColor="#D1A95F" android:centerColor="#694A27" android:endColor="#3B2818" />
+            <stroke android:width="1dp" android:color="#E4C27D" />
+            <corners android:radius="13dp" />
         </shape>
     </item>
-    <item android:gravity="top" android:height="2dp" android:top="1dp" android:left="24dp" android:right="24dp">
+    <item android:inset="5dp">
         <shape android:shape="rectangle">
-            <gradient
-                android:angle="0"
-                android:endColor="#00B68B4C"
-                android:centerColor="#66E4C27D"
-                android:startColor="#00B68B4C" />
+            <gradient android:angle="270" android:startColor="#513522" android:centerColor="#352319" android:endColor="#241810" />
+            <stroke android:width="0.8dp" android:color="#3A281A" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:left="6dp" android:top="6dp" android:right="6dp" android:bottom="6dp">
+        <bitmap android:alpha="0.43" android:src="@drawable/alchemy_oak_tile" android:tileMode="repeat" />
+    </item>
+    <item android:inset="8dp">
+        <shape android:shape="rectangle">
+            <stroke android:width="0.7dp" android:color="#A77B40" />
+            <corners android:radius="8dp" />
+        </shape>
+    </item>
+    <item android:gravity="start|top" android:left="9dp" android:top="8dp" android:width="9dp" android:height="9dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#FFE4A1" android:centerColor="#AE7F3D" android:endColor="#54351A" />
+            <stroke android:width="0.8dp" android:color="#352313" />
+        </shape>
+    </item>
+    <item android:gravity="end|top" android:right="9dp" android:top="8dp" android:width="9dp" android:height="9dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#FFE4A1" android:centerColor="#AE7F3D" android:endColor="#54351A" />
+            <stroke android:width="0.8dp" android:color="#352313" />
+        </shape>
+    </item>
+    <item android:gravity="start|bottom" android:left="9dp" android:bottom="8dp" android:width="9dp" android:height="9dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#FFE4A1" android:centerColor="#AE7F3D" android:endColor="#54351A" />
+            <stroke android:width="0.8dp" android:color="#352313" />
+        </shape>
+    </item>
+    <item android:gravity="end|bottom" android:right="9dp" android:bottom="8dp" android:width="9dp" android:height="9dp">
+        <shape android:shape="oval">
+            <gradient android:angle="315" android:startColor="#FFE4A1" android:centerColor="#AE7F3D" android:endColor="#54351A" />
+            <stroke android:width="0.8dp" android:color="#352313" />
         </shape>
     </item>
 </layer-list>

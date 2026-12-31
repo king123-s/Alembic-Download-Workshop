@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- 深色模式底部导航：选中 = 浅黄铜；未选中 = 暗褐 -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:color="@color/alchemy_brass_pale" android:state_checked="true" />
-    <item android:color="#8C7A62" />
+    <item android:color="@color/alchemy_nav_selected" android:state_checked="true" />
+    <item android:color="@color/alchemy_nav_inactive" />
 </selector>

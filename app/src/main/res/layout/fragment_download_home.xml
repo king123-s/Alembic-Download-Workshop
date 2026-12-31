@@ -49,7 +49,7 @@
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
                         android:src="@drawable/ic_download"
-                        app:tint="@color/alchemy_brass_pale" />
+                        app:tint="?attr/albIconTint" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -382,18 +382,21 @@
         app:layout_constraintTop_toBottomOf="@id/chipScroll"
         tools:listitem="@layout/item_download" />
 
-    <!-- 多选操作栏：第一行选择信息，第二行批量操作（均分宽度，窄屏不溢出） -->
+    <!-- 多选操作栏（原型）：角饰铭牌面板；第一行 关闭+已选计数+全选铭牌，第二行批量操作格 -->
     <LinearLayout
         android:id="@+id/selectionBar"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:background="@drawable/bg_selection_bar"
+        android:layout_marginStart="10dp"
+        android:layout_marginEnd="10dp"
+        android:layout_marginBottom="10dp"
+        android:background="@drawable/bg_selection_dock"
         android:elevation="8dp"
         android:orientation="vertical"
-        android:paddingStart="4dp"
-        android:paddingTop="4dp"
-        android:paddingEnd="4dp"
-        android:paddingBottom="4dp"
+        android:paddingStart="10dp"
+        android:paddingTop="8dp"
+        android:paddingEnd="10dp"
+        android:paddingBottom="10dp"
         android:visibility="gone"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
@@ -408,31 +411,31 @@
 
             <androidx.appcompat.widget.AppCompatImageButton
                 android:id="@+id/selectionCloseButton"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
+                android:layout_width="30dp"
+                android:layout_height="30dp"
                 android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="@string/action_exit_selection"
                 android:padding="8dp"
                 android:scaleType="centerInside"
-                android:src="@drawable/ic_close_ring"
+                android:src="@drawable/ic_close"
                 app:tint="?attr/albIconTint" />
 
             <TextView
                 android:id="@+id/selectionCountText"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:layout_weight="1"
                 android:ellipsize="end"
                 android:maxLines="1"
-                android:textColor="?attr/colorOnSurface"
-                android:textSize="14sp"
+                android:textColor="?attr/albPageTitle"
+                android:textSize="15sp"
                 android:textStyle="bold"
                 tools:text="已选 2 项" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/selectAllButton"
-                style="@style/Widget.Material3.Button.TextButton"
+                style="@style/Widget.Alembic.SelectAllPlate"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="@string/action_select_all" />
@@ -441,6 +444,7 @@
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
             android:orientation="horizontal">
 
             <LinearLayout
@@ -448,26 +452,26 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_pause"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/action_pause"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -477,27 +481,27 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_nav_pill_active"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_play"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/action_resume"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -507,27 +511,27 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_nav_pill_active"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_refresh"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/action_retry"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -537,28 +541,28 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
+                android:layout_marginStart="8dp"
                 android:visibility="gone"
-                android:background="@drawable/bg_nav_pill_active"
+                android:background="@drawable/bg_select_tile"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_more"
-                    app:tint="@color/alchemy_ink" />
+                    app:tint="?attr/albIconTint" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/action_more"
-                    android:textColor="@color/alchemy_ink"
+                    android:textColor="?attr/albIconTint"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
@@ -568,47 +572,53 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:layout_marginStart="6dp"
-                android:background="@drawable/bg_nav_pill_active"
+                android:layout_marginStart="8dp"
+                android:background="@drawable/bg_select_tile_danger"
                 android:clickable="true"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:paddingTop="9dp"
+                android:paddingBottom="8dp">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_delete"
-                    app:tint="@color/alchemy_seal" />
+                    app:tint="?attr/colorError" />
 
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="@string/action_delete"
-                    android:textColor="@color/alchemy_seal"
+                    android:textColor="?attr/colorError"
                     android:textSize="10.5sp"
                     android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>
 
-    <!-- 黄铜齿轮 FAB（原型 .fab-brass） -->
-    <com.google.android.material.floatingactionbutton.FloatingActionButton
+    <!-- 黄铜硬币 FAB（原型 .fab-brass：亮金渐变币面 + 深铜轮缘 + 内圈浮雕环纹，深浅模式各有配对） -->
+    <FrameLayout
         android:id="@+id/fabAdd"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_margin="16dp"
+        android:background="@drawable/bg_fab_coin"
+        android:clickable="true"
         android:contentDescription="@string/action_add"
-        android:src="@drawable/ic_add"
-        app:backgroundTint="@color/alchemy_brass_light"
-        app:elevation="8dp"
+        android:elevation="8dp"
+        android:focusable="true"
         app:layout_constraintBottom_toTopOf="@id/selectionBar"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:maxImageSize="26dp"
-        app:pressedTranslationZ="2dp"
-        app:rippleColor="#33FFFFFF"
-        app:tint="@color/alchemy_ink" />
+        app:layout_constraintEnd_toEndOf="parent">
+
+        <ImageView
+            android:layout_width="26dp"
+            android:layout_height="26dp"
+            android:layout_gravity="center"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_add"
+            app:tint="@color/alchemy_brass_deep" />
+    </FrameLayout>
 </androidx.constraintlayout.widget.ConstraintLayout>

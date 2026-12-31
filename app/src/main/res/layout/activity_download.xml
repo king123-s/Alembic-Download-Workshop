@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -13,30 +12,37 @@
         android:layout_height="0dp"
         android:layout_weight="1" />
 
-    <!-- 底部导航顶部黄铜细线 -->
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:background="@drawable/bg_nav_top_line"
-        android:importantForAccessibility="no" />
-
-    <LinearLayout
+    <FrameLayout
         android:id="@+id/navContainer"
         android:layout_width="match_parent"
-        android:layout_height="64dp"
-        android:background="@drawable/bg_nav"
-        android:orientation="vertical"
-        android:paddingBottom="10dp">
+        android:layout_height="82dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
+
+        <FrameLayout
+            android:id="@+id/navRailSurface"
+            android:layout_width="match_parent"
+            android:layout_height="68dp"
+            android:layout_gravity="bottom"
+            android:layout_marginStart="8dp"
+            android:layout_marginEnd="8dp"
+            android:layout_marginBottom="14dp"
+            android:background="@drawable/bg_nav"
+            android:clipToOutline="true"
+            android:importantForAccessibility="no" />
 
         <LinearLayout
+            android:id="@+id/navRow"
             android:layout_width="match_parent"
-            android:layout_height="54dp"
-            android:gravity="center_vertical"
+            android:layout_height="68dp"
+            android:layout_gravity="bottom"
+            android:layout_marginBottom="14dp"
+            android:clipChildren="false"
+            android:clipToPadding="false"
             android:orientation="horizontal"
-            android:paddingStart="8dp"
-            android:paddingEnd="8dp">
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
-            <!-- 下载 -->
             <LinearLayout
                 android:id="@+id/navHome"
                 android:layout_width="0dp"
@@ -44,22 +50,24 @@
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
+                android:contentDescription="@string/nav_home"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:id="@+id/navHomePill"
-                    android:layout_width="52dp"
-                    android:layout_height="25dp">
+                    android:id="@+id/navHomeIconSlot"
+                    android:layout_width="56dp"
+                    android:layout_height="42dp"
+                    android:importantForAccessibility="no">
 
                     <ImageView
                         android:id="@+id/navIconHome"
-                        android:layout_width="19dp"
-                        android:layout_height="19dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_nav_scroll" />
+                        android:src="@drawable/ic_nav_download_potion" />
                 </FrameLayout>
 
                 <TextView
@@ -67,12 +75,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:fontFamily="serif"
                     android:text="@string/nav_home"
-                    android:textSize="10.5sp"
+                    android:textColor="@color/alchemy_nav_inactive"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 统计 -->
             <LinearLayout
                 android:id="@+id/navStats"
                 android:layout_width="0dp"
@@ -80,19 +89,21 @@
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
+                android:contentDescription="@string/nav_stats"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:id="@+id/navStatsPill"
-                    android:layout_width="52dp"
-                    android:layout_height="25dp">
+                    android:id="@+id/navStatsIconSlot"
+                    android:layout_width="56dp"
+                    android:layout_height="42dp"
+                    android:importantForAccessibility="no">
 
                     <ImageView
                         android:id="@+id/navIconStats"
-                        android:layout_width="19dp"
-                        android:layout_height="19dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
                         android:src="@drawable/ic_nav_book" />
@@ -103,11 +114,13 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:fontFamily="serif"
                     android:text="@string/nav_stats"
-                    android:textSize="10.5sp" />
+                    android:textColor="@color/alchemy_nav_inactive"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
             </LinearLayout>
 
-            <!-- 设置 -->
             <LinearLayout
                 android:id="@+id/navSettings"
                 android:layout_width="0dp"
@@ -115,22 +128,24 @@
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackground"
                 android:clickable="true"
+                android:contentDescription="@string/nav_settings"
                 android:focusable="true"
                 android:gravity="center"
                 android:orientation="vertical">
 
                 <FrameLayout
-                    android:id="@+id/navSettingsPill"
-                    android:layout_width="52dp"
-                    android:layout_height="25dp">
+                    android:id="@+id/navSettingsIconSlot"
+                    android:layout_width="56dp"
+                    android:layout_height="42dp"
+                    android:importantForAccessibility="no">
 
                     <ImageView
                         android:id="@+id/navIconSettings"
-                        android:layout_width="19dp"
-                        android:layout_height="19dp"
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
                         android:layout_gravity="center"
                         android:contentDescription="@null"
-                        android:src="@drawable/ic_nav_key" />
+                        android:src="@drawable/ic_nav_settings_keys" />
                 </FrameLayout>
 
                 <TextView
@@ -138,9 +153,12 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="1dp"
+                    android:fontFamily="serif"
                     android:text="@string/nav_settings"
-                    android:textSize="10.5sp" />
+                    android:textColor="@color/alchemy_nav_inactive"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
             </LinearLayout>
         </LinearLayout>
-    </LinearLayout>
+    </FrameLayout>
 </LinearLayout>

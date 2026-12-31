@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  文件卡（羊皮纸档案 + 类型色徽章）：
+  档案卡（浅色羊皮纸 / 深色橡木 + 类型色徽章）：
   左侧 = 多选复选框 + 类型色圆角徽章；中部 = 文件名 + 大小·时间；
   右侧 = 更多按钮（单个文件操作菜单）。
 -->
@@ -9,6 +9,7 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/card"
     style="@style/Widget.Alembic.ParchmentCard"
+    app:cardBackgroundColor="?attr/colorSurface"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     android:layout_marginStart="16dp"
@@ -24,9 +25,10 @@
         android:foreground="@drawable/fg_card_inset">
 
         <LinearLayout
+            android:id="@+id/cardSurface"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:background="@drawable/bg_parchment_surface"
+            android:background="@drawable/bg_archive_card"
             android:gravity="center_vertical"
             android:orientation="horizontal"
             android:paddingStart="12dp"
@@ -34,11 +36,14 @@
             android:paddingEnd="11dp"
             android:paddingBottom="10dp">
 
-            <CheckBox
+            <androidx.appcompat.widget.AppCompatImageView
                 android:id="@+id/selectionCheck"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:buttonTint="@color/alchemy_brass_dark"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@null"
+                android:scaleType="centerInside"
+                android:src="@drawable/selector_selection_mark"
                 android:visibility="gone"
                 tools:visibility="visible" />
 
@@ -77,6 +82,7 @@
                     android:ellipsize="middle"
                     android:maxLines="1"
                     android:textAppearance="@style/TextAppearance.Alembic.CardTitle"
+                    android:textColor="?attr/colorOnSurface"
                     tools:text="学习资料.pdf" />
 
                 <TextView
@@ -87,6 +93,7 @@
                     android:maxLines="1"
                     android:ellipsize="end"
                     android:textAppearance="@style/TextAppearance.Alembic.CardMeta"
+                    android:textColor="?attr/colorOnSurfaceVariant"
                     tools:text="12 MB · 2026-12-28 11:30" />
             </LinearLayout>
 
@@ -95,12 +102,12 @@
                 android:layout_width="34dp"
                 android:layout_height="34dp"
                 android:layout_marginStart="8dp"
-                android:background="@drawable/bg_icon_circle_brass"
+                android:background="@drawable/bg_icon_circle_dark"
                 android:contentDescription="@string/action_more"
                 android:padding="8dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_more"
-                app:tint="@color/alchemy_ink" />
+                app:tint="?attr/albIconTint" />
         </LinearLayout>
     </FrameLayout>
 </com.google.android.material.card.MaterialCardView>

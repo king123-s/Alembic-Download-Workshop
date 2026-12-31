@@ -23,14 +23,14 @@
             android:orientation="horizontal">
 
             <FrameLayout
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
                 android:background="@drawable/bg_emblem"
                 android:importantForAccessibility="no">
 
                 <ImageView
-                    android:layout_width="18dp"
-                    android:layout_height="18dp"
+                    android:layout_width="20dp"
+                    android:layout_height="20dp"
                     android:layout_gravity="center"
                     android:importantForAccessibility="no"
                     android:src="@drawable/ic_settings"
@@ -232,24 +232,30 @@
                     android:layout_height="wrap_content"
                     android:orientation="horizontal">
 
-                    <RadioButton
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        style="@style/Widget.Alembic.SapphireRadioButton"
                         android:id="@+id/radioAuto"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingStart="4dp"
-                        android:button="@drawable/selector_brass_radio"
+                        android:button="@null"
                         android:buttonTint="@null"
+                        app:buttonCompat="@drawable/selector_brass_radio"
+                        app:buttonTint="@null"
                         android:textColor="?attr/albPageTitle"
                         android:text="@string/strategy_mode_auto" />
 
-                    <RadioButton
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        style="@style/Widget.Alembic.SapphireRadioButton"
                         android:id="@+id/radioSingle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginStart="10dp"
                         android:paddingStart="4dp"
-                        android:button="@drawable/selector_brass_radio"
+                        android:button="@null"
                         android:buttonTint="@null"
+                        app:buttonCompat="@drawable/selector_brass_radio"
+                        app:buttonTint="@null"
                         android:textColor="?attr/albPageTitle"
                         android:text="@string/strategy_mode_single" />
                 </RadioGroup>
@@ -615,13 +621,16 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_system_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/themeSystemStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
-                    <RadioButton
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        style="@style/Widget.Alembic.SapphireRadioButton"
                         android:id="@+id/radioSystem"
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_gravity="bottom|end"
-                        android:button="@drawable/selector_brass_radio"
+                        android:button="@null"
                         android:buttonTint="@null"
+                        app:buttonCompat="@drawable/selector_brass_radio"
+                        app:buttonTint="@null"
                         android:contentDescription="@string/theme_system_accessibility"
                         android:focusable="false"
                         android:importantForAccessibility="no"
@@ -650,13 +659,16 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_light_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/themeLightStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
-                    <RadioButton
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        style="@style/Widget.Alembic.SapphireRadioButton"
                         android:id="@+id/radioLight"
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_gravity="bottom|end"
-                        android:button="@drawable/selector_brass_radio"
+                        android:button="@null"
                         android:buttonTint="@null"
+                        app:buttonCompat="@drawable/selector_brass_radio"
+                        app:buttonTint="@null"
                         android:contentDescription="@string/theme_light_accessibility"
                         android:focusable="false"
                         android:importantForAccessibility="no"
@@ -685,13 +697,16 @@
                         <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:ellipsize="end" android:maxLines="1" android:text="@string/theme_dark_subtitle" android:textColor="?attr/albPageSubtitle" android:textSize="11sp" />
                     </LinearLayout>
                     <ImageView android:id="@+id/themeDarkStamp" android:layout_width="30dp" android:layout_height="30dp" android:layout_gravity="top|end" android:importantForAccessibility="no" android:src="@drawable/ic_theme_selected_seal" android:visibility="gone" />
-                    <RadioButton
+                    <androidx.appcompat.widget.AppCompatRadioButton
+                        style="@style/Widget.Alembic.SapphireRadioButton"
                         android:id="@+id/radioDark"
                         android:layout_width="36dp"
                         android:layout_height="36dp"
                         android:layout_gravity="bottom|end"
-                        android:button="@drawable/selector_brass_radio"
+                        android:button="@null"
                         android:buttonTint="@null"
+                        app:buttonCompat="@drawable/selector_brass_radio"
+                        app:buttonTint="@null"
                         android:contentDescription="@string/theme_dark_accessibility"
                         android:focusable="false"
                         android:importantForAccessibility="no"

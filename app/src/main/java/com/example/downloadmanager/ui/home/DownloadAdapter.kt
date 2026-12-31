@@ -1,6 +1,7 @@
 package com.example.downloadmanager.ui.home
 
 import android.content.Context
+import android.content.res.Configuration
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -102,11 +103,16 @@ class DownloadAdapter(
             binding.errorText.isVisible = showError
             if (showError) binding.errorText.text = context.getString(R.string.error_prefix, error)
 
-            // 多选（历史模式不进入多选）
+            // 多选（历史模式不进入多选）：选中 = 红色火漆封印，未选中 = 黄铜圆环
+            val selectedState = mode && item.id in selected
             binding.selectionCheck.isVisible = mode
-            binding.selectionCheck.isChecked = item.id in selected
-            if (mode && item.id in selected) {
-                binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.status_downloading_bright))
+            binding.selectionCheck.isSelected = selectedState
+            binding.cardSurface.isSelected = selectedState
+            if (selectedState) {
+                val isDarkMode = (context.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+                    Configuration.UI_MODE_NIGHT_YES
+                val strokeColor = if (isDarkMode) R.color.status_downloading_bright else R.color.alchemy_brass
+                binding.root.setStrokeColor(ContextCompat.getColor(context, strokeColor))
                 binding.root.setStrokeWidth(dp(context, 2.5f))
             } else {
                 binding.root.setStrokeColor(ContextCompat.getColor(context, R.color.alchemy_brass))

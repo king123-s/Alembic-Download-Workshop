@@ -26,7 +26,7 @@ def mirrored_tile(arr: np.ndarray) -> np.ndarray:
 def make_parchment_tile() -> Image.Image:
     rng = np.random.default_rng(41)
     raw = Image.open(ASSETS / "T_Page_Noise.png").convert("L")
-    patch = raw.crop((1200, 1200, 2600, 2600)).resize((128, 128), Image.Resampling.BOX)
+    patch = raw.crop((1200, 1200, 2600, 2600)).resize((128, 97), Image.Resampling.BOX)
     n = mirrored_tile(np.repeat(np.asarray(patch, dtype=np.float32)[..., None], 3, axis=-1))[..., 0]
     lo, hi = np.percentile(n, 5), np.percentile(n, 95)
     n = np.clip((n - lo) / max(hi - lo, 1.0), 0.0, 1.0)
@@ -35,15 +35,15 @@ def make_parchment_tile() -> Image.Image:
     dark = np.array([225.0, 203.0, 163.0])
     light = np.array([247.0, 235.0, 210.0])
     rgb = dark[None, None, :] * (1.0 - n[..., None]) + light[None, None, :] * n[..., None]
-    rgb = np.clip(rgb + rng.normal(0.0, 1.5, (256, 256, 1)), 0, 255)
+    rgb = np.clip(rgb + rng.normal(0.0, 1.5, (194, 256, 1)), 0, 255)
     im = Image.fromarray(rgb.astype(np.uint8), "RGB")
 
     r = np.random.default_rng(19)
     for _ in range(360):
-        x, y = int(r.integers(0, 256)), int(r.integers(0, 254))
+        x, y = int(r.integers(0, 256)), int(r.integers(0, 192))
         length = int(r.choice([3, 5, 8, 12, 16]))
         shade = -6 if r.random() < 0.55 else 5
-        dx, dy = min(255, x + length), min(255, y + int(r.choice([-1, 0, 0, 1])))
+        dx, dy = min(255, x + length), min(193, y + int(r.choice([-1, 0, 0, 1])))
         for step in range(4):
             t = step / 4.0
             px = int(round(x + (dx - x) * t))
@@ -55,7 +55,7 @@ def make_parchment_tile() -> Image.Image:
 
 def make_oak_tile() -> Image.Image:
     wood = Image.open(ASSETS / "T_Trim_Furniture_BaseColor.png").convert("L").crop((60, 80, 420, 440))
-    patch = np.asarray(wood.resize((128, 128), Image.Resampling.BOX), dtype=np.float32)
+    patch = np.asarray(wood.resize((128, 97), Image.Resampling.BOX), dtype=np.float32)
     t = mirrored_tile(np.repeat(patch[..., None], 3, axis=-1))[..., 0]
     lo, hi = np.percentile(t, 5), np.percentile(t, 95)
     t = np.clip((t - lo) / max(hi - lo, 1.0), 0.0, 1.0)[..., None]

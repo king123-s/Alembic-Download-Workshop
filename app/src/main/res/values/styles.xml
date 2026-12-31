@@ -70,6 +70,11 @@
         <item name="rippleColor">@color/alchemy_ripple_ink</item>
     </style>
 
+    <!-- 下载任务卡：与共享羊皮纸卡片保留相同结构，深色面切换到橡木。 -->
+    <style name="Widget.Alembic.DownloadCard" parent="Widget.Alembic.ParchmentCard">
+        <item name="cardBackgroundColor">@color/alchemy_parchment</item>
+    </style>
+
     <!-- ===================== 按钮 ===================== -->
 
     <!-- 注意：MaterialButton 会重绘自身背景，不使用 android:background 覆盖，以免失效或裁切描边。 -->
@@ -236,6 +241,30 @@
         <item name="android:padding">0dp</item>
     </style>
 
+    <!-- 全选铭牌按钮（多选操作栏）：锻金/橡木面板 + 双勾图标 -->
+    <style name="Widget.Alembic.SelectAllPlate" parent="Widget.Material3.Button.UnelevatedButton">
+        <item name="android:textColor">?attr/albPageTitle</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:background">@drawable/bg_select_all_plate</item>
+        <item name="icon">@drawable/ic_check_double</item>
+        <item name="iconTint">?attr/albPageTitle</item>
+        <item name="iconSize">16dp</item>
+        <item name="iconGravity">textStart</item>
+        <item name="iconPadding">6dp</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">8dp</item>
+    </style>
+
     <!-- ===================== 书签式筛选 Tab ===================== -->
     <!-- 选中：羊皮纸底 + 墨色粗体；未选中：深棕底 + 米色文字（见 res/color-night） -->
     <style name="Widget.Alembic.BookmarkTab" parent="Widget.Material3.Chip.Filter">
@@ -259,6 +288,16 @@
     <style name="Widget.Alembic.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
         <item name="thumbColor">@color/switch_thumb</item>
         <item name="trackColor">@color/switch_track</item>
+    </style>
+
+    <!-- Custom sapphire radio button: use AppCompat's buttonCompat path and clear platform/AppCompat tint. -->
+    <style name="Widget.Alembic.SapphireRadioButton" parent="Widget.AppCompat.CompoundButton.RadioButton">
+        <item name="buttonCompat">@drawable/selector_brass_radio</item>
+        <item name="buttonTint">@null</item>
+        <item name="android:button">@null</item>
+        <item name="android:buttonTint">@null</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:minHeight">0dp</item>
     </style>
 
     <!-- ===================== 输入 ===================== -->

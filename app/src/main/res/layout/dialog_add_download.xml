@@ -173,12 +173,12 @@
                 android:paddingStart="12dp"
                 android:paddingEnd="12dp"
                 android:text="@string/action_probe"
-                android:textColor="@color/alchemy_ink"
+                android:textColor="?attr/albIconTint"
                 android:textSize="12sp"
                 android:textStyle="bold"
                 android:drawableStart="@drawable/ic_search"
                 android:drawablePadding="5dp"
-                android:drawableTint="@color/alchemy_ink"
+                android:drawableTint="?attr/albIconTint"
                 tools:enabled="true" />
         </LinearLayout>
 
@@ -194,7 +194,7 @@
             android:paddingEnd="10dp"
             android:paddingBottom="7dp"
             android:background="@drawable/bg_tag_flavor"
-            android:textColor="@color/alchemy_ink_muted"
+            android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="11.5sp"
             tools:text="/storage/emulated/0/Download/MyDownloader" />
 
