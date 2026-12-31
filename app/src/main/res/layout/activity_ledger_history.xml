@@ -31,12 +31,15 @@
             android:textColor="@color/alchemy_text_title"
             android:textSize="19sp"
             android:textStyle="bold" />
-        <TextView
-            android:id="@+id/historySubtitle"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:textColor="@color/alchemy_text_muted"
-            android:textSize="10sp" />
+        <ImageButton
+            android:id="@+id/historyAction"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
+            android:background="@drawable/bg_emblem"
+            android:contentDescription="搜索历史"
+            android:padding="9dp"
+            android:src="@drawable/ic_search"
+            android:tint="@color/alchemy_brass_pale" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
@@ -114,9 +117,10 @@
                 <TextView android:id="@+id/historyLatestValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:fontFamily="serif" android:textColor="@color/status_downloading_bright" android:textSize="34sp" android:textStyle="bold" />
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="9dp" android:orientation="horizontal">
                     <TextView android:id="@+id/historyLatestLatency" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/alchemy_text" android:textSize="12sp" />
-                    <TextView android:id="@+id/historyLatestTime" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
+                    <TextView android:id="@+id/historyLatestDownloaded" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:textColor="@color/alchemy_text" android:textSize="12sp" />
                     <TextView android:id="@+id/historyLatestUpload" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:gravity="center" android:text="上传 —" android:textColor="@color/alchemy_text_muted" android:textSize="11sp" />
                 </LinearLayout>
+                <TextView android:id="@+id/historyLatestTime" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:gravity="center" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
             </LinearLayout>
 
             <LinearLayout
@@ -128,7 +132,11 @@
                 android:orientation="vertical"
                 android:padding="12dp"
                 android:visibility="gone">
-                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="测速趋势" android:textColor="@color/alchemy_text_title" android:textSize="13sp" android:textStyle="bold" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="测速趋势" android:textColor="@color/alchemy_text_title" android:textSize="13sp" android:textStyle="bold" />
+                    <TextView android:id="@+id/historyTrendMetric" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:layout_weight="1" android:ellipsize="end" android:singleLine="true" android:textColor="@color/alchemy_text_muted" android:textSize="10sp" />
+                    <TextView android:id="@+id/historyTrendDetail" android:layout_width="wrap_content" android:layout_height="32dp" android:background="@drawable/bg_value_plate" android:clickable="true" android:focusable="true" android:gravity="center" android:paddingStart="9dp" android:paddingEnd="9dp" android:text="查看详情" android:textColor="@color/alchemy_ink" android:textSize="10sp" android:textStyle="bold" />
+                </LinearLayout>
                 <com.example.downloadmanager.ui.detail.SpeedChartView android:id="@+id/historySpeedChart" android:layout_width="match_parent" android:layout_height="96dp" android:layout_marginTop="5dp" />
             </LinearLayout>
 
@@ -139,14 +147,35 @@
                 android:layout_marginTop="9dp"
                 android:orientation="horizontal" />
 
-            <TextView
+            <LinearLayout
                 android:id="@+id/historySectionTitle"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="13dp"
-                android:textColor="@color/alchemy_brass_pale"
-                android:textSize="13sp"
-                android:textStyle="bold" />
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+                <TextView
+                    android:id="@+id/historySectionLabel"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/alchemy_brass_pale"
+                    android:textSize="13sp"
+                    android:textStyle="bold" />
+                <TextView
+                    android:id="@+id/historyAllFilter"
+                    android:layout_width="wrap_content"
+                    android:layout_height="36dp"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center_vertical"
+                    android:paddingStart="10dp"
+                    android:paddingEnd="3dp"
+                    android:text="全部  ▾"
+                    android:textColor="@color/alchemy_text_title"
+                    android:textSize="12sp"
+                    android:visibility="gone" />
+            </LinearLayout>
 
             <LinearLayout
                 android:id="@+id/historyList"

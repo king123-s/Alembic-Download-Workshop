@@ -253,6 +253,8 @@
     <string name="stats_speed_test">网络测速</string>
     <string name="stats_speed_test_limit">最多使用约 200 MB 流量</string>
     <string name="stats_speed_test_start">开始测速</string>
+    <string name="stats_speed_test_cancel">取消测速</string>
+    <string name="stats_speed_test_cancelled">测速已取消 · 未保存记录</string>
     <string name="stats_speed_test_running">测速中…</string>
     <string name="stats_speed_test_result">测速完成 · 平均 %.1f Mb/s</string>
     <string name="stats_speed_test_failed">测速失败：%1$s</string>

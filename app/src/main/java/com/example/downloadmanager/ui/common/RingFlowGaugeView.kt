@@ -25,10 +25,21 @@ class RingFlowGaugeView @JvmOverloads constructor(context: Context, attrs: Attri
     private var shown = 0f
     private var phase = 0f
     private var lastNanos = 0L
+    private var flowAnimating = false
 
     fun setSpeed(mbps: Float) {
         target = mbps.coerceIn(0f, 1000f)
+        if (!flowAnimating) shown = target
         contentDescription = "下载速度 ${target.roundToInt()} 兆比特每秒"
+        invalidate()
+    }
+
+    fun setFlowAnimating(animating: Boolean) {
+        flowAnimating = animating
+        if (!animating) {
+            shown = target
+            lastNanos = 0L
+        }
         invalidate()
     }
 
@@ -43,8 +54,11 @@ class RingFlowGaugeView @JvmOverloads constructor(context: Context, attrs: Attri
         else ColorUtils.blendARGB(blue, yellow, (f - .5f) * 2)
 
     override fun onMeasure(w: Int, h: Int) {
-        val s = MeasureSpec.getSize(w)
-        setMeasuredDimension(s, min(s, (260 * d).toInt()))
+        val preferred = (184 * d).toInt()
+        val maxWidth = if (MeasureSpec.getMode(w) == MeasureSpec.UNSPECIFIED) preferred else MeasureSpec.getSize(w)
+        val maxHeight = if (MeasureSpec.getMode(h) == MeasureSpec.UNSPECIFIED) preferred else MeasureSpec.getSize(h)
+        val size = min(maxWidth, maxHeight).coerceAtLeast((96 * d).toInt())
+        setMeasuredDimension(size, size)
     }
 
     override fun onDraw(canvas: Canvas) {
@@ -53,12 +67,12 @@ class RingFlowGaugeView @JvmOverloads constructor(context: Context, attrs: Attri
         lastNanos = now
         shown += (target - shown) * min(1f, dt * 5f)
         val f = fraction(shown)
-        phase += dt * (1.5f + 10f * f)
+        if (flowAnimating) phase += dt * (1.5f + 10f * f)
 
         val cx = width / 2f
         val cy = height / 2f
-        val band = 22 * d
-        val r = min(cx, cy) - band / 2 - 8 * d
+        val band = 17 * d
+        val r = min(cx, cy) - band / 2 - 7 * d
         val color = colorAt(f)
 
         paint.style = Paint.Style.STROKE
@@ -106,22 +120,22 @@ class RingFlowGaugeView @JvmOverloads constructor(context: Context, attrs: Attri
         paint.textAlign = Paint.Align.CENTER
         paint.typeface = Typeface.create(Typeface.SERIF, Typeface.BOLD)
         paint.color = Color.parseColor("#F5E9D3")
-        paint.textSize = 44 * d
+        paint.textSize = 31 * d
         canvas.drawText(if (shown < 100) "%.1f".format(shown) else "%.0f".format(shown), cx, cy + 8 * d, paint)
-        paint.textSize = 13 * d
+        paint.textSize = 11 * d
         paint.color = color
         canvas.drawText("Mb/s", cx, cy + 32 * d, paint)
-        paint.textSize = 10 * d
+        paint.textSize = 8.5f * d
         paint.color = Color.parseColor("#CDB898")
         for (i in stops.indices) {
             val rad = Math.toRadians((START + SWEEP * i / (stops.size - 1)).toDouble())
-            val tr = r - band / 2 - 14 * d
+            val tr = r - band / 2 - 11 * d
             canvas.drawText(stops[i].toInt().toString(),
                 cx + tr * cos(rad).toFloat(), cy + tr * sin(rad).toFloat() + 3 * d, paint)
         }
 
         // 静止且读数为零时停止重绘
-        if (isShown && (target > 0f || shown > .1f)) postInvalidateOnAnimation() else lastNanos = 0L
+        if (isShown && flowAnimating) postInvalidateOnAnimation() else lastNanos = 0L
     }
 
     private companion object {

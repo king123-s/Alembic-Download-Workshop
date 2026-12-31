@@ -133,6 +133,8 @@ class DownloadHomeFragment : Fragment() {
     private fun setupToolbar() {
         binding.sortButton.setOnClickListener { showSortMenu() }
         binding.moreButton.setOnClickListener { showMoreMenu() }
+        // 文件管理：顶栏直接跳转，不经二级菜单
+        binding.fileManagerButton.setOnClickListener { openFileManager() }
         // 顶栏暂停/继续切换按钮：有任务在跑时暂停全部，否则继续全部
         binding.pauseAllButton.setOnClickListener {
             if (viewModel.uiState.value.hasRunning) viewModel.pauseAll() else viewModel.resumeAll()
@@ -214,11 +216,9 @@ class DownloadHomeFragment : Fragment() {
             ContextThemeWrapper(requireContext(), R.style.ThemeOverlay_Alembic_Popup),
             binding.moreButton
         )
-        menu.menu.add(0, MENU_FILE_MANAGER, 0, getString(R.string.file_manager_entry))
-        menu.menu.add(0, MENU_SELECT_ALL, 1, getString(R.string.action_select_all))
+        menu.menu.add(0, MENU_SELECT_ALL, 0, getString(R.string.action_select_all))
         menu.setOnMenuItemClickListener { item ->
             when (item.itemId) {
-                MENU_FILE_MANAGER -> openFileManager()
                 MENU_SELECT_ALL -> viewModel.selectAllVisible(viewModel.uiState.value.items)
             }
             true
@@ -572,6 +572,5 @@ class DownloadHomeFragment : Fragment() {
         private const val MENU_DELETE_TASK_AND_FILE = 7
 
         private const val MENU_SELECT_ALL = 100
-        private const val MENU_FILE_MANAGER = 102
     }
 }

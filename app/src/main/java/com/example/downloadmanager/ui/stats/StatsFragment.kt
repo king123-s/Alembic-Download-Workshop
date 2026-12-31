@@ -52,11 +52,12 @@ class StatsFragment : Fragment() {
         binding.range7Button.setOnClickListener { viewModel.setRange(7) }
         binding.range30Button.setOnClickListener { viewModel.setRange(30) }
         binding.range90Button.setOnClickListener { viewModel.setRange(90) }
-        binding.speedStart.setOnClickListener { startSpeedTest() }
+        binding.speedStart.setOnClickListener {
+            if (speedTestJob?.isActive == true) cancelSpeedTest() else startSpeedTest()
+        }
         binding.speedHistoryButton.setOnClickListener { openHistory(MODE_SPEED) }
         binding.downloadHistoryButton.setOnClickListener { openHistory(MODE_DOWNLOADS) }
         binding.allHistoryButton.setOnClickListener { openHistory(MODE_ALL) }
-        binding.allHistoryLinkButton.setOnClickListener { openHistory(MODE_ALL) }
         viewLifecycleOwner.lifecycleScope.launch {
             viewLifecycleOwner.repeatOnLifecycle(Lifecycle.State.STARTED) {
                 viewModel.uiState.collect { render(it) }
@@ -125,9 +126,11 @@ class StatsFragment : Fragment() {
         val gauge = binding.speedGauge
         val status = binding.speedStatus
         val button = binding.speedStart
+        gauge.setFlowAnimating(true)
         gauge.setSpeed(0f)
         status.setText(R.string.stats_speed_test_running)
-        button.isEnabled = false
+        button.isEnabled = true
+        button.setText(R.string.stats_speed_test_cancel)
 
         speedTestJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
@@ -139,13 +142,22 @@ class StatsFragment : Fragment() {
                 binding.latencyValue.text = if (result.latencyMs > 0L) getString(R.string.stats_latency_value, result.latencyMs) else "—"
                 status.text = getString(R.string.stats_speed_test_result, result.downloadMbps)
             } catch (cancelled: CancellationException) {
+                _binding?.speedStatus?.setText(R.string.stats_speed_test_cancelled)
                 throw cancelled
             } catch (error: Exception) {
                 status.text = getString(R.string.stats_speed_test_failed, error.message ?: "测速服务器无法访问")
             } finally {
-                _binding?.speedStart?.isEnabled = true
+                _binding?.speedGauge?.setFlowAnimating(false)
+                _binding?.speedStart?.apply {
+                    isEnabled = true
+                    setText(R.string.stats_speed_test_start)
+                }
             }
         }
+    }
+
+    private fun cancelSpeedTest() {
+        speedTestJob?.cancel()
     }
 
     private fun openHistory(mode: String) {

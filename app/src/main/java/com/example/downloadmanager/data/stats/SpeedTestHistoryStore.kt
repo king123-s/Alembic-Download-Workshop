@@ -34,6 +34,12 @@ class SpeedTestHistoryStore @Inject constructor(
         persist(next)
     }
 
+    @Synchronized
+    fun clear() {
+        _records.value = emptyList()
+        prefs.edit().remove(KEY_RECORDS).apply()
+    }
+
     private fun load(): List<SpeedTestRecord> = runCatching {
         val array = JSONArray(prefs.getString(KEY_RECORDS, "[]"))
         (0 until array.length()).mapNotNull { index ->
