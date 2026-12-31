@@ -255,7 +255,6 @@ class DownloadHomeFragment : Fragment() {
         binding.batchRetryButton.setOnClickListener { viewModel.batchAction(DownloadAction.RETRY, viewModel.uiState.value.items) }
         binding.batchDeleteButton.setOnClickListener { confirmBatchDelete() }
         binding.selectAllButton.setOnClickListener { viewModel.toggleSelectAll(viewModel.uiState.value.items) }
-        binding.selectionCloseButton.setOnClickListener { viewModel.exitSelection() }
         // 多选栏「更多」：仅单选时显示，从这里进入分享 / SHA-256 等单项菜单
         binding.selectionMoreButton.setOnClickListener { v ->
             val s = viewModel.uiState.value

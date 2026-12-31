@@ -406,17 +406,6 @@
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
-            <androidx.appcompat.widget.AppCompatImageButton
-                android:id="@+id/selectionCloseButton"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/bg_icon_circle_dark"
-                android:contentDescription="@string/action_exit_selection"
-                android:padding="8dp"
-                android:scaleType="centerInside"
-                android:src="@drawable/ic_close"
-                app:tint="?attr/albIconTint" />
-
             <TextView
                 android:id="@+id/selectionCountText"
                 android:layout_width="0dp"
