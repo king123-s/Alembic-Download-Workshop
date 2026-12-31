@@ -152,6 +152,14 @@
                         android:textColor="@color/status_downloading_bright"
                         android:textSize="17sp"
                         android:textStyle="bold" />
+                    <TextView
+                        android:id="@+id/recentUploadValue"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:text="上传  —"
+                        android:textColor="@color/alchemy_text_muted"
+                        android:textSize="11sp" />
                     <com.google.android.material.button.MaterialButton
                         android:id="@+id/speedStart"
                         style="@style/Widget.Alembic.Button.GoldCta"

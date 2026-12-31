@@ -66,7 +66,12 @@ class LedgerHistoryActivity : AppCompatActivity() {
         }
         mode = intent.getStringExtra(EXTRA_MODE) ?: MODE_DOWNLOADS
         allTab = savedInstanceState?.getString(STATE_TAB) ?: if (mode == MODE_SPEED) TAB_SPEED else TAB_DOWNLOADS
-        rangeDays = if (mode == MODE_ALL) 90 else null
+        rangeDays = if (savedInstanceState?.containsKey(STATE_RANGE) == true) {
+            savedInstanceState.getInt(STATE_RANGE).takeIf { it > 0 }
+        } else if (mode == MODE_ALL) 90 else null
+        statusFilter = savedInstanceState?.getString(STATE_STATUS) ?: STATUS_ALL
+        query = savedInstanceState?.getString(STATE_QUERY).orEmpty()
+        binding.historySearch.setText(query)
         binding.historyBack.setOnClickListener { finish() }
         binding.historySearch.doAfterTextChanged { editable: Editable? ->
             query = editable?.toString()?.trim().orEmpty()
@@ -90,6 +95,9 @@ class LedgerHistoryActivity : AppCompatActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(STATE_TAB, allTab)
+        outState.putInt(STATE_RANGE, rangeDays ?: -1)
+        outState.putString(STATE_STATUS, statusFilter)
+        outState.putString(STATE_QUERY, query)
         super.onSaveInstanceState(outState)
     }
 
@@ -127,6 +135,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
                 binding.historyLatestValue.text = getString(R.string.stats_speed_compact, it.downloadMbps)
                 binding.historyLatestLatency.text = if (it.latencyMs > 0L) "延迟  ${it.latencyMs} ms" else "延迟  —"
                 binding.historyLatestTime.text = formatDateTime(it.timestamp)
+                binding.historyLatestUpload.text = "上传  —"
             }
             binding.historySpeedChart.setData(filtered.take(12).asReversed().map { it.downloadMbps })
             renderSummary(
@@ -382,7 +391,7 @@ class LedgerHistoryActivity : AppCompatActivity() {
             typeface = Typeface.DEFAULT_BOLD
         })
         details.addView(TextView(this).apply {
-            text = "${formatDateTime(record.timestamp)}  ·  延迟 ${if (record.latencyMs > 0L) "${record.latencyMs} ms" else "—"}"
+            text = "${formatDateTime(record.timestamp)}  ·  延迟 ${if (record.latencyMs > 0L) "${record.latencyMs} ms" else "—"}  ·  上传 —"
             setTextColor(color(R.color.alchemy_text_muted))
             textSize = 10f
             layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(3) }
@@ -472,6 +481,9 @@ class LedgerHistoryActivity : AppCompatActivity() {
         const val MODE_ALL = "all"
         private const val EXTRA_MODE = "ledger_mode"
         private const val STATE_TAB = "ledger_tab"
+        private const val STATE_RANGE = "ledger_range"
+        private const val STATE_STATUS = "ledger_status"
+        private const val STATE_QUERY = "ledger_query"
         private const val TAB_DOWNLOADS = "downloads"
         private const val TAB_SPEED = "speed"
         private const val STATUS_ALL = "all"

@@ -85,6 +85,7 @@ class StatsFragment : Fragment() {
         state.latestSpeedTest?.let { test ->
             binding.speedGauge.setSpeed(test.downloadMbps)
             binding.recentSpeedValue.text = getString(R.string.stats_speed_compact, test.downloadMbps)
+            binding.recentUploadValue.text = "上传  —"
             binding.latencyValue.text = if (test.latencyMs > 0L) getString(R.string.stats_latency_value, test.latencyMs) else "—"
             binding.speedStatus.text = getString(R.string.stats_last_speed_test, android.text.format.DateFormat.format("MM-dd HH:mm", test.timestamp))
         } ?: run {
@@ -134,6 +135,7 @@ class StatsFragment : Fragment() {
                 gauge.setSpeed(result.downloadMbps)
                 speedHistory.record(result.downloadMbps, result.latencyMs)
                 binding.recentSpeedValue.text = getString(R.string.stats_speed_compact, result.downloadMbps)
+                binding.recentUploadValue.text = "上传  —"
                 binding.latencyValue.text = if (result.latencyMs > 0L) getString(R.string.stats_latency_value, result.latencyMs) else "—"
                 status.text = getString(R.string.stats_speed_test_result, result.downloadMbps)
             } catch (cancelled: CancellationException) {

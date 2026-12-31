@@ -27,20 +27,16 @@
             android:paddingStart="16dp"
             android:paddingEnd="10dp">
 
-            <FrameLayout
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/backButton"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
-                android:background="@drawable/bg_emblem"
-                android:importantForAccessibility="no">
-
-                <ImageView
-                    android:layout_width="20dp"
-                    android:layout_height="20dp"
-                    android:layout_gravity="center"
-                    android:importantForAccessibility="no"
-                    android:src="@drawable/ic_folder"
-                    app:tint="@color/alchemy_brass_pale" />
-            </FrameLayout>
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/action_close"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_back"
+                app:tint="?attr/albIconTint" />
 
             <LinearLayout
                 android:layout_width="0dp"
@@ -73,6 +69,18 @@
                 android:padding="8dp"
                 android:scaleType="centerInside"
                 android:src="@drawable/ic_sort"
+                app:tint="?attr/albIconTint" />
+
+            <androidx.appcompat.widget.AppCompatImageButton
+                android:id="@+id/viewToggleButton"
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_icon_circle_dark"
+                android:contentDescription="@string/file_bottom_view"
+                android:padding="8dp"
+                android:scaleType="centerInside"
+                android:src="@drawable/ic_view_grid"
                 app:tint="?attr/albIconTint" />
 
             <androidx.appcompat.widget.AppCompatImageButton
@@ -122,12 +130,6 @@
                 android:textSize="17sp"
                 tools:text="已选 3 项" />
 
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/cancelSelectionButton"
-                style="@style/Widget.Material3.Button.TextButton"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/action_cancel" />
         </LinearLayout>
     </FrameLayout>
 
@@ -288,97 +290,6 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingBottom="8dp" />
-
-    <!-- 浏览态底部条：多选 / 排序 / 视图 -->
-    <LinearLayout
-        android:id="@+id/bottomBar"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="@drawable/bg_selection_bar"
-        android:orientation="horizontal"
-        android:paddingTop="6dp"
-        android:paddingBottom="6dp">
-
-        <LinearLayout
-            android:id="@+id/bottomSelectButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_checklist"
-                app:tint="?attr/albIconTint" />
-
-            <TextView
-                android:id="@+id/bottomSelectText"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/file_bottom_select"
-                android:textColor="?attr/albIconTint"
-                android:textSize="10.5sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/bottomSortButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_sort"
-                app:tint="?attr/albIconTint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/file_bottom_sort"
-                android:textColor="?attr/albIconTint"
-                android:textSize="10.5sp" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:id="@+id/bottomViewButton"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:background="?attr/selectableItemBackground"
-            android:clickable="true"
-            android:focusable="true"
-            android:gravity="center"
-            android:orientation="vertical">
-
-            <ImageView
-                android:id="@+id/bottomViewIcon"
-                android:layout_width="20dp"
-                android:layout_height="20dp"
-                android:importantForAccessibility="no"
-                android:src="@drawable/ic_view_grid"
-                app:tint="?attr/albIconTint" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/file_bottom_view"
-                android:textColor="?attr/albIconTint"
-                android:textSize="10.5sp" />
-        </LinearLayout>
-    </LinearLayout>
 
     <!-- 多选态底部操作面板：打开/分享/重命名/详情/删除 + 取消选择 -->
     <LinearLayout

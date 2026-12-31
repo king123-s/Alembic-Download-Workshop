@@ -102,6 +102,11 @@ class FileManagementViewModel @Inject constructor(
         _uiState.value = _uiState.value.copy(selectionMode = false, selectedKeys = emptySet())
     }
 
+    /** 清空选择但停留在多选模式（供「取消全选」使用） */
+    fun clearSelection() {
+        _uiState.value = _uiState.value.copy(selectedKeys = emptySet())
+    }
+
     fun selectAllVisible() {
         val s = _uiState.value
         _uiState.value = s.copy(selectionMode = true, selectedKeys = s.filtered.map { it.key }.toSet())

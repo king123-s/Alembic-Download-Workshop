@@ -92,19 +92,26 @@ class FileManagementActivity : AppCompatActivity() {
     }
 
     private fun setupButtons() {
+        binding.backButton.setOnClickListener { finish() }
         binding.sortButton.setOnClickListener { showSortMenu() }
         binding.refreshButton.setOnClickListener { viewModel.refresh() }
-        binding.bottomSortButton.setOnClickListener { showSortMenu() }
-        binding.bottomSelectButton.setOnClickListener { viewModel.selectAllVisible() }
-        binding.bottomViewButton.setOnClickListener {
+        // 顶栏视图切换：列表 / 网格快速切换
+        binding.viewToggleButton.setOnClickListener {
             viewModel.setViewGrid(!viewModel.uiState.value.viewGrid)
         }
 
         // 多选面板
         binding.selectionCloseButton.setOnClickListener { viewModel.exitSelection() }
-        binding.cancelSelectionButton.setOnClickListener { viewModel.exitSelection() }
         binding.cancelSelectionPanelButton.setOnClickListener { viewModel.exitSelection() }
-        binding.panelSelectAllButton.setOnClickListener { viewModel.selectAllVisible() }
+        // 全选 / 取消全选：全部选中时清空选择（停留在多选态，格子变「全选」），否则全选可见项
+        binding.panelSelectAllButton.setOnClickListener {
+            val s = viewModel.uiState.value
+            if (s.filtered.isNotEmpty() && s.selectedKeys.size == s.filtered.size) {
+                viewModel.clearSelection()
+            } else {
+                viewModel.selectAllVisible()
+            }
+        }
         binding.panelOpenButton.setOnClickListener { singleOrNothing { openFile(it) } }
         binding.panelShareButton.setOnClickListener { singleOrNothing { shareFile(it) } }
         binding.panelRenameButton.setOnClickListener { singleOrNothing { promptRename(it) } }
@@ -166,13 +173,13 @@ class FileManagementActivity : AppCompatActivity() {
         binding.emptyView.isVisible = empty
         binding.fileList.isVisible = !empty
 
-        // 视图切换：列表 / 网格（两列）
+        // 视图切换：列表 / 网格（两列）；顶栏按钮图标跟随
         binding.fileList.layoutManager = if (state.viewGrid) {
             GridLayoutManager(this, 2)
         } else {
             LinearLayoutManager(this)
         }
-        binding.bottomViewIcon.setImageResource(
+        binding.viewToggleButton.setImageResource(
             if (state.viewGrid) R.drawable.ic_view_list else R.drawable.ic_view_grid
         )
 
@@ -181,8 +188,7 @@ class FileManagementActivity : AppCompatActivity() {
         binding.selectionHeader.isVisible = state.selectionMode
         binding.selectionCountText.text = getString(R.string.selection_count_title, state.selectedKeys.size)
 
-        // 底部条 / 多选面板
-        binding.bottomBar.isVisible = !state.selectionMode
+        // 多选操作面板
         binding.selectionPanel.isVisible = state.selectionMode
         val selected = state.selectedEntries
         binding.statsText.text = if (state.selectionMode) {
